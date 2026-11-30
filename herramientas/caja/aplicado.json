@@ -1,4 +1,100 @@
 {
- "folios": {},
+ "folios": {
+  "P261109-Y8EM": {
+   "col": "salidas",
+   "id": "P261109-Y8EM",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-AC5F": {
+   "col": "salidas",
+   "id": "P261109-AC5F",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-P8W5": {
+   "col": "salidas",
+   "id": "P261109-P8W5",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-EYF4": {
+   "col": "entradas",
+   "id": "P261109-EYF4",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-9GCC": {
+   "col": "salidas",
+   "id": "P261109-9GCC",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-WLX2": {
+   "col": "salidas",
+   "id": "P261109-WLX2",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-4EP9": {
+   "col": "salidas",
+   "id": "P261109-4EP9",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-3JHF": {
+   "col": "salidas",
+   "id": "P261109-3JHF",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261109-JADP": {
+   "col": "salidas",
+   "id": "P261109-JADP",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261113-BAG4": {
+   "col": "salidas",
+   "id": "P261113-BAG4",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261113-BAHR": {
+   "col": "salidas",
+   "id": "P261113-BAHR",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261113-NXE4": {
+   "col": "salidas",
+   "id": "P261113-NXE4",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261113-HX8B": {
+   "col": "salidas",
+   "id": "P261113-HX8B",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261121-AEE6": {
+   "col": "salidas",
+   "id": "P261121-AEE6",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261124-ENTT": {
+   "col": "salidas",
+   "id": "P261124-ENTT",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261126-83GT": {
+   "col": "entradas",
+   "id": "P261126-83GT",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261126-D64X": {
+   "col": "salidas",
+   "id": "P261126-D64X",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261126-SAD9": {
+   "col": "salidas",
+   "id": "P261126-SAD9",
+   "correo": "1a22d9927164b87e"
+  },
+  "P261126-KFQY": {
+   "col": "salidas",
+   "id": "P261126-KFQY",
+   "correo": "1a22d9927164b87e"
+  }
+ },
  "cancelados": []
 }

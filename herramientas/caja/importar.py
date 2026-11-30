@@ -55,12 +55,10 @@ for c in correos:
     body = c.get('body', '').replace('\r', '')
     if 'CAJA CHICA PATY' not in body: continue
     # une renglones partidos por el cliente de correo
-    L = []
-    for ln in body.split('\n'):
-        ln = ln.strip().lstrip('>').strip()
-        if not ln: continue
-        if re.match(r'^(SALIDA|ENTRADA|CANCELA|FIN|CAJA CHICA PATY|Saldo en la estación)', ln) or not L: L.append(ln)
-        else: L[-1] += ' ' + ln
+    # el cliente de correo puede partir o juntar renglones: se aplana todo y se corta en cada movimiento
+    plano = ' '.join(x.strip().lstrip('>').strip() for x in body.split('\n'))
+    plano = re.sub(r'\s+', ' ', plano)
+    L = [x.strip() for x in re.split(r'(?=\b(?:SALIDA|ENTRADA|CANCELA) · P\d{6}-)|(?=\bFIN · )', plano) if x.strip()]
     remit = (c.get('from') or '').lower()
     ajeno = PATY not in remit
     cdate = (c.get('date') or '')[:19]
