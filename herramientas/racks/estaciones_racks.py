@@ -79,7 +79,8 @@ for a, recursos in EST.items():
             opName=f.get('operation_name'), recurso=f.get('resource_name'), planeado=num(f.get('planned_time_parameter')), recursoMal=False,
             rowId=f['id'], ruta=ruta, ingSku=ing.get('sku', ''), ingNombre=ing.get('nombre') or 'Sin receta en Katana',
             ingTot=ing.get('total', 0), ingUom=ing.get('uom', ''), notas=mo.get('additional_info') or 'Sin notas.',
-            hechas=avance(mo.get('additional_info'), ETQ[a](f)), cliente=r.get('cliente', '')))
+            hechas=avance(mo.get('additional_info'), ETQ[a](f)), cliente=r.get('cliente', ''),
+            entregadas=r.get('entr', 0), so=(r.get('so') or '').split(' · ')[0]))   # 1-dic-2026: entregadas (Faltan X de total) y número de SO
     nuevo.sort(key=lambda x: (x['sec'], x['ent']))
     s = s[:m0.start(1)] + json.dumps(nuevo, ensure_ascii=False) + s[m0.end(1):]
     s, n = re.subn(r'PILOTO · MOs de Katana en vivo \([^)]*\)', 'PILOTO · MOs de Katana en vivo (' + CORTE + ')', s)
