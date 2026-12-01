@@ -30,7 +30,7 @@ CSS = r'''
 .rkt b{color:#EAF1F9;font-size:18px}
 .rkt span{letter-spacing:0;font-size:21px;color:#E8EDF2;font-weight:700}
 .rkt em{font-style:normal;color:#FFB4B4}
-.rkr,.rkch{display:grid;grid-template-columns:10px 100px minmax(0,1fr) 500px 150px 235px;gap:14px;align-items:center;padding-right:16px}
+.rkr,.rkch{display:grid;grid-template-columns:10px 150px minmax(0,1fr) 500px 150px 235px;gap:14px;align-items:center;padding-right:16px}
 .rkch{height:22px;flex:none;font-size:13px;letter-spacing:1.5px;color:#7F8E9D}
 .rkch .r{text-align:right}
 .rkr{height:31px;flex:none;background:#161B22;border-radius:6px;overflow:hidden}
@@ -38,6 +38,7 @@ CSS = r'''
 .rkr.pr{box-shadow:inset 0 0 0 2px #FFB020}
 .rks{display:block;height:100%}
 .rkm{font-weight:800;font-size:22px;white-space:nowrap}
+.rkm{overflow:hidden;text-overflow:clip}.rkm.lg{font-size:18px;letter-spacing:-.5px}   /* 1-dic-2026: sub-MOs largas (2636 / 1 / 12) ya no se enciman con el nombre */
 .rkn{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rkn small{font-size:15px;color:#8696A6;margin-left:9px}
 .rkn .bdg{font-size:13px;font-weight:800;padding:2px 7px;border-radius:4px;background:#FFB020;color:#111;margin-left:9px;vertical-align:2px}
@@ -102,7 +103,7 @@ function rkFila(r){
   if(r.nota)b+='<span class="bdg">'+esc(r.nota)+'</span>';else if(fase(r)==="listo")b+='<span class="bdg">CERRAR MO</span>';
   var so=rkSO(r);
   return '<div class="rkr'+(v?' v':'')+(r.prio?' pr':'')+'"><i class="rks" style="background:'+col+'"></i>'+
-   '<span class="rkm">'+esc(r.mo)+'</span>'+
+   '<span class="rkm'+(String(r.mo).length>8?' lg':'')+'">'+esc(String(r.mo).replace(/ \/ /g,'/'))+'</span>'+
    '<span class="rkn">'+esc(r.nombre)+(r.sku&&r.sku!==r.nombre?'<small>'+esc(r.sku)+'</small>':'')+(so?'<small>SO '+esc(so)+'</small>':'')+b+'</span>'+
    '<span class="rkrt">'+ch+'</span>'+
    '<span class="rke'+(v?' v':'')+'">'+(v?'VENCIDA ':'')+fmtF(r.entrega||r.deadline)+'</span>'+
