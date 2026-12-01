@@ -104,6 +104,22 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .flow i.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .flow i.dn{background:var(--ok-s);color:var(--ok);border-color:transparent}
 .grp{font-size:13px;font-weight:800;margin:14px 0 2px;display:flex;justify-content:space-between;gap:8px}
+.rcv{padding:12px 10px}
+.pob{border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:10px;margin:10px 0 0;overflow:clip}
+.pobh{position:sticky;top:0;z-index:2;display:flex;align-items:baseline;gap:8px;padding:7px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pobh .pono{font-size:17px;font-weight:900;white-space:nowrap}
+.pobh .poprov{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pobh .pofx{font-size:12px;color:var(--tx2);white-space:nowrap}
+.rl{padding:7px 10px;border-top:1px solid var(--line)}
+.rl:first-of-type{border-top:0}
+.rn{font-size:14px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.rg{display:grid;grid-template-columns:1fr 62px 72px 74px;gap:6px;align-items:center;margin-top:5px}
+.rm{font-size:12px;color:var(--tx2);line-height:1.25}
+.rm b{color:var(--warn);font-size:13px}
+.rin{display:flex;flex-direction:column;align-items:center;margin:0}
+.rin input{width:100%!important;text-align:center;padding:6px 2px!important;min-height:38px;font-size:15px}
+.rin small{font-size:10px;color:var(--tx2);line-height:1.2}
+.rbt{min-height:38px!important;font-size:14px!important;padding:0 4px;align-self:start}
 .cot{display:grid;grid-template-columns:1fr 110px auto;gap:6px;align-items:center;margin-top:6px}
 .cot .win{font-size:12px}
 .note{font-size:12px;color:var(--tx2);background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.4;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace}
@@ -134,8 +150,8 @@ input[type=number]{font-variant-numeric:tabular-nums}
 
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-const APPVER='v47';
-const APPFECHA='10-nov-2026 12:30';
+const APPVER='v48';
+const APPFECHA='1-dic-2026 17:50';
 // Lo cancelado ya no se muestra en ninguna vista (sigue guardado en el servidor)
 function sinCanc(rs){ return (rs||[]).map(r=>({...r,lines:(r.lines||[]).map((l,i)=>({...l,_i:i})).filter(l=>l.est!=='cancelado')})).filter(r=>r.lines.length); }
 document.addEventListener('DOMContentLoaded',()=>{ const b=document.getElementById('ver'); if(b){ b.textContent='Versión '+APPVER+' · revisada '+APPFECHA+' · toca para actualizar'; b.onclick=()=>location.replace(location.pathname+'?v='+Date.now()); } });
@@ -674,10 +690,18 @@ document.addEventListener('click', async e=>{
 
 function vRecibir(){
   const L=allLines().filter(x=>x.l.est==='pedido'||x.l.est==='parcial');
-  const g={}; L.forEach(x=>{const p=x.l.prov||'—';(g[p]=g[p]||[]).push(x);});
-  return `<div class="card"><h2>Recibir material</h2><div class="sub">Con la factura en la mano: anota cuántas piezas llegaron y el precio unitario de la factura (viene el último precio; cámbialo solo si es distinto). Fecha y hora se ponen solas. Si falta algo, queda abierto y Paty recibe aviso.</div>
-  ${L.length?Object.entries(g).map(([p,xs])=>`<div class="grp"><span>${esc(p)}</span></div>${xs.map(({r,l,i})=>{const falta=l.qty-l.rec;return `<div class="ln"><div class="a"><b>${etq(l)}</b><span>${r.folio}${l.po?' · '+esc(l.po):''} · pedido el ${fFecha(l.pedidoF)} · pidió ${nfmt(l.qty)}${l.rec?` · ya llegaron ${nfmt(l.rec)}`:''}</span><span><b style="display:inline;color:var(--warn)">Faltan ${nfmt(falta)}</b></span></div>
-    <div class="z"><input class="qty" type="number" min="0" max="${falta}" inputmode="numeric" id="rc-${r.id}-${i}" value="${falta}" aria-label="Piezas que llegaron"><div style="font-size:11px;color:var(--tx2);text-align:center;margin:4px 0 2px">$ c/u factura</div><input class="qty" type="number" step="0.01" min="0" inputmode="decimal" id="rp-${r.id}-${i}" value="${l.precio>0?l.precio:''}" placeholder="$ c/u" aria-label="Precio unitario de la factura"><div style="margin-top:6px"><button class="btn s ok" type="button" data-rec="${r.id}:${i}">Llegó</button></div></div></div>`}).join('')}`).join(''):'<div class="empty">No hay material en camino.</div>'}
+  // 1-dic-2026 (Moisés): agrupado por orden de compra; primero el número de PO y enseguida el proveedor
+  const g={}; L.forEach(x=>{const p=x.l.po||'Sin PO';(g[p]=g[p]||[]).push(x);});
+  const nPO=k=>{const m=/(\d+)/.exec(k);return m?+m[1]:1e9;};
+  const orden=Object.keys(g).sort((a,b)=>nPO(a)-nPO(b));
+  const dm=f=>{const d=String(f||'').slice(0,10).split('-');return d.length===3?(+d[2])+'-'+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+d[1]-1]:'';};
+  return `<div class="card rcv"><h2>Recibir material</h2><div class="sub">Con la factura en mano: piezas que llegaron y $ c/u de la factura.</div>
+  ${L.length?orden.map(p=>[p,g[p]]).map(([p,xs])=>{const l0=xs[0].l,r0=xs[0].r;return `<div class="pob"><div class="pobh"><span class="pono">${esc(p)}</span><span class="poprov">${esc(l0.prov||'Proveedor sin nombre')}</span><span class="pofx">${dm(l0.pedidoF)}</span></div>
+  ${xs.map(({r,l,i})=>{const falta=l.qty-l.rec;return `<div class="rl"><div class="rn">${etq(l)}</div>
+    <div class="rg"><div class="rm"><b>Faltan ${nfmt(falta)}</b>${l.rec?` de ${nfmt(l.qty)}`:''} ${esc(l.u||'pz')}${r.origen==='katana'?'':`<br>${esc(r.folio)}`}</div>
+    <label class="rin"><input type="number" min="0" max="${falta}" inputmode="numeric" id="rc-${r.id}-${i}" value="${falta}" aria-label="Piezas que llegaron"><small>llegaron</small></label>
+    <label class="rin"><input type="number" step="0.01" min="0" inputmode="decimal" id="rp-${r.id}-${i}" value="${l.precio>0?l.precio:''}" placeholder="$" aria-label="Precio unitario de la factura"><small>$ c/u</small></label>
+    <button class="btn s ok rbt" type="button" data-rec="${r.id}:${i}">Llegó</button></div></div>`}).join('')}</div>`}).join(''):'<div class="empty">No hay material en camino.</div>'}
   </div>${vCorregir()}`;
 }
 // 3-nov-2026 (Moisés): si Ely se equivoca al capturar lo que llegó, ella misma lo corrige (estación y Katana)
