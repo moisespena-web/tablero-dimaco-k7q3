@@ -106,8 +106,10 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .grp{font-size:13px;font-weight:800;margin:14px 0 2px;display:flex;justify-content:space-between;gap:8px}
 .rcv{padding:12px 10px}
 .pob{border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:10px;margin:10px 0 0;overflow:clip}
-.pobh{position:sticky;top:0;z-index:2;display:flex;align-items:baseline;gap:8px;padding:7px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pobh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pobh .pocol{display:flex;flex-direction:column;line-height:1.05}
 .pobh .pono{font-size:17px;font-weight:900;white-space:nowrap}
+.pobh .poq{font-size:10px;color:var(--tx2);font-weight:600;white-space:nowrap}
 .pobh .poprov{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pobh .pofx{font-size:12px;color:var(--tx2);white-space:nowrap}
 .rl{padding:7px 10px;border-top:1px solid var(--line)}
@@ -150,8 +152,8 @@ input[type=number]{font-variant-numeric:tabular-nums}
 
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-const APPVER='v48';
-const APPFECHA='1-dic-2026 17:50';
+const APPVER='v49';
+const APPFECHA='1-dic-2026 17:55';
 // Lo cancelado ya no se muestra en ninguna vista (sigue guardado en el servidor)
 function sinCanc(rs){ return (rs||[]).map(r=>({...r,lines:(r.lines||[]).map((l,i)=>({...l,_i:i})).filter(l=>l.est!=='cancelado')})).filter(r=>r.lines.length); }
 document.addEventListener('DOMContentLoaded',()=>{ const b=document.getElementById('ver'); if(b){ b.textContent='Versión '+APPVER+' · revisada '+APPFECHA+' · toca para actualizar'; b.onclick=()=>location.replace(location.pathname+'?v='+Date.now()); } });
@@ -694,9 +696,10 @@ function vRecibir(){
   const g={}; L.forEach(x=>{const p=x.l.po||'Sin PO';(g[p]=g[p]||[]).push(x);});
   const nPO=k=>{const m=/(\d+)/.exec(k);return m?+m[1]:1e9;};
   const orden=Object.keys(g).sort((a,b)=>nPO(a)-nPO(b));
+  const quienes=xs=>{const q=[...new Set(xs.map(x=>x.r.origen==='katana'?'katana':x.r.quien))];return q.map(u=>u==='katana'?'hecha en Katana':'pidió '+esc(NOMBRES[u]||u)).join(' · ');};
   const dm=f=>{const d=String(f||'').slice(0,10).split('-');return d.length===3?(+d[2])+'-'+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+d[1]-1]:'';};
   return `<div class="card rcv"><h2>Recibir material</h2><div class="sub">Con la factura en mano: piezas que llegaron y $ c/u de la factura.</div>
-  ${L.length?orden.map(p=>[p,g[p]]).map(([p,xs])=>{const l0=xs[0].l,r0=xs[0].r;return `<div class="pob"><div class="pobh"><span class="pono">${esc(p)}</span><span class="poprov">${esc(l0.prov||'Proveedor sin nombre')}</span><span class="pofx">${dm(l0.pedidoF)}</span></div>
+  ${L.length?orden.map(p=>[p,g[p]]).map(([p,xs])=>{const l0=xs[0].l,r0=xs[0].r;return `<div class="pob"><div class="pobh"><span class="pocol"><span class="pono">${esc(p)}</span><small class="poq">${quienes(xs)}</small></span><span class="poprov">${esc(l0.prov||'Proveedor sin nombre')}</span><span class="pofx">${dm(l0.pedidoF)}</span></div>
   ${xs.map(({r,l,i})=>{const falta=l.qty-l.rec;return `<div class="rl"><div class="rn">${etq(l)}</div>
     <div class="rg"><div class="rm"><b>Faltan ${nfmt(falta)}</b>${l.rec?` de ${nfmt(l.qty)}`:''} ${esc(l.u||'pz')}${r.origen==='katana'?'':`<br>${esc(r.folio)}`}</div>
     <label class="rin"><input type="number" min="0" max="${falta}" inputmode="numeric" id="rc-${r.id}-${i}" value="${falta}" aria-label="Piezas que llegaron"><small>llegaron</small></label>
