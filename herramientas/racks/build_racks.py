@@ -89,6 +89,7 @@ def avance(info):
         fr=list(re.finditer(r'(?<![\d/])(\d+)\s*/\s*(\d+)(?![\d/])',mh.group(2)))
         if not fr: continue
         k=col(mh.group(1))
+        if int(fr[-1].group(1))>int(fr[-1].group(2)): continue   # 1-dic-2026: "Láser 2636/1" es una orden, no un avance
         if k in dict(COLS): av[k]='%s/%s'%(fr[-1].group(1),fr[-1].group(2))
     return av
 # ---- colores por cliente (franja) ----
