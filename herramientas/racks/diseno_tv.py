@@ -95,7 +95,8 @@ function rkFila(r){
     if(st==="COMPLETED")return '<span class="rkc ok">'+lb+' ✓</span>';
     if(st==="IN_PROGRESS")return '<span class="rkc ip" style="background:'+c+'">'+lb+(q?' '+q[0]+'/'+q[1]:'')+'</span>';
     if(st==="PAUSED")return '<span class="rkc ps">'+lb+(q?' '+q[0]+'/'+q[1]:'')+' ❚❚</span>';   /* 5-nov-2026: la pausa también muestra el avance parcial de las notas (Corte 100/440) */
-    return k===e?'<span class="rkc cur" style="border-color:'+c+';color:'+c+'">'+lb+'</span>':'<span class="rkc">'+lb+'</span>';}).join("");
+    var qq=(q&&q[0]>0)?' '+q[0]+'/'+q[1]:'';   /* 1-dic-2026 (Moisés): avance de las notas aunque la operación no esté iniciada en Katana (subensambles, p. ej. Low Profile Corte 5/417) */
+    return k===e?'<span class="rkc cur" style="border-color:'+c+';color:'+c+'">'+lb+qq+'</span>':'<span class="rkc"'+(qq?' style="color:'+c+';border-color:'+c+'"':'')+'>'+lb+qq+'</span>';}).join("");
   var b="";
   if(r.prio)b+='<span class="bdg">URGE</span>';
   if(r.nota)b+='<span class="bdg">'+esc(r.nota)+'</span>';else if(fase(r)==="listo")b+='<span class="bdg">CERRAR MO</span>';
@@ -160,6 +161,6 @@ function marca(){var st=q('#stage');if(!st)return;st.classList.toggle('rkon',!!q
 var e=q('#ests');if(e)e.classList.toggle('flon',!!q('#ests .fl'));}
 marca();setInterval(marca,400);})();</script>
 </body>""", 1)
-s = s.replace('<span class="build">r2026-10-15</span>', '<span class="build">r2026-11-09</span>')
+s = s.replace('<span class="build">r2026-10-15</span>', '<span class="build">r2026-12-01</span>')
 open(p, 'w').write(s)
 print('diseno ok', len(s))
