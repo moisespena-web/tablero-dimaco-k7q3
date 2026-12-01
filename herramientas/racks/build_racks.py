@@ -97,8 +97,16 @@ clientes=sorted({cust.get(o['customer_id'],'?') for o in so})
 CCOL={c:PAL[i%len(PAL)] for i,c in enumerate(clientes)}
 # ---- renglones ----
 tv=[]; extra=[]
+byno={x['order_no']:x for x in mos_all}
 for m in mos:
     sos=v2so.get(m['variant_id'])
+    if not sos:
+        # 1-dic-2026 (Moisés): sub-MOs de un ensamble (p. ej. "2636 / 1 / 1" Low Profile, hija de "2636 / 1") no están en
+        # los renglones de la SO: toman la SO de su MO padre (mismo order_no sin el último " / n").
+        pa=m['order_no'].rsplit(' / ',1)[0] if ' / ' in m['order_no'] else None
+        while pa and not sos:
+            pm=byno.get(pa); sos=v2so.get(pm['variant_id']) if pm else None
+            pa=pa.rsplit(' / ',1)[0] if (not sos and ' / ' in pa) else None
     if not sos: continue                      # no es de una SO abierta de racks (MAFESA o catálogo)
     s=sorted(sos,key=lambda o:o['order_created_date'])[0]
     o=opsof(m); prio='prioridad' in (m.get('additional_info') or '').lower()
