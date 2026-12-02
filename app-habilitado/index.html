@@ -346,7 +346,7 @@ var toques=[];
 A.logo=function(){var n=Date.now();toques=toques.filter(function(t){return n-t<3000;});toques.push(n);if(toques.length>=5){toques=[];S.modal='conx';S.cod='';S.conxMsg='';}};
 A.codOk=function(){if(S.cod.length<6){S.conxMsg='El código tiene al menos 6 dígitos';return;}CONX={codigo:S.cod};try{localStorage.setItem('dimaco_habilitado_conx',JSON.stringify(CONX));}catch(e){}
  S.conxMsg=SRV_URL?'Probando…':'Código guardado. El servidor todavía no está configurado en esta versión.';
- if(SRV_URL)api('GET','/estado').then(function(r){S.conxMsg=r.ok?'✓ Conectado a Katana':'✗ '+(r.error||'No autorizado');render();if(r.ok)enviarCola();}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
+ if(SRV_URL)api('GET','/estado').then(function(r){S.conxMsg=r.ok?'✓ Conectado a Katana':'✗ '+(r.error||'No autorizado');render();if(r.ok){enviarCola();cargarColaR();}}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
 A.abrirConx=function(){S.modal='conx';S.cod='';S.conxMsg='';};
 A.desconectar=function(){CONX=null;try{localStorage.removeItem('dimaco_habilitado_conx');}catch(e){}S.conxMsg='Teléfono desconectado.';S.sync='off';};
 
