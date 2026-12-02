@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '1 · 2-dic-2026';
+const VER = '2 · 2-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -85,10 +85,10 @@ const BASE = {
   combustible: { diesel: 27.50, gasolina: 26.00 },
   profit: 20, isr: 20,
   unidades: [
-    { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:1,    oper:2314.29, viat:1500 },
-    { id:'kw',  n:'Kenworth Rabón',   d:'Plataforma 8 m · 2 ejes', comb:'diesel', rend:3.8, renta:833.33, seguro:136.99, mant:0.75, oper:900,     viat:500 },
-    { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:0.5,  oper:964.29,  viat:500 },
-    { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:0.5,  oper:964.29,  viat:500 }
+    { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:1,    oper:1000, viat:250 },
+    { id:'kw',  n:'Kenworth Rabón',   d:'Plataforma 8 m · 2 ejes', comb:'diesel', rend:3.8, renta:833.33, seguro:136.99, mant:0.75, oper:1000, viat:250 },
+    { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:0.5,  oper:1000, viat:250 },
+    { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:0.5,  oper:1000, viat:250 }
   ],
   casetas: [
     { n:'Mendoza',     p:{ vw:171, kw:171, c35:171, pu:69 } },
@@ -101,7 +101,7 @@ const BASE = {
 
 let D = null;          // datos del servidor
 let YO = null;
-let S = { pant:'calc', uni:'vw', dest:'', dias:'1', precio:'', rend:'', err:'', cargando:true };
+let S = { pant:'calc', uni:'vw', dest:'', dias:'1', precio:'', rend:'', oper:'', viat:'', err:'', cargando:true };
 
 const $ = id => document.getElementById(id);
 const num = v => { const n = parseFloat(String(v).replace(/[$,\s]/g,'')); return isFinite(n) ? n : 0; };
@@ -123,7 +123,7 @@ const uni = () => D.unidades.find(u=>u.id===S.uni) || D.unidades[0];
 const dest = () => D.destinos.find(x=>x.id===S.dest) || D.destinos[0] || null;
 function precioCaseta(nombre, uid){ const c=D.casetas.find(x=>x.n===nombre); const p=c&&c.p||{}; return p[uid]!=null&&p[uid]!=='' ? num(p[uid]) : null; }
 function casetasDe(d, uid){ return d ? d.casetas.map(n=>({ n, p: precioCaseta(n, uid) })) : []; }
-function fijarUnidad(){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); }
+function fijarUnidad(){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); S.oper=String(u.oper); S.viat=String(u.viat); }
 
 function calcular(){
   const u = uni(), d = dest();
@@ -133,11 +133,12 @@ function calcular(){
   const comb = lts*precio;
   const cl = casetasDe(d, u.id);
   const cas = cl.reduce((a,c)=>a+(c.p||0),0);         // lista completa de ida y vuelta
-  const renta = u.renta*dias, seguro = u.seguro*dias, oper = u.oper*dias, viat = u.viat*dias;
+  const operD = num(S.oper), viatD = num(S.viat);       // se pueden teclear en cada cálculo
+  const renta = u.renta*dias, seguro = u.seguro*dias, oper = operD*dias, viat = viatD*dias;
   const mant = km*u.mant;
   const sub = comb+cas+renta+seguro+mant+oper+viat;
   const profit = sub*D.profit/100, isr = profit*D.isr/100;
-  return { km1, km, dias, rend, precio, lts, comb, cl, cas, renta, seguro, mant, oper, viat, sub, profit, isr, total: sub+profit+isr };
+  return { operD, viatD, km1, km, dias, rend, precio, lts, comb, cl, cas, renta, seguro, mant, oper, viat, sub, profit, isr, total: sub+profit+isr };
 }
 
 /* ---------------- vistas ---------------- */
@@ -163,7 +164,9 @@ function vCalc(){
     '<div style="height:8px"></div><div class="grid2">'+
     '<label class="f">Días de viaje<input id="fDias" inputmode="decimal" value="'+esc(S.dias)+'"></label>'+
     '<label class="f">'+combN+' $/litro<input id="fPrecio" inputmode="decimal" value="'+esc(S.precio)+'"></label>'+
-    '<label class="f">Rendimiento km/l<input id="fRend" inputmode="decimal" value="'+esc(S.rend)+'"></label></div></div>';
+    '<label class="f">Rendimiento km/l<input id="fRend" inputmode="decimal" value="'+esc(S.rend)+'"></label>'+
+    '<label class="f">Sueldo chofer $/día<input id="fOper" inputmode="decimal" value="'+esc(S.oper)+'"></label>'+
+    '<label class="f">Viáticos $/día<input id="fViat" inputmode="decimal" value="'+esc(S.viat)+'"></label></div></div>';
   const sinP = r.cl.filter(c=>c.p==null);
   h += '<div class="card op"><p class="k" style="color:var(--ok)">Para el operador</p>'+
     '<div class="grid2"><div><div class="note" style="margin:0">'+combN+'</div><div class="big">'+fmt(r.comb)+'</div><div class="note" style="margin:0">'+fmtN(r.lts)+' litros</div></div>'+
@@ -179,8 +182,8 @@ function vCalc(){
     '<tr><td>Renta unidad<small>'+fmt(u.renta)+' × '+dd+'</small></td><td class="r">'+fmt(r.renta)+'</td></tr>'+
     '<tr><td>Seguro vehicular<small>'+fmt(u.seguro)+' × '+dd+'</small></td><td class="r">'+fmt(r.seguro)+'</td></tr>'+
     '<tr><td>Mantenimiento<small>'+fmt(u.mant)+' × '+fmtN(r.km)+' km</small></td><td class="r">'+fmt(r.mant)+'</td></tr>'+
-    '<tr><td>Operador<small>'+fmt(u.oper)+' × '+dd+'</small></td><td class="r">'+fmt(r.oper)+'</td></tr>'+
-    '<tr><td>Viáticos<small>'+fmt(u.viat)+' × '+dd+'</small></td><td class="r">'+fmt(r.viat)+'</td></tr>'+
+    '<tr><td>Operador<small>'+fmt(r.operD)+' × '+dd+'</small></td><td class="r">'+fmt(r.oper)+'</td></tr>'+
+    '<tr><td>Viáticos<small>'+fmt(r.viatD)+' × '+dd+'</small></td><td class="r">'+fmt(r.viat)+'</td></tr>'+
     '<tr class="sub"><td>Costo</td><td class="r">'+fmt(r.sub)+'</td></tr>'+
     '<tr><td>Profit '+fmtN(D.profit,1)+'%</td><td class="r">'+fmt(r.profit)+'</td></tr>'+
     '<tr><td>ISR '+fmtN(D.isr,1)+'% del profit</td><td class="r">'+fmt(r.isr)+'</td></tr>'+
@@ -209,8 +212,8 @@ function vAjustes(){
       '<label class="f">Combustible<select data-u="'+i+'" data-c="comb"><option value="diesel"'+(u.comb==='diesel'?' selected':'')+'>Diésel</option><option value="gasolina"'+(u.comb==='gasolina'?' selected':'')+'>Gasolina</option></select></label>'+
       '<label class="f">Renta $/día<input data-u="'+i+'" data-c="renta" inputmode="decimal" value="'+u.renta+'"></label>'+
       '<label class="f">Seguro $/día<input data-u="'+i+'" data-c="seguro" inputmode="decimal" value="'+u.seguro+'"></label>'+
-      '<label class="f">Operador $/día<input data-u="'+i+'" data-c="oper" inputmode="decimal" value="'+u.oper+'"></label>'+
-      '<label class="f">Viáticos $/día<input data-u="'+i+'" data-c="viat" inputmode="decimal" value="'+u.viat+'"></label>'+
+      '<label class="f">Sueldo chofer $/día (base)<input data-u="'+i+'" data-c="oper" inputmode="decimal" value="'+u.oper+'"></label>'+
+      '<label class="f">Viáticos $/día (base)<input data-u="'+i+'" data-c="viat" inputmode="decimal" value="'+u.viat+'"></label>'+
       '<label class="f">Mantenimiento $/km<input data-u="'+i+'" data-c="mant" inputmode="decimal" value="'+u.mant+'"></label></div></div>';
   });
   h += '</div>';
@@ -243,7 +246,7 @@ async function guardar(msg){
 }
 function leerCalc(){
   const g = id => $(id) ? $(id).value : null;
-  if(g('fDias')!==null){ S.dias=g('fDias'); S.precio=g('fPrecio'); S.rend=g('fRend'); }
+  if(g('fDias')!==null){ S.dias=g('fDias'); S.precio=g('fPrecio'); S.rend=g('fRend'); S.oper=g('fOper'); S.viat=g('fViat'); }
 }
 const A = {
   async entrar(){ PIN = ($('fPin').value||'').trim(); if(!PIN) return; try{ localStorage.setItem('rfq-pin',PIN); }catch(e){} await iniciar(); },
