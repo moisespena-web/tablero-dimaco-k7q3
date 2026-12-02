@@ -78,7 +78,9 @@ const VER = '1 · 2-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
-// Datos de arranque (hojas de Excel de Moisés). Después viven en el servidor (KV "flete").
+// Datos de arranque (plantilla destinos-flete.xlsx de Moisés, 2-dic-2026). Después viven en el servidor (KV "flete").
+// Destinos fijos: km de ida (la estación lo multiplica × 2) y la lista COMPLETA de casetas de ida y vuelta (se suman tal cual).
+// Casetas: precio de un cruce por unidad.
 const BASE = {
   combustible: { diesel: 27.50, gasolina: 26.00 },
   profit: 20, isr: 20,
@@ -88,20 +90,18 @@ const BASE = {
     { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:0.5,  oper:964.29,  viat:500 },
     { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:0.5,  oper:964.29,  viat:500 }
   ],
+  casetas: [
+    { n:'Mendoza',     p:{ vw:171, kw:171, c35:171, pu:69 } },
+    { n:'Cerro Gordo', p:{ vw:232, kw:134, c35:134, pu:61 } }
+  ],
   destinos: [
-    { id:'d1', n:'Silao 4G → Derramadero, Coah.', km:671, casetas:[
-      { n:'Ventura', p:{ vw:404, c35:202 } }, { n:'Lib Ote SLP', p:{ vw:354, c35:177 } },
-      { n:'Matehuala', p:{ vw:140, c35:70 } }, { n:'Los Chorros', p:{ vw:179 } } ] },
-    { id:'d2', n:'Derramadero, Coah.', km:609, casetas:[
-      { n:'Lib Ote SLP', p:{ vw:354, c35:177 } }, { n:'Ventura', p:{ vw:404, c35:202 } }, { n:'Matehuala', p:{ vw:140, c35:70 } } ] },
-    { id:'d3', n:'ABC Querétaro', km:135, casetas:[
-      { n:'Mendoza', p:{ kw:272 } }, { n:'Cerro Gordo', p:{ kw:424 } }, { n:'Apaseo', p:{} } ] }
+    { id:'toyota', n:'Toyota', cliente:'4G', ciudad:'Apaseo el Alto', km:135, casetas:['Mendoza','Cerro Gordo','Cerro Gordo','Mendoza'] }
   ]
 };
 
 let D = null;          // datos del servidor
 let YO = null;
-let S = { pant:'calc', uni:'vw', dest:'d1', nuevo:'', km:'', dias:'1', precio:'', rend:'', cas:[], err:'', cargando:true, sucio:false };
+let S = { pant:'calc', uni:'vw', dest:'', dias:'1', precio:'', rend:'', err:'', cargando:true };
 
 const $ = id => document.getElementById(id);
 const num = v => { const n = parseFloat(String(v).replace(/[$,\s]/g,'')); return isFinite(n) ? n : 0; };
@@ -120,32 +120,24 @@ async function api(path, body){
 }
 
 const uni = () => D.unidades.find(u=>u.id===S.uni) || D.unidades[0];
-const dest = () => D.destinos.find(x=>x.id===S.dest) || null;
-function precioCaseta(c, uid){ const p=c.p||{}; if(p[uid]!=null) return p[uid]; if(uid==='pu' && p.c35!=null) return p.c35; return null; }
-
-// Llena la captura con los datos del destino y la unidad elegidos
-function cargarCaptura(){
-  const u = uni(), d = dest();
-  S.rend = String(u.rend);
-  S.precio = String(D.combustible[u.comb]);
-  if(d){ S.km = String(d.km); S.cas = d.casetas.map(c=>({ n:c.n, p: precioCaseta(c,u.id) })); S.nuevo=''; }
-  else { S.km=''; S.cas=[]; }
-  S.sucio=false;
-}
+const dest = () => D.destinos.find(x=>x.id===S.dest) || D.destinos[0] || null;
+function precioCaseta(nombre, uid){ const c=D.casetas.find(x=>x.n===nombre); const p=c&&c.p||{}; return p[uid]!=null&&p[uid]!=='' ? num(p[uid]) : null; }
+function casetasDe(d, uid){ return d ? d.casetas.map(n=>({ n, p: precioCaseta(n, uid) })) : []; }
+function fijarUnidad(){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); }
 
 function calcular(){
-  const u = uni();
-  const km1 = num(S.km), dias = Math.max(0, num(S.dias)), rend = num(S.rend), precio = num(S.precio);
+  const u = uni(), d = dest();
+  const km1 = d ? num(d.km) : 0, dias = Math.max(0, num(S.dias)), rend = num(S.rend), precio = num(S.precio);
   const km = km1*2;                                   // va cargado y regresa vacío
-  const lts = rend>0 ? Math.round(km/rend) : 0;     // litros enteros, como en la hoja
+  const lts = rend>0 ? Math.round(km/rend) : 0;       // litros enteros, como en la hoja
   const comb = lts*precio;
-  const casIda = S.cas.reduce((a,c)=>a+num(c.p),0);
-  const cas = casIda*2;
+  const cl = casetasDe(d, u.id);
+  const cas = cl.reduce((a,c)=>a+(c.p||0),0);         // lista completa de ida y vuelta
   const renta = u.renta*dias, seguro = u.seguro*dias, oper = u.oper*dias, viat = u.viat*dias;
   const mant = km*u.mant;
   const sub = comb+cas+renta+seguro+mant+oper+viat;
   const profit = sub*D.profit/100, isr = profit*D.isr/100;
-  return { km1, km, dias, rend, precio, lts, comb, casIda, cas, renta, seguro, mant, oper, viat, sub, profit, isr, total: sub+profit+isr };
+  return { km1, km, dias, rend, precio, lts, comb, cl, cas, renta, seguro, mant, oper, viat, sub, profit, isr, total: sub+profit+isr };
 }
 
 /* ---------------- vistas ---------------- */
@@ -159,30 +151,25 @@ function vPin(){
   return '<div class="card"><h2>Entra con tu PIN</h2><p class="note" style="margin:0 0 10px">El mismo de la Estación RFQ.</p>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')+
     '<input id="fPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div style="height:10px"></div><button class="send" data-a="entrar">Entrar</button></div>';
 }
+const etiquetaDest = x => x.n+(x.cliente?' ('+x.cliente+')':'')+(x.ciudad?' · '+x.ciudad:'');
 function vCalc(){
   const u = uni(), d = dest(), r = calcular();
   const combN = u.comb==='diesel'?'Diésel':'Gasolina';
   let h = '';
   if(S.err) h += '<div class="err">'+esc(S.err)+'</div>';
-  h += '<div class="card"><p class="k">Unidad</p><div class="unis">'+D.unidades.map(x=>'<button data-a="uni" data-v="'+x.id+'" class="'+(x.id===u.id?'on':'')+'"><b>'+esc(x.n)+'</b><span>'+esc(x.d)+' · '+fmtN(x.rend,2)+' km/l</span></button>').join('')+'</div></div>';
-  h += '<div class="card"><p class="k">Destino</p><select id="fDest">'+D.destinos.map(x=>'<option value="'+x.id+'"'+(x.id===S.dest?' selected':'')+'>'+esc(x.n)+' · '+fmtN(x.km)+' km</option>').join('')+'<option value="_nuevo"'+(!d?' selected':'')+'>+ Destino nuevo…</option></select>';
-  if(!d) h += '<div style="height:8px"></div><input id="fNuevo" type="text" placeholder="Nombre del destino (ej. Saltillo, Coah.)" value="'+esc(S.nuevo)+'">';
-  h += '<div style="height:10px"></div><div class="grid2">'+
-    '<label class="f">Km de ida<input id="fKm" inputmode="decimal" value="'+esc(S.km)+'"></label>'+
+  h += '<div class="card"><p class="k">Unidad</p><div class="unis">'+D.unidades.map(x=>'<button data-a="uni" data-v="'+x.id+'" class="'+(x.id===u.id?'on':'')+'"><b>'+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>').join('')+'</div></div>';
+  h += '<div class="card"><p class="k">Destino</p>'+(D.destinos.length?'<select id="fDest">'+D.destinos.map(x=>'<option value="'+x.id+'"'+(d&&x.id===d.id?' selected':'')+'>'+esc(etiquetaDest(x))+'</option>').join('')+'</select>':'<p class="note">No hay destinos dados de alta.</p>')+
+    (d?'<p class="note">'+fmtN(r.km1)+' km de ida × 2 (regresa vacío) = <b>'+fmtN(r.km)+' km</b></p>':'')+
+    '<div style="height:8px"></div><div class="grid2">'+
     '<label class="f">Días de viaje<input id="fDias" inputmode="decimal" value="'+esc(S.dias)+'"></label>'+
     '<label class="f">'+combN+' $/litro<input id="fPrecio" inputmode="decimal" value="'+esc(S.precio)+'"></label>'+
-    '<label class="f">Rendimiento km/l<input id="fRend" inputmode="decimal" value="'+esc(S.rend)+'"></label></div>'+
-    '<p class="note">Recorrido = km de ida × 2 (regresa vacío) = <b>'+fmtN(r.km)+' km</b></p></div>';
-  h += '<div class="card"><p class="k">Casetas de ida · '+esc(u.n)+'</p>'+
-    (S.cas.length? S.cas.map((c,i)=>'<div class="cas'+(c.p==null||c.p===''?' sin':'')+'"><div class="n"><input type="text" data-cn="'+i+'" value="'+esc(c.n)+'" placeholder="Caseta"></div><div class="p"><input inputmode="decimal" data-cp="'+i+'" value="'+(c.p==null?'':esc(c.p))+'" placeholder="$ precio"></div><button class="x" data-a="quitarCas" data-v="'+i+'" aria-label="Quitar">✕</button></div>').join('') : '<p class="note" style="margin:0">Sin casetas.</p>')+
-    '<button class="lnk" data-a="agregarCas">+ Agregar caseta</button>'+
-    (S.cas.some(c=>c.p==null||c.p==='')?'<p class="note" style="color:var(--warn)">Las casetas en amarillo no tienen precio para esta unidad.</p>':'')+
-    '<p class="note">Ida '+fmt(r.casIda)+' × 2 = <b>'+fmt(r.cas)+'</b></p>'+
-    '<div style="height:6px"></div><button class="send sec" data-a="guardarDest"'+(S.sucio||!d?'':' disabled')+'>'+(d?'Guardar cambios del destino':'Guardar destino nuevo')+'</button></div>';
+    '<label class="f">Rendimiento km/l<input id="fRend" inputmode="decimal" value="'+esc(S.rend)+'"></label></div></div>';
+  const sinP = r.cl.filter(c=>c.p==null);
   h += '<div class="card op"><p class="k" style="color:var(--ok)">Para el operador</p>'+
     '<div class="grid2"><div><div class="note" style="margin:0">'+combN+'</div><div class="big">'+fmt(r.comb)+'</div><div class="note" style="margin:0">'+fmtN(r.lts)+' litros</div></div>'+
-    '<div><div class="note" style="margin:0">Casetas</div><div class="big">'+fmt(r.cas)+'</div><div class="note" style="margin:0">ida y vuelta</div></div></div>'+
-    (S.cas.length?'<table style="margin-top:8px">'+S.cas.map(c=>'<tr><td>'+esc(c.n||'Caseta')+'</td><td class="r">'+fmt(num(c.p))+' × 2</td></tr>').join('')+'</table>':'')+
+    '<div><div class="note" style="margin:0">Casetas</div><div class="big">'+fmt(r.cas)+'</div><div class="note" style="margin:0">'+r.cl.length+' cruces, ida y vuelta</div></div></div>'+
+    (r.cl.length?'<table style="margin-top:8px">'+r.cl.map(c=>'<tr><td>'+esc(c.n)+'</td><td class="r"'+(c.p==null?' style="color:var(--warn)"':'')+'>'+(c.p==null?'sin precio':fmt(c.p))+'</td></tr>').join('')+'</table>':'')+
+    (sinP.length?'<p class="note" style="color:var(--warn)">Falta el precio de '+esc(sinP.map(c=>c.n).filter((v,i,a)=>a.indexOf(v)===i).join(', '))+' para '+esc(u.n)+'. Agrégalo en Tarifas.</p>':'')+
     '<div style="height:8px"></div><button class="send sec" data-a="copiar">Copiar para mandar al operador</button></div>';
   const dd = r.dias===1?'1 día':fmtN(r.dias,1)+' días';
   h += '<div class="card"><p class="k">Total del flete</p><div class="tot">'+fmt(r.total)+' <span class="mx">MXN</span></div>'+
@@ -206,10 +193,15 @@ function vAjustes(){
   if(S.err) h += '<div class="err">'+esc(S.err)+'</div>';
   h += '<div class="card"><h2>Precio del combustible</h2><div class="grid2">'+
     '<label class="f">Diésel $/litro<input data-g="diesel" inputmode="decimal" value="'+D.combustible.diesel+'"></label>'+
-    '<label class="f">Gasolina $/litro<input data-g="gasolina" inputmode="decimal" value="'+D.combustible.gasolina+'"></label></div>'+
-    '<div style="height:8px"></div><div class="grid2">'+
+    '<label class="f">Gasolina $/litro<input data-g="gasolina" inputmode="decimal" value="'+D.combustible.gasolina+'"></label>'+
     '<label class="f">Profit %<input data-g="profit" inputmode="decimal" value="'+D.profit+'"></label>'+
     '<label class="f">ISR % del profit<input data-g="isr" inputmode="decimal" value="'+D.isr+'"></label></div></div>';
+  h += '<div class="card"><h2>Casetas</h2><p class="note" style="margin:0 0 10px">Precio de un cruce para cada unidad.</p>';
+  D.casetas.forEach((c,i)=>{
+    h += '<div class="aj"><b>'+esc(c.n)+'</b><div style="height:6px"></div><div class="grid2">'+
+      D.unidades.map(u=>'<label class="f">'+esc(u.n)+'<input data-k="'+i+'" data-c="'+u.id+'" inputmode="decimal" value="'+(c.p&&c.p[u.id]!=null?c.p[u.id]:'')+'"></label>').join('')+'</div></div>';
+  });
+  h += '</div>';
   h += '<div class="card"><h2>Tarifas por unidad</h2><p class="note" style="margin:0 0 10px">Renta, seguro, operador y viáticos son por día. Mantenimiento es por km.</p>';
   D.unidades.forEach((u,i)=>{
     h += '<div class="aj"><b>'+esc(u.n)+'</b> <span class="note">'+esc(u.d)+'</span><div style="height:6px"></div><div class="grid2">'+
@@ -222,8 +214,7 @@ function vAjustes(){
       '<label class="f">Mantenimiento $/km<input data-u="'+i+'" data-c="mant" inputmode="decimal" value="'+u.mant+'"></label></div></div>';
   });
   h += '</div>';
-  h += '<div class="card"><h2>Destinos guardados</h2>'+D.destinos.map((x,i)=>'<div class="cas"><div class="n">'+esc(x.n)+'<div class="note" style="margin:0">'+fmtN(x.km)+' km · '+x.casetas.length+' casetas</div></div><button class="x" data-a="borrarDest" data-v="'+i+'" aria-label="Borrar">✕</button></div>').join('')+'</div>';
-  h += '<button class="send" data-a="guardarAjustes">Guardar tarifas</button>';
+  h += '<button class="send" data-a="guardarAjustes">Guardar</button>';
   return h;
 }
 function render(){
@@ -241,7 +232,8 @@ async function iniciar(){
   try{
     const r = await api('/flete');
     YO = r.yo; D = r.datos || clon(BASE);
-    S.err=''; S.uni=D.unidades[0].id; S.dest=D.destinos[0]?D.destinos[0].id:'_nuevo'; cargarCaptura();
+    if(!Array.isArray(D.casetas)) D.casetas = [];
+    S.err=''; S.uni=D.unidades[0].id; S.dest=D.destinos[0]?D.destinos[0].id:''; fijarUnidad();
   }catch(e){ YO=null; S.err = e.message; if(e.status===403){ PIN=''; } }
   S.cargando=false; render();
 }
@@ -249,56 +241,37 @@ async function guardar(msg){
   try{ await api('/flete',{datos:D}); S.err=''; toast(msg||'Guardado'); return true; }
   catch(e){ S.err='No se guardó: '+e.message; render(); return false; }
 }
-// Captura los campos de la pantalla de cálculo antes de volver a dibujar
 function leerCalc(){
   const g = id => $(id) ? $(id).value : null;
-  if(g('fKm')!==null){ S.km=g('fKm'); S.dias=g('fDias'); S.precio=g('fPrecio'); S.rend=g('fRend'); }
-  if(g('fNuevo')!==null) S.nuevo=g('fNuevo');
-  document.querySelectorAll('[data-cn]').forEach(e=>{ S.cas[+e.dataset.cn].n=e.value; });
-  document.querySelectorAll('[data-cp]').forEach(e=>{ const v=e.value.trim(); S.cas[+e.dataset.cp].p = v===''?null:num(v); });
+  if(g('fDias')!==null){ S.dias=g('fDias'); S.precio=g('fPrecio'); S.rend=g('fRend'); }
 }
 const A = {
   async entrar(){ PIN = ($('fPin').value||'').trim(); if(!PIN) return; try{ localStorage.setItem('rfq-pin',PIN); }catch(e){} await iniciar(); },
-  uni(v){ leerCalc(); S.uni=v; const u=uni(), d=dest(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); if(d) S.cas=d.casetas.map(c=>({n:c.n,p:precioCaseta(c,u.id)})); render(); },
-  agregarCas(){ leerCalc(); S.cas.push({n:'',p:null}); S.sucio=true; render(); const l=document.querySelectorAll('[data-cn]'); if(l.length) l[l.length-1].focus(); },
-  quitarCas(v){ leerCalc(); S.cas.splice(+v,1); S.sucio=true; render(); },
-  async guardarDest(){
-    leerCalc(); const u=uni(); let d=dest();
-    const km=num(S.km); if(!km){ S.err='Falta el km de ida'; render(); return; }
-    if(!d){ const n=S.nuevo.trim(); if(!n){ S.err='Ponle nombre al destino'; render(); return; }
-      d={ id:'d'+Date.now().toString(36), n, km, casetas:[] }; D.destinos.push(d); S.dest=d.id; }
-    d.km=km;
-    const viejas=d.casetas;
-    d.casetas=S.cas.filter(c=>String(c.n||'').trim()).map(c=>{ const prev=viejas.find(x=>x.n===c.n.trim()); const p=Object.assign({},prev?prev.p:{}); if(c.p!=null) p[u.id]=c.p; else delete p[u.id]; return { n:c.n.trim(), p }; });
-    S.err=''; if(await guardar('Destino guardado')){ S.sucio=false; render(); }
-  },
+  uni(v){ leerCalc(); S.uni=v; fijarUnidad(); render(); },
   async copiar(){
     leerCalc(); const u=uni(), d=dest(), r=calcular(); const combN=u.comb==='diesel'?'Diésel':'Gasolina';
-    const t = 'Flete '+(d?d.n:S.nuevo||'')+' · '+u.n+'\n'+
+    const t = 'Flete '+(d?etiquetaDest(d):'')+' · '+u.n+'\n'+
       combN+': '+fmtN(r.lts)+' litros = '+fmt(r.comb)+'\n'+
-      'Casetas (ida y vuelta): '+fmt(r.cas)+'\n'+S.cas.map(c=>'  · '+(c.n||'Caseta')+': '+fmt(num(c.p))+' × 2').join('\n');
+      'Casetas (ida y vuelta): '+fmt(r.cas)+'\n'+r.cl.map(c=>'  · '+c.n+': '+(c.p==null?'sin precio':fmt(c.p))).join('\n');
     try{ await navigator.clipboard.writeText(t); toast('Copiado'); }catch(e){ prompt('Copia el texto:', t); }
   },
   ajustes(){ leerCalc(); S.err=''; S.pant='ajustes'; render(); window.scrollTo(0,0); },
   volver(){ S.pant='calc'; S.err=''; render(); window.scrollTo(0,0); },
-  borrarDest(v){ const x=D.destinos[+v]; if(!x||!confirm('¿Borrar el destino "'+x.n+'"?')) return; D.destinos.splice(+v,1); if(S.dest===x.id){ S.dest=D.destinos[0]?D.destinos[0].id:'_nuevo'; cargarCaptura(); } guardar('Destino borrado').then(render); },
   async guardarAjustes(){
     document.querySelectorAll('[data-g]').forEach(e=>{ const k=e.dataset.g, v=num(e.value); if(k==='profit'||k==='isr') D[k]=v; else D.combustible[k]=v; });
     document.querySelectorAll('[data-u]').forEach(e=>{ const u=D.unidades[+e.dataset.u], c=e.dataset.c; u[c] = c==='comb' ? e.value : num(e.value); });
-    if(await guardar('Tarifas guardadas')){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); S.pant='calc'; render(); window.scrollTo(0,0); }
+    document.querySelectorAll('[data-k]').forEach(e=>{ const c=D.casetas[+e.dataset.k]; c.p=c.p||{}; const v=e.value.trim(); if(v==='') delete c.p[e.dataset.c]; else c.p[e.dataset.c]=num(v); });
+    if(await guardar('Guardado')){ fijarUnidad(); S.pant='calc'; render(); window.scrollTo(0,0); }
   }
 };
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const f=A[b.dataset.a]; if(f) f(b.dataset.v); });
-document.addEventListener('change', e=>{
-  if(e.target.id==='fDest'){ leerCalc(); S.dest=e.target.value; cargarCaptura(); render(); }
-});
+document.addEventListener('change', e=>{ if(e.target.id==='fDest'){ leerCalc(); S.dest=e.target.value; render(); } });
 // Recalcula al escribir, sin perder el foco
 let tmr=null;
 document.addEventListener('input', e=>{
   if(S.pant!=='calc' || e.target.id==='fPin') return;
-  if(e.target.matches('[data-cn],[data-cp],#fKm')) S.sucio=true;
-  clearTimeout(tmr); tmr=setTimeout(()=>{ const id=e.target.id, cn=e.target.dataset.cn, cp=e.target.dataset.cp, pos=e.target.selectionStart; leerCalc(); render();
-    const t = id? $(id) : document.querySelector(cn!=null?'[data-cn="'+cn+'"]':'[data-cp="'+cp+'"]'); if(t){ t.focus(); try{ t.setSelectionRange(pos,pos); }catch(_){} } }, 350);
+  clearTimeout(tmr); tmr=setTimeout(()=>{ const id=e.target.id, pos=e.target.selectionStart; leerCalc(); render();
+    const t = id && $(id); if(t){ t.focus(); try{ t.setSelectionRange(pos,pos); }catch(_){} } }, 350);
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='fPin') A.entrar(); });
 iniciar();
