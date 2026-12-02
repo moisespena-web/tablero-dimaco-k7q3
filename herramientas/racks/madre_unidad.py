@@ -23,5 +23,5 @@ rep("""  return '<div class="rkr'+(v?' v':'')+(r.prio?' pr':'')+'"><i class="rks
   return '<div class="rkr'+(v?' v':'')+(r.prio?' pr':'')+(md?' md':'')+(hj?' hj':'')+'"><i class="rks" style="background:'+(md?'#E0A33A':col)+'"></i>'+
    '<span class="rkm'+(String(r.mo).length>8?' lg':'')+'">'+(md?'<b class="rkmd">★</b>':hj?'<b class="rkhj">↳</b>':'')+esc(String(r.mo).replace(/ \\/ /g,'/'))+'</span>'+""")
 rep("""'<span class="rkf">FALTAN '+nf(p.pend)+'<small>de '""","""'<span class="rkf">FALTAN '+nf(p.pend)+' '+uomR(r)+'<small>de '""")
-rep('</style>','.rkr.md{background:#2B2110;box-shadow:inset 0 0 0 2px #E0A33A}.rkr.md .rkm{color:#F2C46B}.rkmd{color:#F2C46B;margin-right:4px}.rkhj{color:#8FA3BA;margin-right:4px;font-weight:600}.rkr.hj .rkm{padding-left:6px}\n</style>')
+rep('</style>','.rkr.md{background:#2B2110;box-shadow:inset 0 0 0 2px #E0A33A}.rkr.md .rkm{color:#F2C46B}.rkmd{color:#F2C46B;margin-right:4px}.rkhj{color:#8FA3BA;margin-right:4px;font-weight:600}.rkr.hj .rkm{padding-left:6px}\n.rkr,.rkch{grid-template-columns:10px 150px minmax(0,1fr) 390px 180px 285px}   /* 2-dic-2026: cabe VENCIDA dd-mmm y FALTAN n kit de n sin encimarse */\n</style>')
 open(p,'w').write(s); print('madre_unidad ok')
