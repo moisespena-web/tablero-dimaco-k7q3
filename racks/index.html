@@ -883,7 +883,7 @@ function rkFamilia(xs){   /* MADRE2DIC: familias juntas donde aparece la primera
   Object.keys(pos).sort(function(a,b){return pos[a]-pos[b];}).forEach(function(f){fam[f].sort(function(a,b){var x=rkRuta(a.mo),y=rkRuta(b.mo);
     for(var i=0;i<Math.min(x.length,y.length);i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1;}return x.length-y.length;});out=out.concat(fam[f]);});
   window.__RKX=out;return out;}
-function rkMadre(r){var xs=window.__RKX||[];return xs.some(function(o){return o!==r&&String(o.mo).indexOf(r.mo+" / ")===0;});}
+function rkMadre(r){var xs=window.__RKX||[];return xs.some(function(o){return o!==r&&String(o.mo).indexOf(r.mo+" / ")===0;})&&!xs.some(function(o){return o!==r&&String(r.mo).indexOf(o.mo+" / ")===0;});}
 function rkHija(r){var xs=window.__RKX||[];return String(r.mo).indexOf(" / ")>0&&xs.some(function(o){return String(r.mo).indexOf(o.mo+" / ")===0;});}
 function uomR(r){var u=String(r.uom||"").trim().toLowerCase();return !u||u==="pcs"||u==="pza"||u==="pzas"||u==="pc"?"pz":u;}
 function rkPaginar(xs,bloques,D){xs=rkFamilia(xs);
