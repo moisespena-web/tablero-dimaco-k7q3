@@ -335,7 +335,7 @@ async function cola(k, est) {
     const pm = va && va.product_or_material || {};
     const av = leerAvance(mo.additional_info, est.etiqueta(fila));
     mos.push({
-      id: mo.id, mo: mo.order_no, sku: va && va.sku || '', nombre: pm.name || '',
+      id: mo.id, mo: mo.order_no, sku: va && va.sku || '', nombre: pm.name || '', uom: pm.uom || '',   // UNIDAD2DIC (Moisés, 2-dic-2026): unidad (pz, kit) para la estación
       piezas: num(mo.planned_quantity), entregadas: num(mo.completed_quantity), hechas: av ? av.pz : 0,   // 5-oct-2026: la estación muestra piezas − entregadas
       deadline: (mo.production_deadline_date || '').slice(0, 10), estadoMO: mo.status,
       notas: mo.additional_info || '',
