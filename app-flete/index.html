@@ -84,11 +84,12 @@ let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 const BASE = {
   combustible: { diesel: 27.50, gasolina: 26.00 },
   profit: 20, isr: 20,
+  // Mantenimiento $/km = llantas + aceite + frenos y reparaciones (estimado 2-dic-2026, llanta de marca tipo Michelin en VW y Kenworth)
   unidades: [
-    { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:1,    oper:1000, viat:250 },
-    { id:'kw',  n:'Kenworth Rabón',   d:'Plataforma 8 m · 2 ejes', comb:'diesel', rend:3.8, renta:833.33, seguro:136.99, mant:0.75, oper:1000, viat:250 },
-    { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:0.5,  oper:1000, viat:250 },
-    { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:0.5,  oper:1000, viat:250 }
+    { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:2.48,    oper:1000, viat:250 },
+    { id:'kw',  n:'Kenworth Rabón',   d:'Plataforma 8 m · 2 ejes', comb:'diesel', rend:3.8, renta:833.33, seguro:136.99, mant:1.24, oper:1000, viat:250 },
+    { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:0.99,  oper:1000, viat:250 },
+    { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:0.62,  oper:1000, viat:250 }
   ],
   casetas: [
     { n:'Mendoza',     p:{ vw:171, kw:171, c35:171, pu:69 } },
