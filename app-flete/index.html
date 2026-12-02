@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '2 · 2-dic-2026';
+const VER = '3 · 2-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -86,10 +86,10 @@ const BASE = {
   profit: 20, isr: 20,
   // Mantenimiento $/km = llantas + aceite + frenos y reparaciones (estimado 2-dic-2026, llanta de marca tipo Michelin en VW y Kenworth)
   unidades: [
-    { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:2.48,    oper:1000, viat:250 },
-    { id:'kw',  n:'Kenworth Rabón',   d:'Plataforma 8 m · 2 ejes', comb:'diesel', rend:3.8, renta:833.33, seguro:136.99, mant:1.24, oper:1000, viat:250 },
-    { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:0.99,  oper:1000, viat:250 },
-    { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:0.62,  oper:1000, viat:250 }
+    { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:{ ll_n:14, ll_p:9600, ll_km:100000, ac_c:5700, ac_km:20000, rep:0.85 }, oper:1000, viat:250 },
+    { id:'kw',  n:'Kenworth Rabón',   d:'Plataforma 8 m · 2 ejes', comb:'diesel', rend:3.8, renta:833.33, seguro:136.99, mant:{ ll_n:6, ll_p:9600, ll_km:100000, ac_c:3900, ac_km:15000, rep:0.40 }, oper:1000, viat:250 },
+    { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:{ ll_n:6, ll_p:4500, ll_km:50000, ac_c:2500, ac_km:10000, rep:0.20 }, oper:1000, viat:250 },
+    { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:{ ll_n:4, ll_p:4000, ll_km:60000, ac_c:2000, ac_km:10000, rep:0.15 }, oper:1000, viat:250 }
   ],
   casetas: [
     { n:'Mendoza',     p:{ vw:171, kw:171, c35:171, pu:69 } },
@@ -124,6 +124,15 @@ const uni = () => D.unidades.find(u=>u.id===S.uni) || D.unidades[0];
 const dest = () => D.destinos.find(x=>x.id===S.dest) || D.destinos[0] || null;
 function precioCaseta(nombre, uid){ const c=D.casetas.find(x=>x.n===nombre); const p=c&&c.p||{}; return p[uid]!=null&&p[uid]!=='' ? num(p[uid]) : null; }
 function casetasDe(d, uid){ return d ? d.casetas.map(n=>({ n, p: precioCaseta(n, uid) })) : []; }
+// Mantenimiento $/km desglosado: llantas (piezas × precio ÷ km de vida) + aceite (servicio ÷ km entre cambios) + frenos y reparaciones
+function mantDe(u){
+  const m = u.mant;
+  if(typeof m!=='object' || !m) return { llantas:0, aceite:0, rep:num(m), total:num(m), m:null };
+  const llantas = num(m.ll_km)>0 ? num(m.ll_n)*num(m.ll_p)/num(m.ll_km) : 0;
+  const aceite = num(m.ac_km)>0 ? num(m.ac_c)/num(m.ac_km) : 0;
+  const rep = num(m.rep);
+  return { llantas, aceite, rep, total: llantas+aceite+rep, m };
+}
 function fijarUnidad(){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); S.oper=String(u.oper); S.viat=String(u.viat); }
 
 function calcular(){
@@ -136,10 +145,10 @@ function calcular(){
   const cas = cl.reduce((a,c)=>a+(c.p||0),0);         // lista completa de ida y vuelta
   const operD = num(S.oper), viatD = num(S.viat);       // se pueden teclear en cada cálculo
   const renta = u.renta*dias, seguro = u.seguro*dias, oper = operD*dias, viat = viatD*dias;
-  const mant = km*u.mant;
+  const md = mantDe(u), mant = km*md.total;
   const sub = comb+cas+renta+seguro+mant+oper+viat;
   const profit = sub*D.profit/100, isr = profit*D.isr/100;
-  return { operD, viatD, km1, km, dias, rend, precio, lts, comb, cl, cas, renta, seguro, mant, oper, viat, sub, profit, isr, total: sub+profit+isr };
+  return { operD, viatD, km1, km, dias, rend, precio, lts, comb, cl, cas, renta, seguro, mant, oper, viat, sub, profit, isr, md, total: sub+profit+isr };
 }
 
 /* ---------------- vistas ---------------- */
@@ -182,7 +191,11 @@ function vCalc(){
     '<tr><td>Casetas<small>ida y vuelta</small></td><td class="r">'+fmt(r.cas)+'</td></tr>'+
     '<tr><td>Renta unidad<small>'+fmt(u.renta)+' × '+dd+'</small></td><td class="r">'+fmt(r.renta)+'</td></tr>'+
     '<tr><td>Seguro vehicular<small>'+fmt(u.seguro)+' × '+dd+'</small></td><td class="r">'+fmt(r.seguro)+'</td></tr>'+
-    '<tr><td>Mantenimiento<small>'+fmt(u.mant)+' × '+fmtN(r.km)+' km</small></td><td class="r">'+fmt(r.mant)+'</td></tr>'+
+    '<tr><td>Mantenimiento<small>'+fmt(r.md.total)+'/km × '+fmtN(r.km)+' km</small>'+
+      (r.md.m?'<small>· Llantas: '+fmtN(r.md.m.ll_n)+' × '+fmt(r.md.m.ll_p)+' ÷ '+fmtN(r.md.m.ll_km)+' km = '+fmt(r.md.llantas)+'/km</small>'+
+      '<small>· Aceite: '+fmt(r.md.m.ac_c)+' cada '+fmtN(r.md.m.ac_km)+' km = '+fmt(r.md.aceite)+'/km</small>'+
+      '<small>· Frenos y reparaciones: '+fmt(r.md.rep)+'/km</small>':'')+
+    '</td><td class="r">'+fmt(r.mant)+'</td></tr>'+
     '<tr><td>Operador<small>'+fmt(r.operD)+' × '+dd+'</small></td><td class="r">'+fmt(r.oper)+'</td></tr>'+
     '<tr><td>Viáticos<small>'+fmt(r.viatD)+' × '+dd+'</small></td><td class="r">'+fmt(r.viat)+'</td></tr>'+
     '<tr class="sub"><td>Costo</td><td class="r">'+fmt(r.sub)+'</td></tr>'+
@@ -215,7 +228,8 @@ function vAjustes(){
       '<label class="f">Seguro $/día<input data-u="'+i+'" data-c="seguro" inputmode="decimal" value="'+u.seguro+'"></label>'+
       '<label class="f">Sueldo chofer $/día (base)<input data-u="'+i+'" data-c="oper" inputmode="decimal" value="'+u.oper+'"></label>'+
       '<label class="f">Viáticos $/día (base)<input data-u="'+i+'" data-c="viat" inputmode="decimal" value="'+u.viat+'"></label>'+
-      '<label class="f">Mantenimiento $/km<input data-u="'+i+'" data-c="mant" inputmode="decimal" value="'+u.mant+'"></label></div></div>';
+      '</div><p class="note" style="margin:10px 0 4px;font-weight:700">Mantenimiento: '+fmt(mantDe(u).total)+'/km</p><div class="grid2">'+
+      ['ll_n|Llantas (piezas)','ll_p|Precio por llanta $','ll_km|Km que dura la llanta','ac_c|Aceite $ por cambio','ac_km|Cambio de aceite cada km','rep|Frenos y rep. $/km'].map(x=>{ const [k,t]=x.split('|'); const m=(typeof u.mant==='object'&&u.mant)||{}; return '<label class="f">'+t+'<input data-m="'+i+'" data-c="'+k+'" inputmode="decimal" value="'+(m[k]!=null?m[k]:'')+'"></label>'; }).join('')+'</div></div>';
   });
   h += '</div>';
   h += '<button class="send" data-a="guardarAjustes">Guardar</button>';
@@ -264,6 +278,7 @@ const A = {
   async guardarAjustes(){
     document.querySelectorAll('[data-g]').forEach(e=>{ const k=e.dataset.g, v=num(e.value); if(k==='profit'||k==='isr') D[k]=v; else D.combustible[k]=v; });
     document.querySelectorAll('[data-u]').forEach(e=>{ const u=D.unidades[+e.dataset.u], c=e.dataset.c; u[c] = c==='comb' ? e.value : num(e.value); });
+    document.querySelectorAll('[data-m]').forEach(e=>{ const u=D.unidades[+e.dataset.m]; if(typeof u.mant!=='object'||!u.mant) u.mant={ ll_n:0, ll_p:0, ll_km:0, ac_c:0, ac_km:0, rep:num(u.mant) }; u.mant[e.dataset.c]=num(e.value); });
     document.querySelectorAll('[data-k]').forEach(e=>{ const c=D.casetas[+e.dataset.k]; c.p=c.p||{}; const v=e.value.trim(); if(v==='') delete c.p[e.dataset.c]; else c.p[e.dataset.c]=num(v); });
     if(await guardar('Guardado')){ fijarUnidad(); S.pant='calc'; render(); window.scrollTo(0,0); }
   }
