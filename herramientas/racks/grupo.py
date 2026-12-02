@@ -32,3 +32,5 @@ open(p,'w').write(s); print('stamp ok')
 # 15-oct-2026 (Moisés): paso 3 automático — diseño ORDEN DE ATAQUE de la página de producción (diseno_tv.py, en esta misma carpeta)
 import os, runpy
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diseno_tv.py'))
+# 2-dic-2026 (Moisés): paso 4 — MO madre arriba y en dorado + unidad (pz, kit) junto a FALTAN (madre_unidad.py)
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'madre_unidad.py'))

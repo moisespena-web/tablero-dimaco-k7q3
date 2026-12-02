@@ -117,7 +117,8 @@ for m in mos:
     ddl=(m.get('production_deadline_date') or s.get('delivery_date') or '')
     ddl=(dt.datetime.fromisoformat(ddl.replace('Z','+00:00'))-dt.timedelta(hours=6)).date().isoformat() if ddl else ''
     so_dd=(s.get('delivery_date') or '')[:10]
-    tv.append(dict(mo=m['order_no'],id=m['id'],sku=v.get('sku') or '',nombre=pm.get('name','?'),
+    tv.append(dict(mo=m['order_no'],id=m['id'],sku=v.get('sku') or '',nombre=pm.get('name','?'),uom=pm.get('uom') or '',   # UNIDAD2DIC (2-dic-2026): pz, kit...
+        
         piezas=int(m['remaining_quantity'] or m['planned_quantity'] or 0),
         plan=int(m.get('planned_quantity') or 0),entr=int(m.get('completed_quantity') or 0),   # 6-oct: FALTAN X de total + barra
         deadline=ddl,entrega=ddl,prio=prio,ops=o,
