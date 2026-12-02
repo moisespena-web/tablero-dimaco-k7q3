@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flete">
+<meta name="theme-color" content="#f3f5f7">
+<link rel="apple-touch-icon" href="../app-rfq/icon.png">
+<link rel="icon" type="image/png" href="../app-rfq/icon.png">
+<title>Flete DIMACO</title>
+<style>
+:root{--bg:#f3f5f7;--panel:#fff;--line:#d9e0e5;--tx:#15212a;--tx2:#52616a;--tx3:#80909a;--ac:#1f5fa8;--ac-s:#e3edf8;--ok:#1a7f37;--ok-s:#e3f4e8;--bad:#b42318;--bad-s:#fdecea;--warn:#9a6700;--warn-s:#fff4d6;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+#app{max-width:560px;margin:0 auto;padding:calc(10px + var(--safe-t)) 16px calc(24px + var(--safe-b))}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.logos{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.logos img{height:34px;width:auto;display:block}
+.hdr h1{font-size:20px;margin:0;line-height:1.1}
+.hdr p{margin:2px 0 0;font-size:12px;color:var(--tx2)}
+.btn-h{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;font-size:20px;font-weight:700;line-height:1}
+.btn-h span{font-size:11px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+.k{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);font-weight:700;margin:0 0 6px}
+.unis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.unis button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;text-align:left;min-height:58px}
+.unis button b{display:block;font-size:14px}
+.unis button span{display:block;font-size:11px;color:var(--tx2)}
+.unis button.on{border-color:var(--ac);background:var(--ac-s)}
+select,input[type=text],input[type=number],input[type=password],input[inputmode]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:block;font-size:12px;color:var(--tx2);font-weight:600}
+label.f input,label.f select{margin-top:3px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:3px}
+.seg button{flex:1;border:0;background:#fff;padding:10px 4px;font-size:14px;font-weight:600}
+.seg button.on{background:var(--ac);color:#fff}
+.cas{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.cas:first-child{border-top:0}
+.cas .n{flex:1;min-width:0}
+.cas .n input{padding:8px}
+.cas .p{width:110px}
+.cas .p input{text-align:right;padding:8px}
+.cas .x{border:0;background:none;color:var(--bad);font-size:18px;padding:4px 6px}
+.cas.sin .p input{border-color:var(--warn);background:var(--warn-s)}
+.lnk{border:0;background:none;color:var(--ac);font-weight:700;padding:8px 0;font-size:14px}
+.send{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:16px;font-weight:800}
+.send.sec{background:#fff;color:var(--ac);border:2px solid var(--ac)}
+.send:disabled{background:#c8d2da;color:#fff;border-color:#c8d2da}
+.tot{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0}
+.mx{font-size:14px;color:var(--tx2);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td.r{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--tx3);font-size:11px}
+tr.sub td{font-weight:800;border-top:2px solid var(--tx)}
+tr.hi td{background:var(--ac-s)}
+.op{background:var(--ok-s);border-color:#b7dcc2}
+.op .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--tx3);margin-top:6px}
+.err{background:var(--bad-s);color:var(--bad);border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);background:#15212a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9}
+.aj{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.aj:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.ver{text-align:center;font-size:11px;color:var(--tx3);margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const VER = '1 · 2-dic-2026';
+const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
+let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
+
+// Datos de arranque (hojas de Excel de Moisés). Después viven en el servidor (KV "flete").
+const BASE = {
+  combustible: { diesel: 27.50, gasolina: 26.00 },
+  profit: 20, isr: 20,
+  unidades: [
+    { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:1,    oper:2314.29, viat:1500 },
+    { id:'kw',  n:'Kenworth Rabón',   d:'Plataforma 8 m · 2 ejes', comb:'diesel', rend:3.8, renta:833.33, seguro:136.99, mant:0.75, oper:900,     viat:500 },
+    { id:'c35', n:'Silverado C3500',  d:'3.5 t · 2 ejes',      comb:'gasolina', rend:5,   renta:500,    seguro:123.29, mant:0.5,  oper:964.29,  viat:500 },
+    { id:'pu',  n:'Silverado pick up', d:'2 ejes',             comb:'gasolina', rend:7,   renta:500,    seguro:123.29, mant:0.5,  oper:964.29,  viat:500 }
+  ],
+  destinos: [
+    { id:'d1', n:'Silao 4G → Derramadero, Coah.', km:671, casetas:[
+      { n:'Ventura', p:{ vw:404, c35:202 } }, { n:'Lib Ote SLP', p:{ vw:354, c35:177 } },
+      { n:'Matehuala', p:{ vw:140, c35:70 } }, { n:'Los Chorros', p:{ vw:179 } } ] },
+    { id:'d2', n:'Derramadero, Coah.', km:609, casetas:[
+      { n:'Lib Ote SLP', p:{ vw:354, c35:177 } }, { n:'Ventura', p:{ vw:404, c35:202 } }, { n:'Matehuala', p:{ vw:140, c35:70 } } ] },
+    { id:'d3', n:'ABC Querétaro', km:135, casetas:[
+      { n:'Mendoza', p:{ kw:272 } }, { n:'Cerro Gordo', p:{ kw:424 } }, { n:'Apaseo', p:{} } ] }
+  ]
+};
+
+let D = null;          // datos del servidor
+let YO = null;
+let S = { pant:'calc', uni:'vw', dest:'d1', nuevo:'', km:'', dias:'1', precio:'', rend:'', cas:[], err:'', cargando:true, sucio:false };
+
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(String(v).replace(/[$,\s]/g,'')); return isFinite(n) ? n : 0; };
+const fmt = n => '$' + (Math.round(n*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtN = (n,d=0) => (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clon = o => JSON.parse(JSON.stringify(o));
+function toast(t){ const e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2200); }
+
+async function api(path, body){
+  const r = await fetch(API+path, { method: body?'POST':'GET', headers: Object.assign({'X-Pin':PIN}, body?{'Content-Type':'application/json'}:{}), body: body?JSON.stringify(body):undefined });
+  const d = await r.json().catch(()=>({ok:false,error:'Sin respuesta del servidor'}));
+  if(r.status===401){ PIN=''; try{localStorage.removeItem('rfq-pin');}catch(e){} }
+  if(!d.ok) throw Object.assign(new Error(d.error||'Error'),{status:r.status});
+  return d;
+}
+
+const uni = () => D.unidades.find(u=>u.id===S.uni) || D.unidades[0];
+const dest = () => D.destinos.find(x=>x.id===S.dest) || null;
+function precioCaseta(c, uid){ const p=c.p||{}; if(p[uid]!=null) return p[uid]; if(uid==='pu' && p.c35!=null) return p.c35; return null; }
+
+// Llena la captura con los datos del destino y la unidad elegidos
+function cargarCaptura(){
+  const u = uni(), d = dest();
+  S.rend = String(u.rend);
+  S.precio = String(D.combustible[u.comb]);
+  if(d){ S.km = String(d.km); S.cas = d.casetas.map(c=>({ n:c.n, p: precioCaseta(c,u.id) })); S.nuevo=''; }
+  else { S.km=''; S.cas=[]; }
+  S.sucio=false;
+}
+
+function calcular(){
+  const u = uni();
+  const km1 = num(S.km), dias = Math.max(0, num(S.dias)), rend = num(S.rend), precio = num(S.precio);
+  const km = km1*2;                                   // va cargado y regresa vacío
+  const lts = rend>0 ? Math.round(km/rend) : 0;     // litros enteros, como en la hoja
+  const comb = lts*precio;
+  const casIda = S.cas.reduce((a,c)=>a+num(c.p),0);
+  const cas = casIda*2;
+  const renta = u.renta*dias, seguro = u.seguro*dias, oper = u.oper*dias, viat = u.viat*dias;
+  const mant = km*u.mant;
+  const sub = comb+cas+renta+seguro+mant+oper+viat;
+  const profit = sub*D.profit/100, isr = profit*D.isr/100;
+  return { km1, km, dias, rend, precio, lts, comb, casIda, cas, renta, seguro, mant, oper, viat, sub, profit, isr, total: sub+profit+isr };
+}
+
+/* ---------------- vistas ---------------- */
+function vHeader(){
+  const b = YO ? (S.pant==='calc'
+    ? '<button class="btn-h" data-a="ajustes">⚙︎<span>Tarifas</span></button>'
+    : '<button class="btn-h" data-a="volver">✕<span>Cerrar</span></button>') : '';
+  return '<div class="hdr"><div class="logos"><img src="logo-dimaco.png" alt="DIMACO"><img src="logo-mg.png" alt="Marca Guanajuato"></div><div style="flex:1"><h1>Flete</h1><p>'+(YO?'Estación de '+esc(YO.n):'DIMACO METALMECANICA')+'</p></div>'+b+'</div>';
+}
+function vPin(){
+  return '<div class="card"><h2>Entra con tu PIN</h2><p class="note" style="margin:0 0 10px">El mismo de la Estación RFQ.</p>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')+
+    '<input id="fPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div style="height:10px"></div><button class="send" data-a="entrar">Entrar</button></div>';
+}
+function vCalc(){
+  const u = uni(), d = dest(), r = calcular();
+  const combN = u.comb==='diesel'?'Diésel':'Gasolina';
+  let h = '';
+  if(S.err) h += '<div class="err">'+esc(S.err)+'</div>';
+  h += '<div class="card"><p class="k">Unidad</p><div class="unis">'+D.unidades.map(x=>'<button data-a="uni" data-v="'+x.id+'" class="'+(x.id===u.id?'on':'')+'"><b>'+esc(x.n)+'</b><span>'+esc(x.d)+' · '+fmtN(x.rend,2)+' km/l</span></button>').join('')+'</div></div>';
+  h += '<div class="card"><p class="k">Destino</p><select id="fDest">'+D.destinos.map(x=>'<option value="'+x.id+'"'+(x.id===S.dest?' selected':'')+'>'+esc(x.n)+' · '+fmtN(x.km)+' km</option>').join('')+'<option value="_nuevo"'+(!d?' selected':'')+'>+ Destino nuevo…</option></select>';
+  if(!d) h += '<div style="height:8px"></div><input id="fNuevo" type="text" placeholder="Nombre del destino (ej. Saltillo, Coah.)" value="'+esc(S.nuevo)+'">';
+  h += '<div style="height:10px"></div><div class="grid2">'+
+    '<label class="f">Km de ida<input id="fKm" inputmode="decimal" value="'+esc(S.km)+'"></label>'+
+    '<label class="f">Días de viaje<input id="fDias" inputmode="decimal" value="'+esc(S.dias)+'"></label>'+
+    '<label class="f">'+combN+' $/litro<input id="fPrecio" inputmode="decimal" value="'+esc(S.precio)+'"></label>'+
+    '<label class="f">Rendimiento km/l<input id="fRend" inputmode="decimal" value="'+esc(S.rend)+'"></label></div>'+
+    '<p class="note">Recorrido = km de ida × 2 (regresa vacío) = <b>'+fmtN(r.km)+' km</b></p></div>';
+  h += '<div class="card"><p class="k">Casetas de ida · '+esc(u.n)+'</p>'+
+    (S.cas.length? S.cas.map((c,i)=>'<div class="cas'+(c.p==null||c.p===''?' sin':'')+'"><div class="n"><input type="text" data-cn="'+i+'" value="'+esc(c.n)+'" placeholder="Caseta"></div><div class="p"><input inputmode="decimal" data-cp="'+i+'" value="'+(c.p==null?'':esc(c.p))+'" placeholder="$ precio"></div><button class="x" data-a="quitarCas" data-v="'+i+'" aria-label="Quitar">✕</button></div>').join('') : '<p class="note" style="margin:0">Sin casetas.</p>')+
+    '<button class="lnk" data-a="agregarCas">+ Agregar caseta</button>'+
+    (S.cas.some(c=>c.p==null||c.p==='')?'<p class="note" style="color:var(--warn)">Las casetas en amarillo no tienen precio para esta unidad.</p>':'')+
+    '<p class="note">Ida '+fmt(r.casIda)+' × 2 = <b>'+fmt(r.cas)+'</b></p>'+
+    '<div style="height:6px"></div><button class="send sec" data-a="guardarDest"'+(S.sucio||!d?'':' disabled')+'>'+(d?'Guardar cambios del destino':'Guardar destino nuevo')+'</button></div>';
+  h += '<div class="card op"><p class="k" style="color:var(--ok)">Para el operador</p>'+
+    '<div class="grid2"><div><div class="note" style="margin:0">'+combN+'</div><div class="big">'+fmt(r.comb)+'</div><div class="note" style="margin:0">'+fmtN(r.lts)+' litros</div></div>'+
+    '<div><div class="note" style="margin:0">Casetas</div><div class="big">'+fmt(r.cas)+'</div><div class="note" style="margin:0">ida y vuelta</div></div></div>'+
+    (S.cas.length?'<table style="margin-top:8px">'+S.cas.map(c=>'<tr><td>'+esc(c.n||'Caseta')+'</td><td class="r">'+fmt(num(c.p))+' × 2</td></tr>').join('')+'</table>':'')+
+    '<div style="height:8px"></div><button class="send sec" data-a="copiar">Copiar para mandar al operador</button></div>';
+  const dd = r.dias===1?'1 día':fmtN(r.dias,1)+' días';
+  h += '<div class="card"><p class="k">Total del flete</p><div class="tot">'+fmt(r.total)+' <span class="mx">MXN</span></div>'+
+    '<table style="margin-top:6px">'+
+    '<tr><td>'+combN+'<small>'+fmtN(r.km)+' km ÷ '+fmtN(r.rend,2)+' km/l = '+fmtN(r.lts)+' l × '+fmt(r.precio)+'</small></td><td class="r">'+fmt(r.comb)+'</td></tr>'+
+    '<tr><td>Casetas<small>ida y vuelta</small></td><td class="r">'+fmt(r.cas)+'</td></tr>'+
+    '<tr><td>Renta unidad<small>'+fmt(u.renta)+' × '+dd+'</small></td><td class="r">'+fmt(r.renta)+'</td></tr>'+
+    '<tr><td>Seguro vehicular<small>'+fmt(u.seguro)+' × '+dd+'</small></td><td class="r">'+fmt(r.seguro)+'</td></tr>'+
+    '<tr><td>Mantenimiento<small>'+fmt(u.mant)+' × '+fmtN(r.km)+' km</small></td><td class="r">'+fmt(r.mant)+'</td></tr>'+
+    '<tr><td>Operador<small>'+fmt(u.oper)+' × '+dd+'</small></td><td class="r">'+fmt(r.oper)+'</td></tr>'+
+    '<tr><td>Viáticos<small>'+fmt(u.viat)+' × '+dd+'</small></td><td class="r">'+fmt(r.viat)+'</td></tr>'+
+    '<tr class="sub"><td>Costo</td><td class="r">'+fmt(r.sub)+'</td></tr>'+
+    '<tr><td>Profit '+fmtN(D.profit,1)+'%</td><td class="r">'+fmt(r.profit)+'</td></tr>'+
+    '<tr><td>ISR '+fmtN(D.isr,1)+'% del profit</td><td class="r">'+fmt(r.isr)+'</td></tr>'+
+    '<tr class="sub hi"><td>Total</td><td class="r">'+fmt(r.total)+' MXN</td></tr></table></div>';
+  h += '<div class="ver">Versión '+VER+'</div>';
+  return h;
+}
+function vAjustes(){
+  let h = '';
+  if(S.err) h += '<div class="err">'+esc(S.err)+'</div>';
+  h += '<div class="card"><h2>Precio del combustible</h2><div class="grid2">'+
+    '<label class="f">Diésel $/litro<input data-g="diesel" inputmode="decimal" value="'+D.combustible.diesel+'"></label>'+
+    '<label class="f">Gasolina $/litro<input data-g="gasolina" inputmode="decimal" value="'+D.combustible.gasolina+'"></label></div>'+
+    '<div style="height:8px"></div><div class="grid2">'+
+    '<label class="f">Profit %<input data-g="profit" inputmode="decimal" value="'+D.profit+'"></label>'+
+    '<label class="f">ISR % del profit<input data-g="isr" inputmode="decimal" value="'+D.isr+'"></label></div></div>';
+  h += '<div class="card"><h2>Tarifas por unidad</h2><p class="note" style="margin:0 0 10px">Renta, seguro, operador y viáticos son por día. Mantenimiento es por km.</p>';
+  D.unidades.forEach((u,i)=>{
+    h += '<div class="aj"><b>'+esc(u.n)+'</b> <span class="note">'+esc(u.d)+'</span><div style="height:6px"></div><div class="grid2">'+
+      '<label class="f">Rendimiento km/l<input data-u="'+i+'" data-c="rend" inputmode="decimal" value="'+u.rend+'"></label>'+
+      '<label class="f">Combustible<select data-u="'+i+'" data-c="comb"><option value="diesel"'+(u.comb==='diesel'?' selected':'')+'>Diésel</option><option value="gasolina"'+(u.comb==='gasolina'?' selected':'')+'>Gasolina</option></select></label>'+
+      '<label class="f">Renta $/día<input data-u="'+i+'" data-c="renta" inputmode="decimal" value="'+u.renta+'"></label>'+
+      '<label class="f">Seguro $/día<input data-u="'+i+'" data-c="seguro" inputmode="decimal" value="'+u.seguro+'"></label>'+
+      '<label class="f">Operador $/día<input data-u="'+i+'" data-c="oper" inputmode="decimal" value="'+u.oper+'"></label>'+
+      '<label class="f">Viáticos $/día<input data-u="'+i+'" data-c="viat" inputmode="decimal" value="'+u.viat+'"></label>'+
+      '<label class="f">Mantenimiento $/km<input data-u="'+i+'" data-c="mant" inputmode="decimal" value="'+u.mant+'"></label></div></div>';
+  });
+  h += '</div>';
+  h += '<div class="card"><h2>Destinos guardados</h2>'+D.destinos.map((x,i)=>'<div class="cas"><div class="n">'+esc(x.n)+'<div class="note" style="margin:0">'+fmtN(x.km)+' km · '+x.casetas.length+' casetas</div></div><button class="x" data-a="borrarDest" data-v="'+i+'" aria-label="Borrar">✕</button></div>').join('')+'</div>';
+  h += '<button class="send" data-a="guardarAjustes">Guardar tarifas</button>';
+  return h;
+}
+function render(){
+  let h = vHeader();
+  if(!PIN || !YO) h += S.cargando&&PIN ? '<div class="card">Cargando…</div>' : vPin();
+  else if(S.pant==='ajustes') h += vAjustes();
+  else h += vCalc();
+  $('app').innerHTML = h;
+}
+
+/* ---------------- acciones ---------------- */
+async function iniciar(){
+  if(!PIN){ S.cargando=false; render(); return; }
+  S.cargando=true; render();
+  try{
+    const r = await api('/flete');
+    YO = r.yo; D = r.datos || clon(BASE);
+    S.err=''; S.uni=D.unidades[0].id; S.dest=D.destinos[0]?D.destinos[0].id:'_nuevo'; cargarCaptura();
+  }catch(e){ YO=null; S.err = e.message; if(e.status===403){ PIN=''; } }
+  S.cargando=false; render();
+}
+async function guardar(msg){
+  try{ await api('/flete',{datos:D}); S.err=''; toast(msg||'Guardado'); return true; }
+  catch(e){ S.err='No se guardó: '+e.message; render(); return false; }
+}
+// Captura los campos de la pantalla de cálculo antes de volver a dibujar
+function leerCalc(){
+  const g = id => $(id) ? $(id).value : null;
+  if(g('fKm')!==null){ S.km=g('fKm'); S.dias=g('fDias'); S.precio=g('fPrecio'); S.rend=g('fRend'); }
+  if(g('fNuevo')!==null) S.nuevo=g('fNuevo');
+  document.querySelectorAll('[data-cn]').forEach(e=>{ S.cas[+e.dataset.cn].n=e.value; });
+  document.querySelectorAll('[data-cp]').forEach(e=>{ const v=e.value.trim(); S.cas[+e.dataset.cp].p = v===''?null:num(v); });
+}
+const A = {
+  async entrar(){ PIN = ($('fPin').value||'').trim(); if(!PIN) return; try{ localStorage.setItem('rfq-pin',PIN); }catch(e){} await iniciar(); },
+  uni(v){ leerCalc(); S.uni=v; const u=uni(), d=dest(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); if(d) S.cas=d.casetas.map(c=>({n:c.n,p:precioCaseta(c,u.id)})); render(); },
+  agregarCas(){ leerCalc(); S.cas.push({n:'',p:null}); S.sucio=true; render(); const l=document.querySelectorAll('[data-cn]'); if(l.length) l[l.length-1].focus(); },
+  quitarCas(v){ leerCalc(); S.cas.splice(+v,1); S.sucio=true; render(); },
+  async guardarDest(){
+    leerCalc(); const u=uni(); let d=dest();
+    const km=num(S.km); if(!km){ S.err='Falta el km de ida'; render(); return; }
+    if(!d){ const n=S.nuevo.trim(); if(!n){ S.err='Ponle nombre al destino'; render(); return; }
+      d={ id:'d'+Date.now().toString(36), n, km, casetas:[] }; D.destinos.push(d); S.dest=d.id; }
+    d.km=km;
+    const viejas=d.casetas;
+    d.casetas=S.cas.filter(c=>String(c.n||'').trim()).map(c=>{ const prev=viejas.find(x=>x.n===c.n.trim()); const p=Object.assign({},prev?prev.p:{}); if(c.p!=null) p[u.id]=c.p; else delete p[u.id]; return { n:c.n.trim(), p }; });
+    S.err=''; if(await guardar('Destino guardado')){ S.sucio=false; render(); }
+  },
+  async copiar(){
+    leerCalc(); const u=uni(), d=dest(), r=calcular(); const combN=u.comb==='diesel'?'Diésel':'Gasolina';
+    const t = 'Flete '+(d?d.n:S.nuevo||'')+' · '+u.n+'\n'+
+      combN+': '+fmtN(r.lts)+' litros = '+fmt(r.comb)+'\n'+
+      'Casetas (ida y vuelta): '+fmt(r.cas)+'\n'+S.cas.map(c=>'  · '+(c.n||'Caseta')+': '+fmt(num(c.p))+' × 2').join('\n');
+    try{ await navigator.clipboard.writeText(t); toast('Copiado'); }catch(e){ prompt('Copia el texto:', t); }
+  },
+  ajustes(){ leerCalc(); S.err=''; S.pant='ajustes'; render(); window.scrollTo(0,0); },
+  volver(){ S.pant='calc'; S.err=''; render(); window.scrollTo(0,0); },
+  borrarDest(v){ const x=D.destinos[+v]; if(!x||!confirm('¿Borrar el destino "'+x.n+'"?')) return; D.destinos.splice(+v,1); if(S.dest===x.id){ S.dest=D.destinos[0]?D.destinos[0].id:'_nuevo'; cargarCaptura(); } guardar('Destino borrado').then(render); },
+  async guardarAjustes(){
+    document.querySelectorAll('[data-g]').forEach(e=>{ const k=e.dataset.g, v=num(e.value); if(k==='profit'||k==='isr') D[k]=v; else D.combustible[k]=v; });
+    document.querySelectorAll('[data-u]').forEach(e=>{ const u=D.unidades[+e.dataset.u], c=e.dataset.c; u[c] = c==='comb' ? e.value : num(e.value); });
+    if(await guardar('Tarifas guardadas')){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); S.pant='calc'; render(); window.scrollTo(0,0); }
+  }
+};
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const f=A[b.dataset.a]; if(f) f(b.dataset.v); });
+document.addEventListener('change', e=>{
+  if(e.target.id==='fDest'){ leerCalc(); S.dest=e.target.value; cargarCaptura(); render(); }
+});
+// Recalcula al escribir, sin perder el foco
+let tmr=null;
+document.addEventListener('input', e=>{
+  if(S.pant!=='calc' || e.target.id==='fPin') return;
+  if(e.target.matches('[data-cn],[data-cp],#fKm')) S.sucio=true;
+  clearTimeout(tmr); tmr=setTimeout(()=>{ const id=e.target.id, cn=e.target.dataset.cn, cp=e.target.dataset.cp, pos=e.target.selectionStart; leerCalc(); render();
+    const t = id? $(id) : document.querySelector(cn!=null?'[data-cn="'+cn+'"]':'[data-cp="'+cp+'"]'); if(t){ t.focus(); try{ t.setSelectionRange(pos,pos); }catch(_){} } }, 350);
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='fPin') A.entrar(); });
+iniciar();
+</script>
+</body>
+</html>
