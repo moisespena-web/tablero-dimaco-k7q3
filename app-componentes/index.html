@@ -51,7 +51,7 @@
 var WORKER='https://dimaco-estaciones.moises-pena.workers.dev';
 var Q=new URLSearchParams(location.search);
 var EST=(Q.get('e')||'habilitado').toLowerCase();
-var PRUEBA=Q.get('real')!=='1';           // hasta que Moisés lo apruebe: conteos en una llave de prueba
+var PRUEBA=Q.get('prueba')==='1';        // 3-dic-2026: Moisés lo pasó a real; ?prueba=1 usa la llave de prueba
 var RACKS=417;
 var P={clave:'2636LP',titulo:'2636 / 1 / 1 · Low Profile D2UC',racks:RACKS};
 var DEPTO={Sierra:'habilitado',Plasma:'habilitado',Cizalla:'habilitado',Doblez:'habilitado','Láser':'laser',Router:'laser'};

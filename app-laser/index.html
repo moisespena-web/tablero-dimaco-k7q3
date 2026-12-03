@@ -85,7 +85,9 @@ function tipoDe(ruta){var n=ruta.map(function(r){return {'TM-2P':'CNC','Limpieza
 function uomTxt(m){var u=String(m.uom||'').trim().toLowerCase();return !u||u==='pcs'||u==='pza'||u==='pzas'||u==='pc'?'pz':u;}
 function armar(k){var t=[k.paso.toUpperCase(),k.paso==='Router'?'#7C74D6':'#D1663C'],hoy=diaKey(Date.now()),venc=k.deadline<hoy;
  return Object.assign({},k,{tipo:t[0],color:t[1],entrega:fechaCorta(k.ent),venc:venc,badge:venc?'VENCIDA '+fechaCorta(k.deadline):(k.prio?'URGE':''),st:nuevo()});}
-var S={pantalla:'lista',sel:0,modal:null,fin:'',finErr:'',pendiente:null,zoom:1,tramos:[],resDia:null,cola:[],tReal:{},errores:[],sync:'off',cod:'',conxMsg:'',stK:{},mos:DATA.map(armar)};
+/* BOM3DIC (Moisés): las piezas del low profile D2UC se cuentan en la pantalla BOM, ya no como MOs sueltas */
+var BOMSKU=['2636HS01','2636PT22','2636PT32','2636LS20','2636LS21'];function noBOM(m){return BOMSKU.indexOf(m.sku)<0;}
+var S={pantalla:'lista',sel:0,modal:null,fin:'',finErr:'',pendiente:null,zoom:1,tramos:[],resDia:null,cola:[],tReal:{},errores:[],sync:'off',cod:'',conxMsg:'',stK:{},mos:DATA.map(armar).filter(noBOM)};
 
 function cur(){return S.mos[S.sel];}
 function trab(st){return st.worked+(st.runStart?Date.now()-st.runStart:0);}
@@ -442,7 +444,7 @@ function cargarColaR(){if(!enLinea())return;
   var lista=c.mos.map(function(k){var i=pos[k.mo]!=null?pos[k.mo]:-1,m=mapaR(k,i>=0?rows[i]:null,i);m.st=Object.assign(nuevo(),S.stK[k.mo]||{});
    if(S.tReal[m.rowId]==null)S.tReal[m.rowId]=m.tiempoReal;return m;});
   lista.sort(function(a,b){var ia=pos[a.mo]!=null?pos[a.mo]:9999,ib=pos[b.mo]!=null?pos[b.mo]:9999;return ia-ib||(a.ent<b.ent?-1:a.ent>b.ent?1:0);});
-  lista.forEach(pendEnt);S.mos=lista;var ni=-1;lista.forEach(function(m,i){if(m.mo===selMo)ni=i;});
+  lista=lista.filter(noBOM);lista.forEach(pendEnt);S.mos=lista;var ni=-1;lista.forEach(function(m,i){if(m.mo===selMo)ni=i;});
   if(ni<0){S.sel=0;if(S.pantalla==='detalle'&&!S.modal)S.pantalla='lista';}else S.sel=ni;
   S.katHora=Date.now();guardarEnv();S.sync=S.cola.length?'pend':'ok';S.conxMsg='';if(!S.modal)render();guardar();if(S.cola.length)enviarCola();})
  .catch(function(){S.sync='err';S.conxMsg='Sin conexión';if(!S.modal)render();});}
