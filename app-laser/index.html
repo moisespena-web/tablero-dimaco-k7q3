@@ -354,7 +354,7 @@ A.confNo=function(){S.modal='fin';S.pendiente=null;};
 var toques=[];
 A.logo=function(){var n=Date.now();toques=toques.filter(function(t){return n-t<3000;});toques.push(n);if(toques.length>=5){toques=[];S.modal='conx';S.cod='';S.conxMsg='';}};
 A.abrirConx=function(){S.modal='conx';S.cod='';S.conxMsg='';};
-A.bom=function(){location.href='../app-componentes/?e=laser';};
+A.bom=function(){location.href='../app-componentes/?e=laser&v='+Date.now();};
 A.codOk=function(){if(S.cod.length<6){S.conxMsg='El código tiene al menos 6 dígitos';return;}CONX={codigo:S.cod};try{localStorage.setItem('dimaco_laser_conx',JSON.stringify(CONX));}catch(e){}
  S.conxMsg=SRV_URL?'Probando…':'Código guardado. El servidor todavía no está configurado en esta versión.';
  if(SRV_URL)api('GET','/estado').then(function(r){S.conxMsg=r.ok?'✓ Conectado a Katana':'✗ '+(r.error||'No autorizado');render();if(r.ok){enviarCola();cargarColaR();}}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
