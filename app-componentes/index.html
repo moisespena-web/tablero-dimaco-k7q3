@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Componentes · DIMACO</title>
+<title>BOM · DIMACO</title>
 <style>
 :root{--bg:#0f1420;--c1:#1b2333;--c2:#232d42;--tx:#e8ecf3;--tx2:#9aa6bb;--am:#f5a623;--ok:#3ecf6e;--az:#5b8def;--mo:#a97bff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Arial,Helvetica,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -88,7 +88,7 @@ function freno(){var m=Infinity,w=null;ITEMS.forEach(function(x){var j=Math.floo
 function disp(x,i){var prev=i===0?total(x):c(x.it,x.ruta[i-1]);return Math.max(0,prev-c(x.it,x.ruta[i]));}
 
 function render(){
- var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>Componentes · '+E(NOMEST[EST]||EST)+'</b><small>'+E(P.titulo)+' · '+f(P.racks)+' racks</small></div>'+
+ var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+E(P.titulo)+' · '+f(P.racks)+' racks</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
@@ -139,7 +139,7 @@ function abrir(k,p){S.modal='mas';S.sel={x:ITEMS[k],p:p};S.n=0;S.msg='';render()
 function dibujo(k){S.modal='dib';S.sel={x:ITEMS[k]};render();}
 function cerrar(){S.modal=null;S.sel=null;render();}
 function sum(v){S.n+=v;S.msg='';render();}
-function regresar(){if(history.length>1)history.back();else location.href='../app-'+EST+'/';}
+function regresar(){location.href='../app-'+EST+'/';}
 function guardaPend(){try{localStorage.setItem('dimaco_comp_pend_'+LLAVE,JSON.stringify(PEND));}catch(e){}}
 function subir(){
  var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=i===0?total(x)-c(x.it,p):disp(x,i);
