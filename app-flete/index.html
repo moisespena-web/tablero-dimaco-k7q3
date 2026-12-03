@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '4 · 3-dic-2026';
+const VER = '5 · 3-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -97,7 +97,7 @@ const BASE = {
   ],
   destinos: [
     { id:'toyota', n:'Toyota', cliente:'4G', ciudad:'Apaseo el Alto', km:135, casetas:['Mendoza','Cerro Gordo','Cerro Gordo','Mendoza'] },
-    { id:'gm-silao', n:'GM Silao', cliente:'GM', ciudad:'Silao, Gto.', km:20, casetas:[] }
+    { id:'gm-silao', n:'GM Silao', cliente:'GM', ciudad:'Silao, Gto.', km:20, dias:0.5, casetas:[] }   // 4 h ida y vuelta = medio día
   ]
 };
 
@@ -255,7 +255,7 @@ async function iniciar(){
     // Los destinos vienen del Excel (los fija la página); las casetas nuevas del Excel se agregan sin tocar precios ya guardados
     D.destinos = clon(BASE.destinos);
     BASE.casetas.forEach(c=>{ if(!D.casetas.some(x=>x.n===c.n)) D.casetas.push(clon(c)); });
-    S.err=''; S.uni=D.unidades[0].id; S.dest=D.destinos[0]?D.destinos[0].id:''; fijarUnidad();
+    S.err=''; S.uni=D.unidades[0].id; S.dest=D.destinos[0]?D.destinos[0].id:''; S.dias=String((dest()&&dest().dias)||1); fijarUnidad();
   }catch(e){ YO=null; S.err = e.message; if(e.status===403){ PIN=''; } }
   S.cargando=false; render();
 }
@@ -288,7 +288,7 @@ const A = {
   }
 };
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const f=A[b.dataset.a]; if(f) f(b.dataset.v); });
-document.addEventListener('change', e=>{ if(e.target.id==='fDest'){ leerCalc(); S.dest=e.target.value; render(); } });
+document.addEventListener('change', e=>{ if(e.target.id==='fDest'){ leerCalc(); S.dest=e.target.value; S.dias=String((dest()&&dest().dias)||1); render(); } });
 // Recalcula al escribir, sin perder el foco
 let tmr=null;
 document.addEventListener('input', e=>{
