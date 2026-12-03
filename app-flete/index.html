@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '5 · 3-dic-2026';
+const VER = '6 · 3-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -134,7 +134,11 @@ function mantDe(u){
   const rep = num(m.rep);
   return { llantas, aceite, rep, total: llantas+aceite+rep, m };
 }
-function fijarUnidad(){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); S.oper=String(u.oper); S.viat=String(u.viat); }
+// Viaje local = destino a 100 km o menos (km de ida): viáticos fijos de $100 por viaje, no por día
+const LOCAL_KM = 100, VIAT_LOCAL = 100;
+const esLocal = () => { const d = dest(); return !!d && num(d.km) <= LOCAL_KM; };
+function fijarViat(){ S.viat = String(esLocal() ? VIAT_LOCAL : uni().viat); }
+function fijarUnidad(){ const u=uni(); S.rend=String(u.rend); S.precio=String(D.combustible[u.comb]); S.oper=String(u.oper); fijarViat(); }
 
 function calcular(){
   const u = uni(), d = dest();
@@ -145,11 +149,12 @@ function calcular(){
   const cl = casetasDe(d, u.id);
   const cas = cl.reduce((a,c)=>a+(c.p||0),0);         // lista completa de ida y vuelta
   const operD = num(S.oper), viatD = num(S.viat);       // se pueden teclear en cada cálculo
-  const renta = u.renta*dias, seguro = u.seguro*dias, oper = operD*dias, viat = viatD*dias;
+  const local = esLocal();
+  const renta = u.renta*dias, seguro = u.seguro*dias, oper = operD*dias, viat = local ? viatD : viatD*dias;
   const md = mantDe(u), mant = km*md.total;
   const sub = comb+cas+renta+seguro+mant+oper+viat;
   const profit = sub*D.profit/100, isr = profit*D.isr/100;
-  return { operD, viatD, km1, km, dias, rend, precio, lts, comb, cl, cas, renta, seguro, mant, oper, viat, sub, profit, isr, md, total: sub+profit+isr };
+  return { local, operD, viatD, km1, km, dias, rend, precio, lts, comb, cl, cas, renta, seguro, mant, oper, viat, sub, profit, isr, md, total: sub+profit+isr };
 }
 
 /* ---------------- vistas ---------------- */
@@ -177,7 +182,7 @@ function vCalc(){
     '<label class="f">'+combN+' $/litro<input id="fPrecio" inputmode="decimal" value="'+esc(S.precio)+'"></label>'+
     '<label class="f">Rendimiento km/l<input id="fRend" inputmode="decimal" value="'+esc(S.rend)+'"></label>'+
     '<label class="f">Sueldo chofer $/día<input id="fOper" inputmode="decimal" value="'+esc(S.oper)+'"></label>'+
-    '<label class="f">Viáticos $/día<input id="fViat" inputmode="decimal" value="'+esc(S.viat)+'"></label></div></div>';
+    '<label class="f">Viáticos '+(esLocal()?'$/viaje (local)':'$/día')+'<input id="fViat" inputmode="decimal" value="'+esc(S.viat)+'"></label></div></div>';
   const sinP = r.cl.filter(c=>c.p==null);
   h += '<div class="card op"><p class="k" style="color:var(--ok)">Para el operador</p>'+
     '<div class="grid2"><div><div class="note" style="margin:0">'+combN+'</div><div class="big">'+fmt(r.comb)+'</div><div class="note" style="margin:0">'+fmtN(r.lts)+' litros</div></div>'+
@@ -198,7 +203,7 @@ function vCalc(){
       '<small>· Frenos y reparaciones: '+fmt(r.md.rep)+'/km</small>':'')+
     '</td><td class="r">'+fmt(r.mant)+'</td></tr>'+
     '<tr><td>Operador<small>'+fmt(r.operD)+' × '+dd+'</small></td><td class="r">'+fmt(r.oper)+'</td></tr>'+
-    '<tr><td>Viáticos<small>'+fmt(r.viatD)+' × '+dd+'</small></td><td class="r">'+fmt(r.viat)+'</td></tr>'+
+    '<tr><td>Viáticos<small>'+(r.local?fmt(r.viatD)+' por viaje (local, hasta '+LOCAL_KM+' km)':fmt(r.viatD)+' × '+dd)+'</small></td><td class="r">'+fmt(r.viat)+'</td></tr>'+
     '<tr class="sub"><td>Costo</td><td class="r">'+fmt(r.sub)+'</td></tr>'+
     '<tr><td>Profit '+fmtN(D.profit,1)+'%</td><td class="r">'+fmt(r.profit)+'</td></tr>'+
     '<tr><td>ISR '+fmtN(D.isr,1)+'% del profit</td><td class="r">'+fmt(r.isr)+'</td></tr>'+
@@ -288,7 +293,7 @@ const A = {
   }
 };
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const f=A[b.dataset.a]; if(f) f(b.dataset.v); });
-document.addEventListener('change', e=>{ if(e.target.id==='fDest'){ leerCalc(); S.dest=e.target.value; S.dias=String((dest()&&dest().dias)||1); render(); } });
+document.addEventListener('change', e=>{ if(e.target.id==='fDest'){ leerCalc(); S.dest=e.target.value; S.dias=String((dest()&&dest().dias)||1); fijarViat(); render(); } });
 // Recalcula al escribir, sin perder el foco
 let tmr=null;
 document.addEventListener('input', e=>{
