@@ -40,6 +40,8 @@
 .err{color:#b33;font-size:13px;text-align:center;min-height:18px}
 .dib{background:#fff;border-radius:12px;padding:8px;max-height:85vh;overflow:auto;width:96%;max-width:900px;align-self:center}
 .dib img{width:100%;display:block}
+.btn.st{background:#25C083;font-size:18px}.btn.pz{background:#FFC45C;color:#111;font-size:18px}.btn.fn{background:#FF6369;color:#111;font-size:18px}
+.row.run{background:#14261c}.l3{font-size:12.5px;color:var(--tx2);margin-top:3px}.l3.on{color:#4FE0A6;font-weight:bold;font-size:14px}.l3.pa{color:#FFC45C;font-weight:bold;font-size:14px}
 </style></head><body>
 <div id="app"></div>
 <script src="../app-tm2p/piezas.js"></script>
@@ -79,7 +81,7 @@ try{var g=JSON.parse(localStorage.getItem('dimaco_comp_ult_'+LLAVE)||'null');if(
 
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function f(n){return Number(n||0).toLocaleString('es-MX');}
-function c(it,paso){var k=it+'|'+paso,v=S.cnt[k]||0;PEND.forEach(function(p){if(p.item+'|'+p.paso===k)v+=p.n;});return v;}
+function c(it,paso){var k=it+'|'+paso,v=S.cnt[k]||0;PEND.forEach(function(p){if(p.p===LLAVE&&p.item+'|'+p.paso===k)v+=p.n;});return v;}
 function total(x){return x.q*P.racks;}
 function listo(x){return c(x.it,x.ruta[x.ruta.length-1]);}
 function juegos(){var m=Infinity;ITEMS.forEach(function(x){m=Math.min(m,Math.floor(listo(x)/x.q));});return Math.max(0,Math.min(m===Infinity?0:m,P.racks));}
@@ -87,6 +89,51 @@ function freno(){var m=Infinity,w=null;ITEMS.forEach(function(x){var j=Math.floo
 // lo que hay disponible para un paso: lo que dejó el paso anterior menos lo que ya se hizo aquí
 function disp(x,i){var prev=i===0?total(x):c(x.it,x.ruta[i-1]);return Math.max(0,prev-c(x.it,x.ruta[i]));}
 
+
+/* CRONO3DIC (Moisés, 3-dic-2026): "no podemos poner inicio o fin a la operación" y "marca el tiempo general pero no el
+   tiempo por ítem". Cada item, en cada paso, tiene su cronómetro: ▶ START / ⏸ PAUSA / ■ FIN (al terminar pide las piezas).
+   El tiempo de cada item se guarda en el servidor (conteo 'comp' con la llave <clave>T, en segundos) y además se suma a la
+   operación de su MO en Katana con el mismo POST /evento de las estaciones. */
+var LLAVET=LLAVE+'T';
+var BOMSKU=['2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21'];
+var CR={mos:{},st:{},cola:[],env:false,err:''};S.tcnt={};
+try{CR.st=JSON.parse(localStorage.getItem('dimaco_crono_'+EST)||'{}');}catch(e){}
+try{CR.cola=JSON.parse(localStorage.getItem('dimaco_crono_cola_'+EST)||'[]');}catch(e){}
+try{S.tcnt=JSON.parse(localStorage.getItem('dimaco_comp_ult_'+LLAVET)||'{}');}catch(e){}
+function crGuarda(){try{localStorage.setItem('dimaco_crono_'+EST,JSON.stringify(CR.st));localStorage.setItem('dimaco_crono_cola_'+EST,JSON.stringify(CR.cola));}catch(e){}}
+function crSt(x,p){var k=x.it+'|'+p;return CR.st[k]||(CR.st[k]={status:'none',runStart:null,worked:0});}
+function hms(ms){var t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function hm(sg){sg=Math.round(sg);var h=Math.floor(sg/3600),m=Math.floor(sg%3600/60);return h?h+' h '+m+' min':(m?m+' min':sg+' s');}
+// segundos guardados de un item en un paso (servidor + lo que falta por enviar)
+function tSeg(it,p){var k=it+'|'+p,v=S.tcnt[k]||0;PEND.forEach(function(e){if(e.p===LLAVET&&e.item+'|'+e.paso===k)v+=e.n;});return v;}
+function tSub(x,p,seg){seg=Math.round(seg);while(seg>0){var n=Math.min(seg,5000);seg-=n;
+ PEND.push({p:LLAVET,item:x.it,paso:p,n:n,id:Date.now()+'-'+Math.random().toString(36).slice(2,8)});}guardaPend();}
+function cargarT(){fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVET),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+ if(j.ok){S.tcnt=j.cnt||{};try{localStorage.setItem('dimaco_comp_ult_'+LLAVET,JSON.stringify(S.tcnt));}catch(e){}render();}}).catch(function(){});}
+// MO de Katana de cada SKU (para sumar el tiempo a su operación)
+function crCargar(){if(!CONX||!CONX.codigo)return;
+ fetch(WORKER+'/cola',{headers:{'X-Tablet':CONX.codigo},cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+  if(!j.ok)return;var m={};(j.mos||[]).forEach(function(k){if(BOMSKU.indexOf(k.sku)>=0&&k.op&&k.op.rowId)m[k.sku]={rowId:k.op.rowId,mo:k.mo,tReal:k.op.tiempoReal||0};});CR.mos=m;crEnviar();})
+ .catch(function(){});}
+function crEv(x,accion,ms){var m=CR.mos[x.dib];if(!m)return;
+ CR.cola.push({sku:x.dib,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000)});crGuarda();crEnviar();}
+function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.env=true;var e=CR.cola[0],m=CR.mos[e.sku];
+ fetch(WORKER+'/evento',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify({rowId:e.rowId,accion:e.accion,segundos:e.segundos,piezas:0,esperado:m?m.tReal:null})})
+ .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});}).then(function(o){CR.env=false;
+   if(o.st===200&&o.j.ok){CR.cola.shift();if(o.j.op&&m)m.tReal=o.j.op.tiempoReal;CR.err='';crGuarda();crEnviar();}
+   else if(o.st>=400&&o.st<500){CR.cola.shift();CR.err='Katana '+e.mo+': '+(o.j.error||o.st);crGuarda();crEnviar();}
+   else{setTimeout(crEnviar,30000);}})
+ .catch(function(){CR.env=false;setTimeout(crEnviar,30000);});}
+function crToggle(k,p){var x=ITEMS[k],r=crSt(x,p),t=Date.now();
+ if(!CONX||!CONX.codigo){S.err='Conecta este equipo en su estación';render();return;}
+ if(r.status==='prog'){var ms=t-r.runStart;r.worked+=ms;r.runStart=null;r.status='pausa';tSub(x,p,ms/1000);crEv(x,'pausa',ms);}
+ else{r.status='prog';r.runStart=t;crEv(x,'start',0);}
+ crGuarda();render();enviar();}
+function crFin(k,p){var x=ITEMS[k],r=crSt(x,p);
+ if(r.status==='prog'){var ms=Date.now()-r.runStart;r.worked+=ms;tSub(x,p,ms/1000);crEv(x,'fin',ms);}
+ var lapso=r.worked;CR.st[x.it+'|'+p]={status:'none',runStart:null,worked:0};crGuarda();enviar();
+ abrir(k,p);S.msg='Lapso de '+hms(lapso)+'. ¿Cuántas piezas terminaste?';render();}
+setInterval(function(){Object.keys(CR.st).forEach(function(k){var r=CR.st[k],el=document.querySelector('[data-cr="'+k+'"]');if(r.status==='prog'&&el)el.textContent=hms(r.worked+Date.now()-r.runStart);});},1000);
 function render(){
  var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+E(P.titulo)+' · '+f(P.racks)+' racks</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
@@ -115,15 +162,23 @@ function render(){
   if(!pasos.length)h+='<div class="otro">Esta estación no tiene items del low profile.</div>';
  }
  OTROS.forEach(function(o){h+='<div class="sub" style="margin-top:12px">Subensamble '+E(o[0])+'<span>por definir</span></div><div class="otro">'+E(o[1])+' · se agregan cuando se definan sus rutas</div>';});
- h+='<div class="nota">📐 = dibujo de la pieza · + = subir lo terminado. Un item cuenta para el juego cuando pasa su último paso. Medidas y piezas por rack del plano P1 (DME-OT26).</div>';
+ h+='<div class="nota">▶ / ⏸ = empezar o pausar el tiempo de ese item · ■ = terminar el lapso y subir las piezas · 📐 = dibujo de la pieza · + = subir lo terminado. Un item cuenta para el juego cuando pasa su último paso. Medidas y piezas por rack del plano P1 (DME-OT26).</div>';
  if(S.modal==='mas')h+=modalMas();
  if(S.modal==='dib')h+='<div class="ov" style="align-items:center" onclick="cerrar()"><div class="dib">'+(window.PIEZAS&&PIEZAS[S.sel.x.dib]?'<img src="'+PIEZAS[S.sel.x.dib]+'">':'<div style="color:#111;padding:20px">Sin dibujo todavía</div>')+'<div class="cx">Cerrar</div></div></div>';
  document.getElementById('app').innerHTML=h;
 }
 function fila(x,k,p,txt,ok,cls){
- var tiene=window.PIEZAS&&x.dib&&PIEZAS[x.dib];
- var b=p?(ok?'<div class="btn dis">✓</div>':'<div class="btn" onclick="abrir('+k+',\''+p+'\')">+</div>'):'';
- return '<div class="row '+(ok?'ok ':'')+cls+'"><div class="it">'+E(x.it)+'</div><div class="mid"><div class="l1"><span class="nm">'+E(x.nm)+' x</span><span class="med">'+E(x.med)+'</span></div><div class="l2">'+(x.nota?'<span class="w">'+E(x.nota)+'</span> · ':'')+txt+'</div></div>'+
+ var tiene=window.PIEZAS&&x.dib&&PIEZAS[x.dib],r=p?crSt(x,p):null,run=!!(r&&r.status==='prog'),pau=!!(r&&r.status==='pausa');
+ var b='';
+ if(p){
+  b+=(ok&&!run&&!pau)?'':'<div class="btn '+(run?'pz':'st')+'" onclick="crToggle('+k+',\''+p+'\')">'+(run?'⏸':'▶')+'</div>';
+  b+=(run||pau)?'<div class="btn fn" onclick="crFin('+k+',\''+p+'\')">■</div>':(ok?'<div class="btn dis">✓</div>':'<div class="btn" onclick="abrir('+k+',\''+p+'\')">+</div>');
+ }
+ var tl='';
+ if(p){var sg=tSeg(x.it,p),hecho=c(x.it,p);
+  if(run||pau)tl='<div class="l3 '+(run?'on':'pa')+'">'+(run?'▶ ':'⏸ ')+'<span data-cr="'+E(x.it+'|'+p)+'">'+hms(r.worked+(run?Date.now()-r.runStart:0))+'</span>'+(sg?' · total '+hm(sg):'')+'</div>';
+  else if(sg)tl='<div class="l3">⏱ '+hm(sg)+(hecho?' · '+Math.round(sg/hecho)+' s/pz':'')+'</div>';}
+ return '<div class="row '+(ok?'ok ':'')+(run?'run ':'')+cls+'"><div class="it">'+E(x.it)+'</div><div class="mid"><div class="l1"><span class="nm">'+E(x.nm)+' x</span><span class="med">'+E(x.med)+'</span></div><div class="l2">'+(x.nota?'<span class="w">'+E(x.nota)+'</span> · ':'')+txt+'</div>'+tl+'</div>'+
   '<div class="ic'+(tiene?'':' no')+'" onclick="dibujo('+k+')">📐</div>'+b+'</div>';
 }
 function modalMas(){
@@ -154,7 +209,7 @@ function enviar(){
  fetch(WORKER+'/comp',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify(e)})
  .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
  .then(function(o){S.enviando=false;
-   if(o.st===200&&o.j.ok){PEND.shift();guardaPend();if(o.j.cnt)S.cnt=o.j.cnt;S.err='';render();enviar();}
+   if(o.st===200&&o.j.ok){PEND.shift();guardaPend();if(o.j.cnt){if(e.p===LLAVET)S.tcnt=o.j.cnt;else S.cnt=o.j.cnt;}S.err='';render();enviar();}
    else if(o.st>=400&&o.st<500){PEND.shift();guardaPend();S.err='No se guardó: '+(o.j.error||o.st);render();enviar();}
    else{S.err='Sin red, reintento';render();}})
  .catch(function(){S.enviando=false;S.err='Sin red, reintento';render();});
@@ -165,6 +220,6 @@ function cargar(){
   else S.err='Servidor: '+(j.error||'error');render();}).catch(function(){S.err='Sin red';render();});
  enviar();
 }
-render();cargar();setInterval(cargar,30000);
+render();cargar();setInterval(cargar,30000);crCargar();setInterval(crCargar,120000);cargarT();setInterval(cargarT,60000);
 </script>
 </body></html>
