@@ -90,6 +90,15 @@ export default {
     const url = new URL(req.url);
     const ruta = url.pathname.replace(/\/+$/, '') || '/';
 
+    // --- COMP3DIC (Moisés): Estación de Componentes. Lectura pública de conteos por item/paso (la TV y Armado la leen) ---
+    if (req.method === 'GET' && ruta === '/comp') {
+      if (!env.TV) return json({ ok: false, error: 'sin KV' }, 500);
+      const p = String(url.searchParams.get('p') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+      if (!p) return json({ ok: false, error: 'falta p' }, 400);
+      const s = (await env.TV.get('comp:' + p, 'json')) || { cnt: {}, log: [] };
+      return json({ ok: true, cnt: s.cnt, log: (s.log || []).slice(0, 40) });
+    }
+
     // --- Buzón del Tablero de TV (6-oct-2026): lee la carpeta Dropbox "Tablero TV" directo, sin esperar a GitHub ---
     if (req.method === 'GET' && (ruta === '/tablero' || ruta === '/tablero/aviso')) {
       try {
@@ -142,6 +151,25 @@ export default {
     else if (iguales(codigo, env.CODIGO_TALADRO || '')) est = ESTACIONES.taladro;
     else if (iguales(codigo, env.CODIGO_M65 || '')) est = ESTACIONES.m65;
     if (!est) return json({ ok: false, error: 'Dispositivo no autorizado' }, 401);
+    // COMP3DIC: subir piezas terminadas de un item en un paso. Cada estación solo sube sus pasos.
+    if (req.method === 'POST' && ruta === '/comp') {
+      if (!env.TV) return json({ ok: false, error: 'sin KV' }, 500);
+      let b = {}; try { b = await req.json(); } catch (e) { return json({ ok: false, error: 'JSON inválido' }, 400); }
+      const PASOS = { 'Habilitado': ['Sierra', 'Plasma', 'Cizalla', 'Doblez'], 'Láser y Router': ['Láser', 'Router'] };
+      const p = String(b.p || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), it = String(b.item || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 6);
+      const paso = String(b.paso || ''), n = Math.round(Number(b.n)), id = String(b.id || '').slice(0, 40);
+      if (!p || !it || !isFinite(n) || n === 0 || Math.abs(n) > 5000) return json({ ok: false, error: 'Datos inválidos' }, 400);
+      if (!(PASOS[est.nombre] || []).includes(paso)) return json({ ok: false, error: 'Este paso no es de esta estación' }, 403);
+      const key = 'comp:' + p, s = (await env.TV.get(key, 'json')) || { cnt: {}, log: [] };
+      s.log = s.log || [];
+      if (id && s.log.some(x => x.id === id)) return json({ ok: true, repetido: true, cnt: s.cnt });
+      const kk = it + '|' + paso, nuevo = (s.cnt[kk] || 0) + n;
+      if (nuevo < 0) return json({ ok: false, error: 'No puede quedar en negativo' }, 400);
+      s.cnt[kk] = nuevo;
+      s.log.unshift({ id, it, paso, n, est: est.nombre, t: new Date().toISOString() }); s.log = s.log.slice(0, 1000);
+      await env.TV.put(key, JSON.stringify(s));
+      return json({ ok: true, cnt: s.cnt });
+    }
     if (!env.KATANA_API_KEY) return json({ ok: false, error: 'Falta KATANA_API_KEY en el servidor' }, 500);
 
     const k = katana(env.KATANA_API_KEY);

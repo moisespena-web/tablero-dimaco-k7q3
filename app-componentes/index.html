@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Componentes · DIMACO</title>
+<style>
+:root{--bg:#0f1420;--c1:#1b2333;--c2:#232d42;--tx:#e8ecf3;--tx2:#9aa6bb;--am:#f5a623;--ok:#3ecf6e;--az:#5b8def;--mo:#a97bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Arial,Helvetica,sans-serif;-webkit-tap-highlight-color:transparent}
+.top{position:sticky;top:0;z-index:5;background:var(--c1);padding:10px 12px;border-bottom:3px solid var(--am);display:flex;align-items:center;gap:10px}
+.top .bk{background:var(--c2);border-radius:9px;padding:9px 12px;font-weight:bold;font-size:15px}
+.top b{font-size:17px;display:block}.top small{color:var(--tx2);font-size:12px}
+.sync{margin-left:auto;font-size:11px;color:var(--tx2);text-align:right}
+.prueba{background:#5a3a14;color:#ffcf8a;text-align:center;font-size:12px;padding:5px}
+.res{margin:10px;padding:10px 12px;background:var(--c2);border-radius:10px}
+.res .t{font-size:15px;font-weight:bold}.res .s{font-size:12.5px;color:var(--tx2);margin-top:3px}
+.res .big{font-size:30px;font-weight:bold;color:var(--ok)}
+.bar{height:7px;background:#36425c;border-radius:5px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.sub{margin:14px 10px 4px;font-size:15px;font-weight:bold;color:var(--am);display:flex;justify-content:space-between;align-items:center}
+.sub span{color:var(--tx2);font-weight:normal;font-size:12px}
+.paso{margin:10px 10px 2px;font-size:12px;font-weight:bold;letter-spacing:.5px;color:var(--tx2)}
+.row{margin:5px 10px;background:var(--c1);border-radius:9px;padding:8px 10px;border-left:5px solid var(--az);display:flex;align-items:center;gap:8px}
+.row.ok{border-left-color:var(--ok);opacity:.7}.row.lz{border-left-color:var(--am)}.row.rt{border-left-color:var(--mo)}
+.row.esp{border-left-color:#4a5570}
+.it{background:var(--am);color:#111;font-weight:bold;border-radius:6px;padding:3px 0;font-size:13px;min-width:34px;text-align:center}
+.mid{flex:1;min-width:0}.l1{display:flex;align-items:baseline;gap:7px}.med{font-size:20px;font-weight:bold;color:#ffd166;white-space:nowrap}
+.nm{font-size:12.5px;color:#c9d3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l2{font-size:12px;color:var(--tx2);margin-top:2px}.l2 b{color:var(--tx);font-size:14px}.l2 .w{color:#ffcf8a}
+.ic,.btn{width:38px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+.ic{background:#2e3a55;font-size:17px}.ic.no{opacity:.25}
+.btn{background:var(--ok);color:#06210f;font-weight:bold;font-size:24px}.btn.dis{background:#2e3a55;color:var(--tx2);font-size:16px}
+.otro{margin:5px 10px;padding:9px 12px;background:var(--c1);border-radius:9px;color:var(--tx2);font-size:12.5px}
+.nota{font-size:11px;color:var(--tx2);margin:14px 12px 30px;line-height:1.4}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.md{background:#fff;color:#111;border-radius:14px 14px 0 0;padding:14px;width:100%;max-width:520px}
+.md h4{margin:0 0 4px;font-size:17px}.md .s{font-size:13px;color:#555}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.pad div{text-align:center;background:#eef1f6;border-radius:9px;padding:13px 0;font-weight:bold;font-size:18px}
+.pad .neg{background:#fde8e8;color:#a33}
+.cant{font-size:34px;font-weight:bold;text-align:center;margin:4px 0}
+.go{background:#1f7a3f;color:#fff;text-align:center;border-radius:10px;padding:13px;font-weight:bold;font-size:16px}
+.go.off{background:#bbb}.cx{text-align:center;padding:12px;color:#555;font-weight:bold}
+.err{color:#b33;font-size:13px;text-align:center;min-height:18px}
+.dib{background:#fff;border-radius:12px;padding:8px;max-height:85vh;overflow:auto;width:96%;max-width:900px;align-self:center}
+.dib img{width:100%;display:block}
+</style></head><body>
+<div id="app"></div>
+<script src="../app-tm2p/piezas.js"></script>
+<script src="../piezas-racks.js?v=20261202c"></script>
+<script>
+/* Estación de Componentes (3-dic-2026, Moisés): cada item del plano con su ruta; cada estación sube lo que termina;
+   los juegos completos (todas las piezas de un rack, en su último paso) pasan solos a Armado 1.
+   Conteos en el servidor dimaco-estaciones: GET /comp?p=..., POST /comp {p,item,paso,n,id}. */
+var WORKER='https://dimaco-estaciones.moises-pena.workers.dev';
+var Q=new URLSearchParams(location.search);
+var EST=(Q.get('e')||'habilitado').toLowerCase();
+var PRUEBA=Q.get('real')!=='1';           // hasta que Moisés lo apruebe: conteos en una llave de prueba
+var RACKS=417;
+var P={clave:'2636LP',titulo:'2636 / 1 / 1 · Low Profile D2UC',racks:RACKS};
+var DEPTO={Sierra:'habilitado',Plasma:'habilitado',Cizalla:'habilitado',Doblez:'habilitado','Láser':'laser',Router:'laser'};
+var NOMEST={habilitado:'Habilitado',laser:'Láser y Router',armado1:'Armado 1'};
+// Subensamble 01 · Low profile (plano P1 DME-OT26, hoja 2; rutas confirmadas por Moisés 2-dic-2026)
+var ITEMS=[
+ {it:'1', nm:'HSS 8" x 3" 0.125" · ventanas en las 2 caras',med:'88"',q:1,ruta:['Sierra','Plasma'],dib:'2636HS01'},
+ {it:'1B',nm:'HSS 8" x 3" 0.125" · ventanas en 1 cara',med:'88"',q:1,ruta:['Sierra','Plasma'],dib:'2636HS01'},
+ {it:'2', nm:'HSS 8" x 3" 0.125"',med:'16"',q:2,ruta:['Sierra'],dib:'2636HS01'},
+ {it:'3', nm:'HSS 8" x 3" 0.125"',med:'32"',q:2,ruta:['Sierra'],dib:'2636HS01'},
+ {it:'8', nm:'PTR 2" x 2" cal 11 verde',med:'27 7/8"',q:8,ruta:['Sierra'],dib:'2636PT22'},
+ {it:'12',nm:'PTR 3" x 2" cal 11 blanco',med:'31 13/16"',q:2,ruta:['Sierra'],dib:'2636PT32'},
+ {it:'20',nm:'Canal lámina cal 10 · ancho 6.75"',med:'84"',q:1,ruta:['Láser','Doblez'],dib:'2636LS20'},
+ {it:'21',nm:'Canal lámina cal 10 · ancho 6.75"',med:'92"',q:2,ruta:['Láser','Doblez'],dib:'2636LS21'},
+ {it:'22',nm:'Canal lámina cal 10 · ancho 6.75"',med:'28"',q:2,ruta:['Láser','Doblez'],dib:'2636LS20'},
+ {it:'27',nm:'Lámina cal 10 · 28" x 32"',med:'32"',q:1,ruta:['Cizalla'],dib:''}
+];
+var OTROS=[['02 · Botas','items 32 y 31'],['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
+
+var CONX=null;try{CONX=JSON.parse(localStorage.getItem('dimaco_'+EST+'_conx')||'null');}catch(e){}
+var LLAVE=(PRUEBA?'PRUEBA-':'')+P.clave;
+var PEND=[];try{PEND=JSON.parse(localStorage.getItem('dimaco_comp_pend_'+LLAVE)||'[]');}catch(e){}
+var S={cnt:{},hora:null,err:'',modal:null,sel:null,n:0,msg:'',enviando:false};
+try{var g=JSON.parse(localStorage.getItem('dimaco_comp_ult_'+LLAVE)||'null');if(g)S.cnt=g;}catch(e){}
+
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function f(n){return Number(n||0).toLocaleString('es-MX');}
+function c(it,paso){var k=it+'|'+paso,v=S.cnt[k]||0;PEND.forEach(function(p){if(p.item+'|'+p.paso===k)v+=p.n;});return v;}
+function total(x){return x.q*P.racks;}
+function listo(x){return c(x.it,x.ruta[x.ruta.length-1]);}
+function juegos(){var m=Infinity;ITEMS.forEach(function(x){m=Math.min(m,Math.floor(listo(x)/x.q));});return Math.max(0,Math.min(m===Infinity?0:m,P.racks));}
+function freno(){var m=Infinity,w=null;ITEMS.forEach(function(x){var j=Math.floor(listo(x)/x.q);if(j<m){m=j;w=x;}});return w;}
+// lo que hay disponible para un paso: lo que dejó el paso anterior menos lo que ya se hizo aquí
+function disp(x,i){var prev=i===0?total(x):c(x.it,x.ruta[i-1]);return Math.max(0,prev-c(x.it,x.ruta[i]));}
+
+function render(){
+ var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>Componentes · '+E(NOMEST[EST]||EST)+'</b><small>'+E(P.titulo)+' · '+f(P.racks)+' racks</small></div>'+
+  '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
+ if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
+ var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
+ h+='<div class="res"><div class="t">Juegos completos de low profile</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
+  '<div class="s">Piezas terminadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: item '+E(fr.it):'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
+  (EST==='armado1'?'<div class="s" style="margin-top:6px;color:#ffd166">Cada juego completo trae todas las piezas de un low profile, listas para armar.</div>':'')+'</div>';
+ h+='<div class="sub">Subensamble 01 · Low profile<span>'+f(J)+' juegos</span></div>';
+ if(EST==='armado1'){
+  ITEMS.forEach(function(x,k){var L=listo(x),T=total(x),ok=L>=T;
+   h+=fila(x,k,null,'<b>'+f(L)+'</b> / '+f(T)+' pz listas · '+x.q+' por rack · alcanza para '+f(Math.floor(L/x.q)),ok,'');});
+ } else {
+  var pasos=[];ITEMS.forEach(function(x){x.ruta.forEach(function(p){if(DEPTO[p]===EST&&pasos.indexOf(p)<0)pasos.push(p);});});
+  pasos.forEach(function(p){
+   h+='<div class="paso">'+E(p.toUpperCase())+'</div>';
+   ITEMS.forEach(function(x,k){var i=x.ruta.indexOf(p);if(i<0)return;
+    var hecho=c(x.it,p),T=total(x),d=disp(x,i),ok=hecho>=T;
+    var txt='<b>'+f(hecho)+'</b> / '+f(T)+' pz · '+x.q+' por rack';
+    if(i>0)txt+=' · <span class="w">'+(d>0?'llegaron '+f(d)+' de '+E(x.ruta[i-1]):'esperando '+E(x.ruta[i-1]))+'</span>';
+    else if(x.ruta.length>1)txt+=' · luego '+E(x.ruta[i+1]);
+    var cls=p==='Láser'?'lz':(p==='Router'?'rt':(i>0&&d<=0&&!ok?'esp':''));
+    h+=fila(x,k,p,txt,ok,cls);});
+  });
+  if(!pasos.length)h+='<div class="otro">Esta estación no tiene items del low profile.</div>';
+ }
+ OTROS.forEach(function(o){h+='<div class="sub" style="margin-top:12px">Subensamble '+E(o[0])+'<span>por definir</span></div><div class="otro">'+E(o[1])+' · se agregan cuando se definan sus rutas</div>';});
+ h+='<div class="nota">📐 = dibujo de la pieza · + = subir lo terminado. Un item cuenta para el juego cuando pasa su último paso. Medidas y piezas por rack del plano P1 (DME-OT26).</div>';
+ if(S.modal==='mas')h+=modalMas();
+ if(S.modal==='dib')h+='<div class="ov" style="align-items:center" onclick="cerrar()"><div class="dib">'+(window.PIEZAS&&PIEZAS[S.sel.x.dib]?'<img src="'+PIEZAS[S.sel.x.dib]+'">':'<div style="color:#111;padding:20px">Sin dibujo todavía</div>')+'<div class="cx">Cerrar</div></div></div>';
+ document.getElementById('app').innerHTML=h;
+}
+function fila(x,k,p,txt,ok,cls){
+ var tiene=window.PIEZAS&&x.dib&&PIEZAS[x.dib];
+ var b=p?(ok?'<div class="btn dis">✓</div>':'<div class="btn" onclick="abrir('+k+',\''+p+'\')">+</div>'):'';
+ return '<div class="row '+(ok?'ok ':'')+cls+'"><div class="it">'+E(x.it)+'</div><div class="mid"><div class="l1"><span class="med">'+E(x.med)+'</span><span class="nm">'+E(x.nm)+'</span></div><div class="l2">'+txt+'</div></div>'+
+  '<div class="ic'+(tiene?'':' no')+'" onclick="dibujo('+k+')">📐</div>'+b+'</div>';
+}
+function modalMas(){
+ var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=i===0?total(x)-c(x.it,p):disp(x,i),hecho=c(x.it,p);
+ var nuevo=hecho+S.n,mal=S.n===0||nuevo<0||S.n>tope;
+ return '<div class="ov" onclick="if(event.target===this)cerrar()"><div class="md"><h4>Item '+E(x.it)+' · '+E(x.med)+' · '+E(p)+'</h4><div class="s">'+E(x.nm)+' · llevas '+f(hecho)+' de '+f(total(x))+(i>0?' · disponibles '+f(tope):'')+'</div>'+
+  '<div class="cant">'+(S.n>0?'+':'')+f(S.n)+' pz</div>'+
+  '<div class="pad"><div onclick="sum(1)">+1</div><div onclick="sum(5)">+5</div><div onclick="sum(10)">+10</div><div onclick="sum(20)">+20</div>'+
+  '<div onclick="sum(50)">+50</div><div onclick="sum(100)">+100</div><div onclick="S.n=0;render()">0</div><div class="neg" onclick="sum(-1)">−1</div></div>'+
+  '<div class="err">'+E(S.msg||(S.n>tope?'Solo hay '+f(tope)+' disponibles para este paso':(nuevo<0?'No puede quedar en negativo':'')))+'</div>'+
+  '<div class="go'+(mal||S.enviando?' off':'')+'" onclick="subir()">'+(S.n<0?'Corregir: quitar '+f(-S.n)+' pz':'Subir '+f(S.n)+' pz → total '+f(nuevo)+' / '+f(total(x)))+'</div><div class="cx" onclick="cerrar()">Cancelar</div></div></div>';
+}
+function abrir(k,p){S.modal='mas';S.sel={x:ITEMS[k],p:p};S.n=0;S.msg='';render();}
+function dibujo(k){S.modal='dib';S.sel={x:ITEMS[k]};render();}
+function cerrar(){S.modal=null;S.sel=null;render();}
+function sum(v){S.n+=v;S.msg='';render();}
+function regresar(){if(history.length>1)history.back();else location.href='../app-'+EST+'/';}
+function guardaPend(){try{localStorage.setItem('dimaco_comp_pend_'+LLAVE,JSON.stringify(PEND));}catch(e){}}
+function subir(){
+ var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=i===0?total(x)-c(x.it,p):disp(x,i);
+ if(S.n===0||S.n>tope||c(x.it,p)+S.n<0)return;
+ if(!CONX||!CONX.codigo){S.msg='Esta tableta no está conectada: conéctala en su estación';render();return;}
+ PEND.push({p:LLAVE,item:x.it,paso:p,n:S.n,id:Date.now()+'-'+Math.random().toString(36).slice(2,8)});guardaPend();
+ S.modal=null;S.sel=null;render();enviar();
+}
+function enviar(){
+ if(S.enviando||!PEND.length||!CONX)return;S.enviando=true;var e=PEND[0];
+ fetch(WORKER+'/comp',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify(e)})
+ .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
+ .then(function(o){S.enviando=false;
+   if(o.st===200&&o.j.ok){PEND.shift();guardaPend();if(o.j.cnt)S.cnt=o.j.cnt;S.err='';render();enviar();}
+   else if(o.st>=400&&o.st<500){PEND.shift();guardaPend();S.err='No se guardó: '+(o.j.error||o.st);render();enviar();}
+   else{S.err='Sin red, reintento';render();}})
+ .catch(function(){S.enviando=false;S.err='Sin red, reintento';render();});
+}
+function cargar(){
+ fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVE),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+  if(j.ok){S.cnt=j.cnt||{};S.err='';S.hora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});try{localStorage.setItem('dimaco_comp_ult_'+LLAVE,JSON.stringify(S.cnt));}catch(e){}}
+  else S.err='Servidor: '+(j.error||'error');render();}).catch(function(){S.err='Sin red';render();});
+ enviar();
+}
+render();cargar();setInterval(cargar,30000);
+</script>
+</body></html>
