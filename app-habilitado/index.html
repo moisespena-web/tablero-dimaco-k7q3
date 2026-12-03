@@ -254,10 +254,11 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
  '<div class="card" style="padding:10px 12px;margin-top:10px"><div class="lbl" style="margin-bottom:4px">NOTAS</div><div style="font-size:15px">'+E(m.notas)+'</div></div>'+
  '<div class="card" style="padding:10px 12px;margin-top:10px"><div class="lbl" style="margin-bottom:4px">REGISTRO DE LAPSOS</div>'+
   (st.log.length?st.log.slice(0,5).map(function(l){return '<div style="font-size:13px;padding:3px 0;border-bottom:1px solid #1B2A3D">'+E(l)+'</div>';}).join(''):'<div style="font-size:14px;color:var(--tx2)">Todavía no hay lapsos en esta MO.</div>')+'</div>'+
- '<div class="acc">'+
+ /* SINSTART3DIC (Moisés): en la MO con botón BOM no va START/PAUSA/FIN; el tiempo se mide por item en BOM */(esBOM(m)?'':'<div class="acc">'+
   '<button type="button" class="big" '+act('start')+(noStart?' disabled':'')+' style="'+bigBtn('#25C083','#07121B',!noStart)+'">▶<br>START</button>'+
   '<button type="button" class="big" '+act('pausa')+(noPausa?' disabled':'')+' style="'+bigBtn('#F2A93B','#07121B',!noPausa)+'">❚❚<br>PAUSA</button>'+
-  '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>';}
+  '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>');}
+function esBOM(m){return m.sku==='2636OP01';}
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
 function vModal(){if(!S.modal)return '';var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();

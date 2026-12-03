@@ -86,7 +86,9 @@ function uomTxt(m){var u=String(m.uom||'').trim().toLowerCase();return !u||u==='
 function armar(k){var t=[k.paso.toUpperCase(),k.paso==='Router'?'#7C74D6':'#D1663C'],hoy=diaKey(Date.now()),venc=k.deadline<hoy;
  return Object.assign({},k,{tipo:t[0],color:t[1],entrega:fechaCorta(k.ent),venc:venc,badge:venc?'VENCIDA '+fechaCorta(k.deadline):(k.prio?'URGE':''),st:nuevo()});}
 /* BOM3DIC (Moisés): las piezas del low profile D2UC se cuentan en la pantalla BOM, ya no como MOs sueltas */
-var BOMSKU=['2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21'];function noBOM(m){return BOMSKU.indexOf(m.sku)<0;}
+/* MADRE3DIC (Moisés, 3-dic-2026): de la familia D2UC (2636 / 1 y sus hijas) la lista muestra una sola tarjeta, la MO madre;
+   al tocarla abre la pantalla BOM, donde se mide el tiempo de cada item. */
+function noBOM(m){return !/^2636 \/ 1( |$)/.test(String(m.mo));}
 var S={pantalla:'lista',sel:0,modal:null,fin:'',finErr:'',pendiente:null,zoom:1,tramos:[],resDia:null,cola:[],tReal:{},errores:[],sync:'off',cod:'',conxMsg:'',stK:{},mos:DATA.map(armar).filter(noBOM)};
 
 function cur(){return S.mos[S.sel];}
@@ -204,6 +206,7 @@ function vKpis(){var pend=S.mos.filter(function(m){return m.st.status!=='done';}
 function vLista(){
  return '<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px"><span class="lbl">COLA · POR PROCESO</span>'+
  '<button type="button" class="sec" style="min-height:38px;font-size:14px;font-weight:700;border-color:#3E8FD8;color:#9CCBF5" '+act('resumen')+'>📋 Resumen</button></div>'+
+ /* MADRE3DIC */'<button type="button" class="fila" '+act('bom')+' style="background:#2B2110;border:2px solid #E0A33A;border-left:7px solid #E0A33A;margin-bottom:12px"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#F2C46B">★ MO MADRE · OPMOBILITY · SO 2636</div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="mono" style="font-size:24px;font-weight:700">2636 / 1</span><span style="font-size:14px;color:#F2C46B;font-weight:700">417 racks ›</span></div><div style="font-size:15px;margin-top:2px">D2UC-2 Rack A to B Front Upper Fascia</div><div style="font-size:12px;color:var(--tx2);margin-top:3px">Toca para ver los items y medir el tiempo de cada uno</div></button>'+
  ['Láser','Router'].map(function(g){var idx=[];S.mos.forEach(function(m,i){if(m.paso===g)idx.push(i);});
   /* MADRE2DIC (Moisés, 2-dic-2026): la MO madre (2636 / 1) va arriba de sus hijas (2636 / 1 / 1) y en otro color */var fam=function(m){return String(m.mo).split(' / ')[0];},prof=function(m){return String(m.mo).split(' / ').length;},fEnt={};idx.forEach(function(i){var m=S.mos[i],f=fam(m);if(!(f in fEnt)||m.ent<fEnt[f])fEnt[f]=m.ent;});idx.sort(function(a,b){var x=S.mos[a],y=S.mos[b],fx=fam(x),fy=fam(y);if(fx!==fy){return fEnt[fx]<fEnt[fy]?-1:fEnt[fx]>fEnt[fy]?1:(fx<fy?-1:1);}var sx=String(x.mo).split(' / '),sy=String(y.mo).split(' / ');for(var k=0;k<Math.min(sx.length,sy.length);k++){var nx=parseInt(sx[k],10),ny=parseInt(sy[k],10);if(nx!==ny)return (isNaN(nx)||isNaN(ny))?(sx[k]<sy[k]?-1:1):nx-ny;}if(sx.length!==sy.length)return sx.length-sy.length;return x.sec-y.sec;/* 2-dic-2026 (Moisés): hijas en orden de árbol, 1 a 5 de arriba hacia abajo */});var esMadre=function(m){return S.mos.some(function(o){return o!==m&&String(o.mo).indexOf(m.mo+' / ')===0;})&&!S.mos.some(function(o){return o!==m&&String(m.mo).indexOf(o.mo+' / ')===0;});};   /* 2-dic-2026 (Moisés): una sola madre por familia, la de arriba */
   var pen=idx.filter(function(i){return S.mos[i].st.status!=='done';}),pzg=pen.reduce(function(a,i){var m=S.mos[i];return a+Math.max(0,m.piezas-hz(m));},0),col=g==='Router'?'#7C74D6':'#D1663C';
@@ -253,10 +256,11 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
  '<div class="card" style="padding:10px 12px;margin-top:10px"><div class="lbl" style="margin-bottom:4px">NOTAS</div><div style="font-size:15px">'+E(m.notas)+'</div></div>'+
  '<div class="card" style="padding:10px 12px;margin-top:10px"><div class="lbl" style="margin-bottom:4px">REGISTRO DE LAPSOS</div>'+
   (st.log.length?st.log.slice(0,5).map(function(l){return '<div style="font-size:13px;padding:3px 0;border-bottom:1px solid #1B2A3D">'+E(l)+'</div>';}).join(''):'<div style="font-size:14px;color:var(--tx2)">Todavía no hay lapsos en esta MO.</div>')+'</div>'+
- '<div class="acc">'+
+ /* SINSTART3DIC (Moisés): en la MO con botón BOM no va START/PAUSA/FIN; el tiempo se mide por item en BOM */(esBOM(m)?'':'<div class="acc">'+
   '<button type="button" class="big" '+act('start')+(noStart?' disabled':'')+' style="'+bigBtn('#25C083','#07121B',!noStart)+'">▶<br>START</button>'+
   '<button type="button" class="big" '+act('pausa')+(noPausa?' disabled':'')+' style="'+bigBtn('#F2A93B','#07121B',!noPausa)+'">❚❚<br>PAUSA</button>'+
-  '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>';}
+  '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>');}
+function esBOM(m){return /^2636(OP01|LS)/.test(m.sku);}
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
 function vModal(){if(!S.modal)return '';var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();

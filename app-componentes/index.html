@@ -69,9 +69,12 @@ var ITEMS=[
  {it:'20',nm:'Lámina cal 10 · 6.75"',med:'84"',nota:'canal',q:1,ruta:['Láser','Doblez'],dib:'2636LS20'},
  {it:'21',nm:'Lámina cal 10 · 6.75"',med:'92"',nota:'canal',q:2,ruta:['Láser','Doblez'],dib:'2636LS21'},
  {it:'22',nm:'Lámina cal 10 · 6.75"',med:'28"',nota:'canal',q:2,ruta:['Cizalla','Doblez'],dib:'2636LS20'},
- {it:'27',nm:'Lámina cal 10 · 28"',med:'32"',q:1,ruta:['Cizalla'],dib:''}
+ {it:'27',nm:'Lámina cal 10 · 28"',med:'32"',q:1,ruta:['Cizalla'],dib:''},
+ // MADRE3DIC: Subensamble 02 · Botas (en Katana: MO 2636 / 1 / 2, 2636LS32, solo Corte Laser, 1,668 pz = 4 por rack)
+ {it:'32',nm:'Bota placa 3/16" · 13 3/8"',med:'16 1/8"',q:4,ruta:['Láser'],dib:'2636LS32',sub:'02'}
 ];
-var OTROS=[['02 · Botas','items 32 y 31'],['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
+function lp(x){return !x.sub;}   // items del low profile (subensamble 01): son los que cuentan para el juego
+var OTROS=[['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
 
 var CONX=null;try{CONX=JSON.parse(localStorage.getItem('dimaco_'+EST+'_conx')||'null');}catch(e){}
 var LLAVE=(PRUEBA?'PRUEBA-':'')+P.clave;
@@ -84,8 +87,8 @@ function f(n){return Number(n||0).toLocaleString('es-MX');}
 function c(it,paso){var k=it+'|'+paso,v=S.cnt[k]||0;PEND.forEach(function(p){if(p.p===LLAVE&&p.item+'|'+p.paso===k)v+=p.n;});return v;}
 function total(x){return x.q*P.racks;}
 function listo(x){return c(x.it,x.ruta[x.ruta.length-1]);}
-function juegos(){var m=Infinity;ITEMS.forEach(function(x){m=Math.min(m,Math.floor(listo(x)/x.q));});return Math.max(0,Math.min(m===Infinity?0:m,P.racks));}
-function freno(){var m=Infinity,w=null;ITEMS.forEach(function(x){var j=Math.floor(listo(x)/x.q);if(j<m){m=j;w=x;}});return w;}
+function juegos(){var m=Infinity;ITEMS.filter(lp).forEach(function(x){m=Math.min(m,Math.floor(listo(x)/x.q));});return Math.max(0,Math.min(m===Infinity?0:m,P.racks));}
+function freno(){var m=Infinity,w=null;ITEMS.filter(lp).forEach(function(x){var j=Math.floor(listo(x)/x.q);if(j<m){m=j;w=x;}});return w;}
 // lo que hay disponible para un paso: lo que dejó el paso anterior menos lo que ya se hizo aquí
 function disp(x,i){var prev=i===0?total(x):c(x.it,x.ruta[i-1]);return Math.max(0,prev-c(x.it,x.ruta[i]));}
 
@@ -95,7 +98,7 @@ function disp(x,i){var prev=i===0?total(x):c(x.it,x.ruta[i-1]);return Math.max(0
    El tiempo de cada item se guarda en el servidor (conteo 'comp' con la llave <clave>T, en segundos) y además se suma a la
    operación de su MO en Katana con el mismo POST /evento de las estaciones. */
 var LLAVET=LLAVE+'T';
-var BOMSKU=['2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21'];
+var BOMSKU=['2636OP01','2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21','2636LS32'];
 var CR={mos:{},st:{},cola:[],env:false,err:''};S.tcnt={};
 try{CR.st=JSON.parse(localStorage.getItem('dimaco_crono_'+EST)||'{}');}catch(e){}
 try{CR.cola=JSON.parse(localStorage.getItem('dimaco_crono_cola_'+EST)||'[]');}catch(e){}
@@ -115,8 +118,8 @@ function crCargar(){if(!CONX||!CONX.codigo)return;
  fetch(WORKER+'/cola',{headers:{'X-Tablet':CONX.codigo},cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
   if(!j.ok)return;var m={};(j.mos||[]).forEach(function(k){if(BOMSKU.indexOf(k.sku)>=0&&k.op&&k.op.rowId)m[k.sku]={rowId:k.op.rowId,mo:k.mo,tReal:k.op.tiempoReal||0};});CR.mos=m;crEnviar();})
  .catch(function(){});}
-function crEv(x,accion,ms){var m=CR.mos[x.dib];if(!m)return;
- CR.cola.push({sku:x.dib,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000)});crGuarda();crEnviar();}
+function crEv(x,accion,ms){var sk=CR.mos[x.dib]?x.dib:'2636OP01',m=CR.mos[sk];if(!m)return;   // sin MO propia: a la operación de la MO madre en esta estación
+ CR.cola.push({sku:sk,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000)});crGuarda();crEnviar();}
 function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.env=true;var e=CR.cola[0],m=CR.mos[e.sku];
  fetch(WORKER+'/evento',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify({rowId:e.rowId,accion:e.accion,segundos:e.segundos,piezas:0,esperado:m?m.tReal:null})})
  .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});}).then(function(o){CR.env=false;
@@ -134,33 +137,37 @@ function crFin(k,p){var x=ITEMS[k],r=crSt(x,p);
  var lapso=r.worked;CR.st[x.it+'|'+p]={status:'none',runStart:null,worked:0};crGuarda();enviar();
  abrir(k,p);S.msg='Lapso de '+hms(lapso)+'. ¿Cuántas piezas terminaste?';render();}
 setInterval(function(){Object.keys(CR.st).forEach(function(k){var r=CR.st[k],el=document.querySelector('[data-cr="'+k+'"]');if(r.status==='prog'&&el)el.textContent=hms(r.worked+Date.now()-r.runStart);});},1000);
+function secItems(filtro,vacio){var h='';
+ if(EST==='armado1'){
+  ITEMS.forEach(function(x,k){if(!filtro(x))return;var L=listo(x),T=total(x),ok=L>=T;
+   h+=fila(x,k,null,'<b>'+f(L)+'</b> / '+f(T)+' pz listas · '+x.q+' por rack · alcanza para '+f(Math.floor(L/x.q)),ok,'');});
+  return h;}
+ var pasos=[];ITEMS.forEach(function(x){if(filtro(x))x.ruta.forEach(function(p){if(DEPTO[p]===EST&&pasos.indexOf(p)<0)pasos.push(p);});});
+ var ORDEN=['Sierra','Cizalla','Plasma','Láser','Router','Doblez'];pasos.sort(function(a,b){return ORDEN.indexOf(a)-ORDEN.indexOf(b);});   // Moisés: primero cizalla, después doblez
+ pasos.forEach(function(p){
+  h+='<div class="paso">'+E(p.toUpperCase())+'</div>';
+  ITEMS.forEach(function(x,k){if(!filtro(x))return;var i=x.ruta.indexOf(p);if(i<0)return;
+   var hecho=c(x.it,p),T=total(x),d=disp(x,i),ok=hecho>=T;
+   var txt='<b>'+f(hecho)+'</b> / '+f(T)+' pz · '+x.q+' por rack';
+   if(i>0)txt+=' · <span class="w">'+(d>0?'llegaron '+f(d)+' de '+E(x.ruta[i-1]):'esperando '+E(x.ruta[i-1]))+'</span>';
+   else if(x.ruta.length>1)txt+=' · luego '+E(x.ruta[i+1]);
+   var cls=p==='Láser'?'lz':(p==='Router'?'rt':(i>0&&d<=0&&!ok?'esp':''));
+   h+=fila(x,k,p,txt,ok,cls);});
+ });
+ if(!pasos.length)h+='<div class="otro">'+vacio+'</div>';
+ return h;}
 function render(){
- var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+E(P.titulo)+' · '+f(P.racks)+' racks</small></div>'+
+ var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>MO madre 2636 / 1 · D2UC'+' · '+f(P.racks)+' racks</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
- var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
+ var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
  h+='<div class="res"><div class="t">Juegos completos de low profile</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
   '<div class="s">Piezas terminadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: item '+E(fr.it):'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
   (EST==='armado1'?'<div class="s" style="margin-top:6px;color:#ffd166">Cada juego completo trae todas las piezas de un low profile, listas para armar.</div>':'')+'</div>';
  h+='<div class="sub">Subensamble 01 · Low profile<span>'+f(J)+' juegos</span></div>';
- if(EST==='armado1'){
-  ITEMS.forEach(function(x,k){var L=listo(x),T=total(x),ok=L>=T;
-   h+=fila(x,k,null,'<b>'+f(L)+'</b> / '+f(T)+' pz listas · '+x.q+' por rack · alcanza para '+f(Math.floor(L/x.q)),ok,'');});
- } else {
-  var pasos=[];ITEMS.forEach(function(x){x.ruta.forEach(function(p){if(DEPTO[p]===EST&&pasos.indexOf(p)<0)pasos.push(p);});});
-  var ORDEN=['Sierra','Cizalla','Plasma','Láser','Router','Doblez'];pasos.sort(function(a,b){return ORDEN.indexOf(a)-ORDEN.indexOf(b);});   // Moisés: primero cizalla, después doblez
-  pasos.forEach(function(p){
-   h+='<div class="paso">'+E(p.toUpperCase())+'</div>';
-   ITEMS.forEach(function(x,k){var i=x.ruta.indexOf(p);if(i<0)return;
-    var hecho=c(x.it,p),T=total(x),d=disp(x,i),ok=hecho>=T;
-    var txt='<b>'+f(hecho)+'</b> / '+f(T)+' pz · '+x.q+' por rack';
-    if(i>0)txt+=' · <span class="w">'+(d>0?'llegaron '+f(d)+' de '+E(x.ruta[i-1]):'esperando '+E(x.ruta[i-1]))+'</span>';
-    else if(x.ruta.length>1)txt+=' · luego '+E(x.ruta[i+1]);
-    var cls=p==='Láser'?'lz':(p==='Router'?'rt':(i>0&&d<=0&&!ok?'esp':''));
-    h+=fila(x,k,p,txt,ok,cls);});
-  });
-  if(!pasos.length)h+='<div class="otro">Esta estación no tiene items del low profile.</div>';
- }
+ h+=secItems(lp,'Esta estación no tiene items del low profile.');
+ h+='<div class="sub" style="margin-top:12px">Subensamble 02 · Botas<span>item 31 por definir</span></div>';
+ h+=secItems(function(x){return x.sub==='02';},'Esta estación no tiene items de las botas.');
  OTROS.forEach(function(o){h+='<div class="sub" style="margin-top:12px">Subensamble '+E(o[0])+'<span>por definir</span></div><div class="otro">'+E(o[1])+' · se agregan cuando se definan sus rutas</div>';});
  h+='<div class="nota">▶ / ⏸ = empezar o pausar el tiempo de ese item · ■ = terminar el lapso y subir las piezas · 📐 = dibujo de la pieza · + = subir lo terminado. Un item cuenta para el juego cuando pasa su último paso. Medidas y piezas por rack del plano P1 (DME-OT26).</div>';
  if(S.modal==='mas')h+=modalMas();
