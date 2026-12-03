@@ -22,7 +22,7 @@
 .row.esp{border-left-color:#4a5570}
 .it{background:var(--am);color:#111;font-weight:bold;border-radius:6px;padding:3px 0;font-size:13px;min-width:34px;text-align:center}
 .mid{flex:1;min-width:0}.l1{display:flex;align-items:baseline;gap:7px}.med{font-size:20px;font-weight:bold;color:#ffd166;white-space:nowrap}
-.nm{font-size:12.5px;color:#c9d3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{font-size:13.5px;color:#e8ecf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.med{flex:none}
 .l2{font-size:12px;color:var(--tx2);margin-top:2px}.l2 b{color:var(--tx);font-size:14px}.l2 .w{color:#ffcf8a}
 .ic,.btn{width:38px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
 .ic{background:#2e3a55;font-size:17px}.ic.no{opacity:.25}
@@ -58,16 +58,16 @@ var DEPTO={Sierra:'habilitado',Plasma:'habilitado',Cizalla:'habilitado',Doblez:'
 var NOMEST={habilitado:'Habilitado',laser:'Láser y Router',armado1:'Armado 1'};
 // Subensamble 01 · Low profile (plano P1 DME-OT26, hoja 2; rutas confirmadas por Moisés 2-dic-2026)
 var ITEMS=[
- {it:'1', nm:'HSS 8" x 3" 0.125" · ventanas en las 2 caras',med:'88"',q:1,ruta:['Sierra','Plasma'],dib:'2636HS01'},
- {it:'1B',nm:'HSS 8" x 3" 0.125" · ventanas en 1 cara',med:'88"',q:1,ruta:['Sierra','Plasma'],dib:'2636HS01'},
- {it:'2', nm:'HSS 8" x 3" 0.125"',med:'16"',q:2,ruta:['Sierra'],dib:'2636HS01'},
- {it:'3', nm:'HSS 8" x 3" 0.125"',med:'32"',q:2,ruta:['Sierra'],dib:'2636HS01'},
- {it:'8', nm:'PTR 2" x 2" cal 11 verde',med:'27 7/8"',q:8,ruta:['Sierra'],dib:'2636PT22'},
- {it:'12',nm:'PTR 3" x 2" cal 11 blanco',med:'31 13/16"',q:2,ruta:['Sierra'],dib:'2636PT32'},
- {it:'20',nm:'Canal lámina cal 10 · ancho 6.75"',med:'84"',q:1,ruta:['Láser','Doblez'],dib:'2636LS20'},
- {it:'21',nm:'Canal lámina cal 10 · ancho 6.75"',med:'92"',q:2,ruta:['Láser','Doblez'],dib:'2636LS21'},
- {it:'22',nm:'Canal lámina cal 10 · ancho 6.75"',med:'28"',q:2,ruta:['Cizalla','Doblez'],dib:'2636LS20'},
- {it:'27',nm:'Lámina cal 10 · 28" x 32"',med:'32"',q:1,ruta:['Cizalla'],dib:''}
+ {it:'1', nm:'HSS 8" x 3" (0.125")',med:'88"',nota:'ventanas en las 2 caras',q:1,ruta:['Sierra','Plasma'],dib:'2636HS01'},
+ {it:'1B',nm:'HSS 8" x 3" (0.125")',med:'88"',nota:'ventanas en 1 cara',q:1,ruta:['Sierra','Plasma'],dib:'2636HS01'},
+ {it:'2', nm:'HSS 8" x 3" (0.125")',med:'16"',q:2,ruta:['Sierra'],dib:'2636HS01'},
+ {it:'3', nm:'HSS 8" x 3" (0.125")',med:'32"',q:2,ruta:['Sierra'],dib:'2636HS01'},
+ {it:'8', nm:'PTR 2" x 2" (cal 11) verde',med:'27 7/8"',q:8,ruta:['Sierra'],dib:'2636PT22'},
+ {it:'12',nm:'PTR 3" x 2" (cal 11) blanco',med:'31 13/16"',q:2,ruta:['Sierra'],dib:'2636PT32'},
+ {it:'20',nm:'Lámina cal 10 · 6.75"',med:'84"',nota:'canal',q:1,ruta:['Láser','Doblez'],dib:'2636LS20'},
+ {it:'21',nm:'Lámina cal 10 · 6.75"',med:'92"',nota:'canal',q:2,ruta:['Láser','Doblez'],dib:'2636LS21'},
+ {it:'22',nm:'Lámina cal 10 · 6.75"',med:'28"',nota:'canal',q:2,ruta:['Cizalla','Doblez'],dib:'2636LS20'},
+ {it:'27',nm:'Lámina cal 10 · 28"',med:'32"',q:1,ruta:['Cizalla'],dib:''}
 ];
 var OTROS=[['02 · Botas','items 32 y 31'],['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
 
@@ -122,13 +122,13 @@ function render(){
 function fila(x,k,p,txt,ok,cls){
  var tiene=window.PIEZAS&&x.dib&&PIEZAS[x.dib];
  var b=p?(ok?'<div class="btn dis">✓</div>':'<div class="btn" onclick="abrir('+k+',\''+p+'\')">+</div>'):'';
- return '<div class="row '+(ok?'ok ':'')+cls+'"><div class="it">'+E(x.it)+'</div><div class="mid"><div class="l1"><span class="med">'+E(x.med)+'</span><span class="nm">'+E(x.nm)+'</span></div><div class="l2">'+txt+'</div></div>'+
+ return '<div class="row '+(ok?'ok ':'')+cls+'"><div class="it">'+E(x.it)+'</div><div class="mid"><div class="l1"><span class="nm">'+E(x.nm)+' x</span><span class="med">'+E(x.med)+'</span></div><div class="l2">'+(x.nota?'<span class="w">'+E(x.nota)+'</span> · ':'')+txt+'</div></div>'+
   '<div class="ic'+(tiene?'':' no')+'" onclick="dibujo('+k+')">📐</div>'+b+'</div>';
 }
 function modalMas(){
  var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=i===0?total(x)-c(x.it,p):disp(x,i),hecho=c(x.it,p);
  var nuevo=hecho+S.n,mal=S.n===0||nuevo<0||S.n>tope;
- return '<div class="ov" onclick="if(event.target===this)cerrar()"><div class="md"><h4>Item '+E(x.it)+' · '+E(x.med)+' · '+E(p)+'</h4><div class="s">'+E(x.nm)+' · llevas '+f(hecho)+' de '+f(total(x))+(i>0?' · disponibles '+f(tope):'')+'</div>'+
+ return '<div class="ov" onclick="if(event.target===this)cerrar()"><div class="md"><h4>Item '+E(x.it)+' · '+E(x.nm)+' x '+E(x.med)+'</h4><div class="s">'+E(p)+(x.nota?' · '+E(x.nota):'')+' · llevas '+f(hecho)+' de '+f(total(x))+(i>0?' · disponibles '+f(tope):'')+'</div>'+
   '<div class="cant">'+(S.n>0?'+':'')+f(S.n)+' pz</div>'+
   '<div class="pad"><div onclick="sum(1)">+1</div><div onclick="sum(5)">+5</div><div onclick="sum(10)">+10</div><div onclick="sum(20)">+20</div>'+
   '<div onclick="sum(50)">+50</div><div onclick="sum(100)">+100</div><div onclick="S.n=0;render()">0</div><div class="neg" onclick="sum(-1)">−1</div></div>'+
