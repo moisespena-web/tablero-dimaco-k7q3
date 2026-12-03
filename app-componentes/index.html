@@ -128,7 +128,6 @@ function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.en
    else{setTimeout(crEnviar,30000);}})
  .catch(function(){CR.env=false;setTimeout(crEnviar,30000);});}
 function crToggle(k,p){var x=ITEMS[k],r=crSt(x,p),t=Date.now();
- if(!CONX||!CONX.codigo){S.err='Conecta este equipo en su estación';render();return;}
  if(r.status==='prog'){var ms=t-r.runStart;r.worked+=ms;r.runStart=null;r.status='pausa';tSub(x,p,ms/1000);crEv(x,'pausa',ms);}
  else{r.status='prog';r.runStart=t;crEv(x,'start',0);}
  crGuarda();render();enviar();}
@@ -159,6 +158,7 @@ function secItems(filtro,vacio){var h='';
 function render(){
  var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>MO madre 2636 / 1 · D2UC'+' · '+f(P.racks)+' racks</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
+ if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
  h+='<div class="res"><div class="t">Juegos completos de low profile</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
@@ -207,7 +207,6 @@ function guardaPend(){try{localStorage.setItem('dimaco_comp_pend_'+LLAVE,JSON.st
 function subir(){
  var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=i===0?total(x)-c(x.it,p):disp(x,i);
  if(S.n===0||S.n>tope||c(x.it,p)+S.n<0)return;
- if(!CONX||!CONX.codigo){S.msg='Esta tableta no está conectada: conéctala en su estación';render();return;}
  PEND.push({p:LLAVE,item:x.it,paso:p,n:S.n,id:Date.now()+'-'+Math.random().toString(36).slice(2,8)});guardaPend();
  S.modal=null;S.sel=null;render();enviar();
 }
