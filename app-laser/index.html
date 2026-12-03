@@ -86,7 +86,7 @@ function uomTxt(m){var u=String(m.uom||'').trim().toLowerCase();return !u||u==='
 function armar(k){var t=[k.paso.toUpperCase(),k.paso==='Router'?'#7C74D6':'#D1663C'],hoy=diaKey(Date.now()),venc=k.deadline<hoy;
  return Object.assign({},k,{tipo:t[0],color:t[1],entrega:fechaCorta(k.ent),venc:venc,badge:venc?'VENCIDA '+fechaCorta(k.deadline):(k.prio?'URGE':''),st:nuevo()});}
 /* BOM3DIC (Moisés): las piezas del low profile D2UC se cuentan en la pantalla BOM, ya no como MOs sueltas */
-var BOMSKU=['2636HS01','2636PT22','2636PT32','2636LS20','2636LS21'];function noBOM(m){return BOMSKU.indexOf(m.sku)<0;}
+var BOMSKU=['2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21'];function noBOM(m){return BOMSKU.indexOf(m.sku)<0;}
 var S={pantalla:'lista',sel:0,modal:null,fin:'',finErr:'',pendiente:null,zoom:1,tramos:[],resDia:null,cola:[],tReal:{},errores:[],sync:'off',cod:'',conxMsg:'',stK:{},mos:DATA.map(armar).filter(noBOM)};
 
 function cur(){return S.mos[S.sel];}
