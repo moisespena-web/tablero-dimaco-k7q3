@@ -105,6 +105,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .flow i.dn{background:var(--ok-s);color:var(--ok);border-color:transparent}
 .grp{font-size:13px;font-weight:800;margin:14px 0 2px;display:flex;justify-content:space-between;gap:8px}
 .rcv{padding:12px 10px}
+.recq{width:100%;margin:8px 0 2px;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx)}
 .pob{border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:10px;margin:10px 0 0;overflow:clip}
 .pobh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .pobh .pocol{display:flex;flex-direction:column;line-height:1.05}
@@ -152,8 +153,8 @@ input[type=number]{font-variant-numeric:tabular-nums}
 
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-const APPVER='v49';
-const APPFECHA='1-dic-2026 17:55';
+const APPVER='v50';
+const APPFECHA='2-dic-2026 21:50';
 // Lo cancelado ya no se muestra en ninguna vista (sigue guardado en el servidor)
 function sinCanc(rs){ return (rs||[]).map(r=>({...r,lines:(r.lines||[]).map((l,i)=>({...l,_i:i})).filter(l=>l.est!=='cancelado')})).filter(r=>r.lines.length); }
 document.addEventListener('DOMContentLoaded',()=>{ const b=document.getElementById('ver'); if(b){ b.textContent='Versión '+APPVER+' · revisada '+APPFECHA+' · toca para actualizar'; b.onclick=()=>location.replace(location.pathname+'?v='+Date.now()); } });
@@ -690,6 +691,10 @@ document.addEventListener('click', async e=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(PDF_LISTO); a.download=PDF_LISTO.name; document.body.appendChild(a); a.click(); a.remove(); toast('PDF descargado');
 });
 
+// 2-dic-2026 (Moisés): buscador por PO o proveedor en Recibir (filtra sin redibujar, para no perder lo capturado)
+let recQ='';
+const normQ=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function filtrarRec(){ const q=normQ(recQ).trim(); let n=0; document.querySelectorAll('.rcv .pob').forEach(b=>{ const ok=!q||b.dataset.k.includes(q); b.style.display=ok?'':'none'; if(ok) n++; }); const z=document.getElementById('recnone'); if(z) z.style.display=n?'none':''; }
 function vRecibir(){
   const L=allLines().filter(x=>x.l.est==='pedido'||x.l.est==='parcial');
   // 1-dic-2026 (Moisés): agrupado por orden de compra; primero el número de PO y enseguida el proveedor
@@ -699,7 +704,8 @@ function vRecibir(){
   const quienes=xs=>{const q=[...new Set(xs.map(x=>x.r.origen==='katana'?'katana':x.r.quien))];return q.map(u=>u==='katana'?'hecha en Katana':'pidió '+esc(NOMBRES[u]||u)).join(' · ');};
   const dm=f=>{const d=String(f||'').slice(0,10).split('-');return d.length===3?(+d[2])+'-'+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+d[1]-1]:'';};
   return `<div class="card rcv"><h2>Recibir material</h2><div class="sub">Con la factura en mano: piezas que llegaron y $ c/u de la factura.</div>
-  ${L.length?orden.map(p=>[p,g[p]]).map(([p,xs])=>{const l0=xs[0].l,r0=xs[0].r;return `<div class="pob"><div class="pobh"><span class="pocol"><span class="pono">${esc(p)}</span><small class="poq">${quienes(xs)}</small></span><span class="poprov">${esc(l0.prov||'Proveedor sin nombre')}</span><span class="pofx">${dm(l0.pedidoF)}</span></div>
+  ${L.length?`<input type="search" id="recq" class="recq" value="${esc(recQ)}" placeholder="Buscar PO o proveedor" aria-label="Buscar PO o proveedor" autocomplete="off"><div class="empty" id="recnone" style="display:none">Ninguna PO coincide.</div>`:''}
+  ${L.length?orden.map(p=>[p,g[p]]).map(([p,xs])=>{const l0=xs[0].l,r0=xs[0].r;const key=normQ(p+' '+(l0.prov||''));return `<div class="pob" data-k="${esc(key)}"${recQ&&!key.includes(normQ(recQ))?' style="display:none"':''}><div class="pobh"><span class="pocol"><span class="pono">${esc(p)}</span><small class="poq">${quienes(xs)}</small></span><span class="poprov">${esc(l0.prov||'Proveedor sin nombre')}</span><span class="pofx">${dm(l0.pedidoF)}</span></div>
   ${xs.map(({r,l,i})=>{const falta=l.qty-l.rec;return `<div class="rl"><div class="rn">${etq(l)}</div>
     <div class="rg"><div class="rm"><b>Faltan ${nfmt(falta)}</b>${l.rec?` de ${nfmt(l.qty)}`:''} ${esc(l.u||'pz')}${r.origen==='katana'?'':`<br>${esc(r.folio)}`}</div>
     <label class="rin"><input type="number" min="0" max="${falta}" inputmode="numeric" id="rc-${r.id}-${i}" value="${falta}" aria-label="Piezas que llegaron"><small>llegaron</small></label>
@@ -880,6 +886,7 @@ app.addEventListener('click',async e=>{
 });
 app.addEventListener('input',e=>{
   const t=e.target, d=t.dataset;
+  if(t.id==='recq'){ recQ=t.value; filtrarRec(); return; }
   if(t.id==='mofil'){ moFil=t.value; const pos=t.selectionStart; render(); const q=document.getElementById('mofil'); q.focus(); try{q.setSelectionRange(pos,pos);}catch(_){} return; }
   if(t.id==='q'){ busq=t.value; const pos=t.selectionStart; render(); const q=document.getElementById('q'); q.focus(); try{q.setSelectionRange(pos,pos);}catch(_){} return; }
   if(d.qi!=null){ carrito[+d.qi].qty=Math.max(1,+t.value||1); guardarCarrito(); return; }
