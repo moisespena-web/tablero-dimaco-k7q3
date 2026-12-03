@@ -262,7 +262,7 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
   '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>');}
 function esBOM(m){return /^2636(OP01|LS)/.test(m.sku);}
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
-function vModal(){if(!S.modal)return '';var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
+function vModal(){if(!S.modal)return '';var m=cur()||armar({mo:'',paso:'Láser',piezas:0,ent:'',deadline:'',ruta:[],hechas:0}),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();
  if(S.modal==='pieza'){var img=PZ[m.sku],imd=PZD[m.sku],z=S.zoom;
   var cuerpo;
