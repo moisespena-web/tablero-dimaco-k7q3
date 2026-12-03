@@ -108,6 +108,9 @@ for m in mos:
         while pa and not sos:
             pm=byno.get(pa); sos=v2so.get(pm['variant_id']) if pm else None
             pa=pa.rsplit(' / ',1)[0] if (not sos and ' / ' in pa) else None
+    if not sos and ' / ' in m['order_no']:
+        # 3-dic-2026: sub-MO sin MO padre (p. ej. "2636 / 3 / 1", placa de dollies que aún no tienen MO): toma la SO por el número raíz.
+        sos=[o for o in so if o['order_no']==m['order_no'].split(' / ')[0]] or None
     if not sos: continue                      # no es de una SO abierta de racks (MAFESA o catálogo)
     s=sorted(sos,key=lambda o:o['order_created_date'])[0]
     o=opsof(m); prio='prioridad' in (m.get('additional_info') or '').lower()

@@ -40,7 +40,7 @@ def colR(nombre, recurso):
     return (nombre or recurso or '').strip()
 def avance(notas, etq):
     for l in str(notas or '').split('\n'):
-        m = re.match(r'^' + re.escape(etq) + r':\s*(.*?)\s+(\d+)/(\d+)\s*\(([^)]*)\)', l.strip())
+        m = re.match(r'^' + re.escape(etq) + r':\s*(?:(.*?)\s+)?(\d+)/(\d+)', l.strip())   # 3-dic-2026: también "Corte: 26/417" sin fecha
         if m: return int(m.group(2))
     return 0
 def num(x):
