@@ -1035,5 +1035,68 @@
   "imgs": [
    "96-0045-1.png"
   ]
+ },
+ "37A14324-0002": {
+  "desc": "TERMINAL .250 x 2.000 x 18.250",
+  "plano": "4 barrenos (2 × 7/16\", 2 × 9/16\") · sin doblez",
+  "ref": "AutoVue 37A14324 · P.2",
+  "nota": "",
+  "imgs": [
+   "37A14324-0002-1.png"
+  ]
+ },
+ "37A14328-0001": {
+  "desc": "TERMINAL .250 x 4.000 x 11.188",
+  "plano": "5 barrenos .563 · 2 dobleces (offset 2.750)",
+  "ref": "AutoVue 37A14328 · P.1",
+  "nota": "",
+  "imgs": [
+   "37A14328-0001-1.png"
+  ]
+ },
+ "37A14329-0001": {
+  "desc": "BUS .500 x 4.000 x 43.875",
+  "plano": "8 barrenos .563 · 2 dobleces (offset 3.000)",
+  "ref": "AutoVue 37A14329 · P.1",
+  "nota": "",
+  "imgs": [
+   "37A14329-0001-1.png"
+  ]
+ },
+ "37A14329-0002": {
+  "desc": "BUS .250 x 4.000 x 29.250",
+  "plano": "3 barrenos .563 · 2 dobleces (offset 2.500)",
+  "ref": "AutoVue 37A14329 · P.2",
+  "nota": "",
+  "imgs": [
+   "37A14329-0002-1.png"
+  ]
+ },
+ "37A14329-0003": {
+  "desc": "BUS .250 x 4.000 x 17.813",
+  "plano": "3 barrenos .563 · 2 dobleces (offset 2.500)",
+  "ref": "AutoVue 37A14329 · P.3",
+  "nota": "",
+  "imgs": [
+   "37A14329-0003-1.png"
+  ]
+ },
+ "37A14031-0001": {
+  "desc": "TERMINAL .500 x 3.000 x 11.250",
+  "plano": "6 barrenos .563 + 2 barrenos .228 · 2 dobleces (N.S./F.S.)",
+  "ref": "AutoVue 37A14031 · P.1",
+  "nota": "",
+  "imgs": [
+   "37A14031-0001-1.png"
+  ]
+ },
+ "37A9259-0002": {
+  "desc": "TERMINAL .250 x .750 x 6.062",
+  "plano": "2 barrenos (.228 y .312) · 1 doblez (N.S.)",
+  "ref": "37A9259 · P.2 & P.5",
+  "nota": "El plano marca doblez (N.S.) y Katana no trae Doblez: revisar proceso.",
+  "imgs": [
+   "37A9259-0002-1.png"
+  ]
  }
 }
