@@ -118,7 +118,7 @@ function crCargar(){if(!CONX||!CONX.codigo)return;
  fetch(WORKER+'/cola',{headers:{'X-Tablet':CONX.codigo},cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
   if(!j.ok)return;var m={};(j.mos||[]).forEach(function(k){if(BOMSKU.indexOf(k.sku)>=0&&k.op&&k.op.rowId)m[k.sku]={rowId:k.op.rowId,mo:k.mo,tReal:k.op.tiempoReal||0};});CR.mos=m;crEnviar();})
  .catch(function(){});}
-function crEv(x,accion,ms){var sk=CR.mos[x.dib]?x.dib:'2636OP01',m=CR.mos[sk];if(!m)return;   // sin MO propia: a la operación de la MO madre en esta estación
+function crEv(x,accion,ms){var sk=CR.mos[x.dib]?x.dib:(x.dib==='2636LS32'?'':'2636OP01'),m=CR.mos[sk];if(!m)return;   // la Bota tiene MO propia: nunca se carga a la madre   // sin MO propia: a la operación de la MO madre en esta estación
  CR.cola.push({sku:sk,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000)});crGuarda();crEnviar();}
 function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.env=true;var e=CR.cola[0],m=CR.mos[e.sku];
  fetch(WORKER+'/evento',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify({rowId:e.rowId,accion:e.accion,segundos:e.segundos,piezas:0,esperado:m?m.tReal:null})})
