@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '3 · 2-dic-2026';
+const VER = '4 · 3-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -96,7 +96,8 @@ const BASE = {
     { n:'Cerro Gordo', p:{ vw:232, kw:134, c35:134, pu:61 } }
   ],
   destinos: [
-    { id:'toyota', n:'Toyota', cliente:'4G', ciudad:'Apaseo el Alto', km:135, casetas:['Mendoza','Cerro Gordo','Cerro Gordo','Mendoza'] }
+    { id:'toyota', n:'Toyota', cliente:'4G', ciudad:'Apaseo el Alto', km:135, casetas:['Mendoza','Cerro Gordo','Cerro Gordo','Mendoza'] },
+    { id:'gm-silao', n:'GM Silao', cliente:'GM', ciudad:'Silao, Gto.', km:20, casetas:[] }
   ]
 };
 
@@ -251,6 +252,9 @@ async function iniciar(){
     const r = await api('/flete');
     YO = r.yo; D = r.datos || clon(BASE);
     if(!Array.isArray(D.casetas)) D.casetas = [];
+    // Los destinos vienen del Excel (los fija la página); las casetas nuevas del Excel se agregan sin tocar precios ya guardados
+    D.destinos = clon(BASE.destinos);
+    BASE.casetas.forEach(c=>{ if(!D.casetas.some(x=>x.n===c.n)) D.casetas.push(clon(c)); });
     S.err=''; S.uni=D.unidades[0].id; S.dest=D.destinos[0]?D.destinos[0].id:''; fijarUnidad();
   }catch(e){ YO=null; S.err = e.message; if(e.status===403){ PIN=''; } }
   S.cargando=false; render();
