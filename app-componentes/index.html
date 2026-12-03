@@ -101,6 +101,7 @@ function render(){
    h+=fila(x,k,null,'<b>'+f(L)+'</b> / '+f(T)+' pz listas · '+x.q+' por rack · alcanza para '+f(Math.floor(L/x.q)),ok,'');});
  } else {
   var pasos=[];ITEMS.forEach(function(x){x.ruta.forEach(function(p){if(DEPTO[p]===EST&&pasos.indexOf(p)<0)pasos.push(p);});});
+  var ORDEN=['Sierra','Cizalla','Plasma','Láser','Router','Doblez'];pasos.sort(function(a,b){return ORDEN.indexOf(a)-ORDEN.indexOf(b);});   // Moisés: primero cizalla, después doblez
   pasos.forEach(function(p){
    h+='<div class="paso">'+E(p.toUpperCase())+'</div>';
    ITEMS.forEach(function(x,k){var i=x.ruta.indexOf(p);if(i<0)return;
