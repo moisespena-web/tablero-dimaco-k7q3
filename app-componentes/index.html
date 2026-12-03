@@ -32,8 +32,8 @@
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .md{background:#fff;color:#111;border-radius:14px 14px 0 0;padding:14px;width:100%;max-width:520px}
 .md h4{margin:0 0 4px;font-size:17px}.md .s{font-size:13px;color:#555}
-.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.pad div{text-align:center;background:#eef1f6;border-radius:9px;padding:13px 0;font-weight:bold;font-size:18px}
-.pad .neg{background:#fde8e8;color:#a33}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.pad div{text-align:center;background:#eef1f6;border-radius:9px;padding:13px 0;font-weight:bold;font-size:18px}
+.pad .neg{background:#fde8e8;color:#a33;font-size:15px}.pad .neg.on{background:#a33;color:#fff}
 .cant{font-size:34px;font-weight:bold;text-align:center;margin:4px 0}
 .go{background:#1f7a3f;color:#fff;text-align:center;border-radius:10px;padding:13px;font-weight:bold;font-size:16px}
 .go.off{background:#bbb}.cx{text-align:center;padding:12px;color:#555;font-weight:bold}
@@ -193,15 +193,16 @@ function modalMas(){
  var nuevo=hecho+S.n,mal=S.n===0||nuevo<0||S.n>tope;
  return '<div class="ov" onclick="if(event.target===this)cerrar()"><div class="md"><h4>Item '+E(x.it)+' · '+E(x.nm)+' x '+E(x.med)+'</h4><div class="s">'+E(p)+(x.nota?' · '+E(x.nota):'')+' · llevas '+f(hecho)+' de '+f(total(x))+(i>0?' · disponibles '+f(tope):'')+'</div>'+
   '<div class="cant">'+(S.n>0?'+':'')+f(S.n)+' pz</div>'+
-  '<div class="pad"><div onclick="sum(1)">+1</div><div onclick="sum(5)">+5</div><div onclick="sum(10)">+10</div><div onclick="sum(20)">+20</div>'+
-  '<div onclick="sum(50)">+50</div><div onclick="sum(100)">+100</div><div onclick="S.n=0;render()">0</div><div class="neg" onclick="sum(-1)">−1</div></div>'+
+  /* TECLADO3DIC (Moisés): se teclea la cantidad, en vez de botones +5/+10 */'<div class="pad">'+['1','2','3','4','5','6','7','8','9'].map(function(t){return '<div onclick="tec(\''+t+'\')">'+t+'</div>';}).join('')+
+  '<div class="'+(S.neg?'neg on':'neg')+'" onclick="S.neg=!S.neg;S.n=-S.n;S.msg=\'\';render()">'+(S.neg?'Quitando':'Quitar')+'</div><div onclick="tec(\'0\')">0</div><div onclick="tec(\'⌫\')">⌫</div></div>'+
   '<div class="err">'+E(S.msg||(S.n>tope?'Solo hay '+f(tope)+' disponibles para este paso':(nuevo<0?'No puede quedar en negativo':'')))+'</div>'+
   '<div class="go'+(mal||S.enviando?' off':'')+'" onclick="subir()">'+(S.n<0?'Corregir: quitar '+f(-S.n)+' pz':'Subir '+f(S.n)+' pz → total '+f(nuevo)+' / '+f(total(x)))+'</div><div class="cx" onclick="cerrar()">Cancelar</div></div></div>';
 }
-function abrir(k,p){S.modal='mas';S.sel={x:ITEMS[k],p:p};S.n=0;S.msg='';render();}
+function abrir(k,p){S.modal='mas';S.sel={x:ITEMS[k],p:p};S.n=0;S.neg=false;S.msg='';render();}
 function dibujo(k){S.modal='dib';S.sel={x:ITEMS[k]};render();}
 function cerrar(){S.modal=null;S.sel=null;render();}
 function sum(v){S.n+=v;S.msg='';render();}
+function tec(t){var a=String(Math.abs(S.n));if(t==='⌫')a=a.slice(0,-1);else if(a.length<5)a=(a==='0'?'':a)+t;var v=parseInt(a||'0',10);S.n=S.neg?-v:v;S.msg='';render();}
 function regresar(){location.href='../app-'+EST+'/';}
 function guardaPend(){try{localStorage.setItem('dimaco_comp_pend_'+LLAVE,JSON.stringify(PEND));}catch(e){}}
 function subir(){
