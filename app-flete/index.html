@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '8 · 4-dic-2026';
+const VER = '9 · 4-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -83,7 +83,7 @@ let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 // Casetas: precio de un cruce por unidad.
 const BASE = {
   combustible: { diesel: 27.50, gasolina: 26.00 },
-  profit: 20, isr: 20,
+  profit: 30, isr: 20, profitV: 2,   // 4-dic-2026: Moy sube profit base a 30%
   // Mantenimiento $/km = llantas + aceite + frenos y reparaciones (estimado 2-dic-2026, llanta de marca tipo Michelin en VW y Kenworth)
   unidades: [
     { id:'vw',  n:'VW Constellation', d:"Tráiler 53' · 4 ejes", comb:'diesel',   rend:3,   renta:833.33, seguro:273.97, mant:{ ll_n:14, ll_p:9600, ll_km:100000, ac_c:5700, ac_km:20000, rep:0.85 }, oper:1000, viat:250 },
@@ -261,6 +261,7 @@ async function iniciar(){
     if(!Array.isArray(D.casetas)) D.casetas = [];
     // Los destinos vienen del Excel (los fija la página); las casetas nuevas del Excel se agregan sin tocar precios ya guardados
     D.destinos = clon(BASE.destinos);
+    if (D.profitV !== BASE.profitV) { D.profit = BASE.profit; D.profitV = BASE.profitV; }   // aplica el nuevo profit base aunque haya tarifas guardadas
     BASE.casetas.forEach(c=>{ if(!D.casetas.some(x=>x.n===c.n)) D.casetas.push(clon(c)); });
     S.err=''; S.uni=D.unidades[0].id; S.dest=D.destinos[0]?D.destinos[0].id:''; S.dias=String((dest()&&dest().dias)||1); fijarUnidad();
   }catch(e){ YO=null; S.err = e.message; if(e.status===403){ PIN=''; } }
