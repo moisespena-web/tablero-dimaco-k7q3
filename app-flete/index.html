@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '6 · 3-dic-2026';
+const VER = '7 · 4-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -97,7 +97,8 @@ const BASE = {
   ],
   destinos: [
     { id:'toyota', n:'Toyota', cliente:'4G', ciudad:'Apaseo el Alto', km:135, casetas:['Mendoza','Cerro Gordo','Cerro Gordo','Mendoza'] },
-    { id:'gm-silao', n:'GM Silao', cliente:'GM', ciudad:'Silao, Gto.', km:20, dias:0.5, casetas:[] }   // 4 h ida y vuelta = medio día
+    { id:'gm-silao', n:'GM Silao', cliente:'GM', ciudad:'Silao, Gto.', km:20, dias:0.5, casetas:[] },   // 4 h ida y vuelta = medio día
+    { id:'sango', n:'Sango', cliente:'Sango', ciudad:'Valle de Santiago, Gto.', km:81, dias:0.5, casetas:[] }   // por la libre (Irapuato), sin casetas
   ]
 };
 
