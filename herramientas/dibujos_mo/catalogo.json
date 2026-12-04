@@ -1098,5 +1098,77 @@
   "imgs": [
    "37A9259-0002-1.png"
   ]
+ },
+ "37A14327-0001": {
+  "desc": "TERMINAL .250 x 1.500 x 7.063",
+  "plano": "2 barrenos .437 + 1 barreno .228 · 1 doblez a 90° (F.S.)",
+  "ref": "37A14327 · P.1",
+  "nota": "",
+  "imgs": [
+   "37A14327-0001-1.png"
+  ]
+ },
+ "37A14326-0002": {
+  "desc": "TERMINAL .250 x 1.500 x 4.563",
+  "plano": "2 barrenos .437 + 1 barreno .228 · 1 doblez a 90° (F.S.)",
+  "ref": "37A14326 · P.1 & 2",
+  "nota": "",
+  "imgs": [
+   "37A14326-0002-1.png"
+  ]
+ },
+ "37A13856-0001": {
+  "desc": "DELTA TIE BAR .250 x 2.000 x 45.000",
+  "plano": "6 barrenos 7/16 + 2 barrenos 9/16 · sin doblez",
+  "ref": "37A13856 · P.1",
+  "nota": "",
+  "imgs": [
+   "37A13856-0001-1.png"
+  ]
+ },
+ "37A13856-0002": {
+  "desc": "TERMINAL .250 x 2.000 x 18.250",
+  "plano": "2 barrenos 7/16 + 2 barrenos 9/16 · sin doblez",
+  "ref": "37A13856 · P.2",
+  "nota": "",
+  "imgs": [
+   "37A13856-0002-1.png"
+  ]
+ },
+ "37A12079-0004": {
+  "desc": "75 TERMINALS .250 x 1.500 x 5.688",
+  "plano": "3 barrenos (.228, .438, .563) · 1 doblez (línea N.S.)",
+  "ref": "37A12079 · P.4",
+  "nota": "",
+  "imgs": [
+   "37A12079-0004-1.png"
+  ]
+ },
+ "37A14155-0001": {
+  "desc": "CONN. BAR .250 x 2.000 x 37.500",
+  "plano": "6 barrenos .313 · sin doblez",
+  "ref": "37A14155 · P.1",
+  "nota": "",
+  "imgs": [
+   "37A14155-0001-1.png"
+  ]
+ },
+ "37A7850-0001": {
+  "desc": "112 TERMINALS .375 x 2.000 x 6.500",
+  "plano": "2 barrenos (Ø.437 y Ø.219) · 1 doblez (línea N.S.)",
+  "ref": "37A7850 · P.1, 5, 6",
+  "nota": "",
+  "imgs": [
+   "37A7850-0001-1.png"
+  ]
+ },
+ "36B4467-0029": {
+  "desc": "TAP PAD .250 x 1.500 x 3.625",
+  "plano": "Ranura 1.000 x .500 + barrenos .438 · 1 doblez (FIG. 1, A=2.250)",
+  "ref": "36B4467 · Part 29 (FIG. 1)",
+  "nota": "",
+  "imgs": [
+   "36B4467-0029-1.png"
+  ]
  }
 }
