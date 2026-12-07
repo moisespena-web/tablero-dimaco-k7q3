@@ -69,7 +69,9 @@ var ITEMS=[
  {it:'20',nm:'Lámina cal 10 · 6.75"',med:'84"',nota:'canal',q:1,ruta:['Láser','Doblez'],dib:'2636LS20'},
  {it:'21',nm:'Lámina cal 10 · 6.75"',med:'92"',nota:'canal',q:2,ruta:['Láser','Doblez'],dib:'2636LS21'},
  {it:'22',nm:'Lámina cal 10 · 6.75"',med:'28"',nota:'canal',q:2,ruta:['Cizalla','Doblez'],dib:'2636LS20'},
- {it:'27',nm:'Lámina cal 10 · 28"',med:'32"',q:1,ruta:['Cizalla'],dib:'',sub:'PC'},   // 7-dic-2026 Moisés: aparte, no se sabe si se queda en el diseño (no cuenta para el juego)
+ {it:'27',nm:'Lámina cal 10 · 28"',med:'32"',q:1,ruta:['Cizalla'],dib:'',sub:'PC'},
+ // 7-dic-2026 Moisés: tarjetero que pide el cliente, no viene en el BOM inicial (plano P1). Se asume 1 por rack y corte en Cizalla.
+ {it:'33',nm:'Tarjetero cal 10 · 6"',med:'8"',nota:'nuevo, no está en el BOM inicial',q:1,ruta:['Cizalla'],dib:'',sub:'TJ'},   // 7-dic-2026 Moisés: aparte, no se sabe si se queda en el diseño (no cuenta para el juego)
  // MADRE3DIC: Subensamble 02 · Botas (en Katana: MO 2636 / 1 / 2, 2636LS32: Corte Laser y luego Doblez (3-dic-2026), 1,668 pz = 4 por rack)
  {it:'32',nm:'Bota placa 3/16" · 13 3/8"',med:'16 1/8"',q:4,ruta:['Láser','Doblez'],dib:'2636LS32',sub:'02'}
 ];
@@ -168,6 +170,8 @@ function render(){
  h+=secItems(lp,'Esta estación no tiene items del low profile.');
  h+='<div class="sub" style="margin-top:12px">Subensamble 02 · Botas<span>item 31 por definir</span></div>';
  h+=secItems(function(x){return x.sub==='02';},'Esta estación no tiene items de las botas.');
+ h+='<div class="sub" style="margin-top:12px">Tarjetero<span>lo pide el cliente</span></div>';
+ h+=secItems(function(x){return x.sub==='TJ';},'Esta estación no tiene el tarjetero.');
  h+='<div class="sub" style="margin-top:12px">Por confirmar en diseño<span>no cuenta para el juego</span></div>';
  h+=secItems(function(x){return x.sub==='PC';},'Esta estación no tiene items por confirmar.');
  OTROS.forEach(function(o){h+='<div class="sub" style="margin-top:12px">Subensamble '+E(o[0])+'<span>por definir</span></div><div class="otro">'+E(o[1])+' · se agregan cuando se definan sus rutas</div>';});
