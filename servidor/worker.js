@@ -66,7 +66,9 @@ const ESTACIONES = {
   corte:    { nombre: 'Corte', recursos: ['Corte Mafesa'], etiqueta: () => 'Corte', conPin: false, operador: 'Operador' },
   pintura:  { nombre: 'Pintura', recursos: ['Pintura'], etiqueta: () => 'Pintura', conPin: false, operador: 'Ricardo' },
   vestido:  { nombre: 'Rotulado y Vestido', recursos: ['Vestido', 'Colocación Dunnage'], etiqueta: () => 'Vestido', conPin: false, operador: 'Ricardo' },
-  armado1:  { nombre: 'Armado y Soldadura 1', recursos: ['Armado y Soldadura'], etiqueta: () => 'Armado y Soldadura', conPin: false, operador: 'Arturo' },
+  // ARMSOL7DIC (Moisés, 7-dic-2026): el low profile se arma y después se suelda: dos pasos en Katana ("Armado" 40% y "Soldadura" 60%),
+  // cada uno con su renglón en las notas. Las MOs con un solo paso "Armado y Soldadura" siguen igual.
+  armado1:  { nombre: 'Armado y Soldadura 1', recursos: ['Armado y Soldadura'], etiqueta: r => { const n = ((r && r.operation_name) || '').trim(); return n === 'Armado' || n === 'Soldadura' ? n : 'Armado y Soldadura'; }, conPin: false, operador: 'Arturo' },
   taladro:  { nombre: 'Taladro', recursos: ['Taladro Mafesa', 'Ø'], etiqueta: () => 'Taladro', conPin: false, operador: 'Operador' },
   m65:      { nombre: 'M65', recursos: ['M65'], etiqueta: () => 'M65', conPin: false, operador: 'Mario y Miguel' },   // 16-oct-2026 (Moisés): estación nueva, sustituye a Taladro en 37A9755-0004
 };
@@ -155,7 +157,7 @@ export default {
     if (req.method === 'POST' && ruta === '/comp') {
       if (!env.TV) return json({ ok: false, error: 'sin KV' }, 500);
       let b = {}; try { b = await req.json(); } catch (e) { return json({ ok: false, error: 'JSON inválido' }, 400); }
-      const PASOS = { 'Habilitado': ['Sierra', 'Plasma', 'Cizalla', 'Doblez'], 'Láser y Router': ['Láser', 'Router'] };
+      const PASOS = { 'Habilitado': ['Sierra', 'Plasma', 'Cizalla', 'Doblez'], 'Láser y Router': ['Láser', 'Router'], 'Armado y Soldadura 1': ['Armado', 'Soldadura'] };   // ARMSOL7DIC
       const p = String(b.p || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), it = String(b.item || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 6);
       const paso = String(b.paso || ''), n = Math.round(Number(b.n)), id = String(b.id || '').slice(0, 40);
       if (!p || !it || !isFinite(n) || n === 0 || Math.abs(n) > 5000) return json({ ok: false, error: 'Datos inválidos' }, 400);
@@ -371,6 +373,8 @@ async function cola(k, est) {
       op: { rowId: fila.id, paso: fila.operation_name, recurso: fila.resource_name, status: fila.status,
             planeado: num(fila.planned_time_parameter), tiempoReal: av ? av.seg : num(fila.total_actual_time),
             asignados: (fila.assigned_operators || []).map(o => o.name) },
+      // ARMSOL7DIC: todos los pasos abiertos de esta estación en la MO (la pantalla BOM manda el tiempo de cada paso a su renglón)
+      pasos: mias.map(o => { const a = leerAvance(mo.additional_info, est.etiqueta(o)); return { rowId: o.id, paso: o.operation_name, status: o.status, tiempoReal: a ? a.seg : num(o.total_actual_time) }; }),
       ingredientes,
     });
   }

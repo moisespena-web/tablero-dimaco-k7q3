@@ -234,6 +234,7 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
   '<div style="display:flex;justify-content:space-between;align-items:baseline"><span><span class="mono" style="font-size:30px;font-weight:700">'+m.mo+'</span>'+cliTag(m,17)+'</span><span><span class="ks">Faltan </span><b style="font-size:26px">'+fmtN(m.piezas)+'</b><span class="ks"> '+uomTxt(m)+' de '+fmtN(m.plan)+'</span></span></div>'+
   '<div style="font-size:12px;color:var(--tx2);margin:2px 0 6px">#'+m.sec+' <b class="pill" style="background:'+m.color+'">'+m.tipo+'</b>'+rackTag(m)+'</div>'+
   '<div style="font-size:17px">'+E(nomC(m))+'</div><div style="margin-top:6px"><span class="mono sku">'+m.sku+'</span></div></div>'+
+ /* ARMSOL7DIC (Moisés): botón BOM en el low profile D2UC: juegos listos para armar, ARMADO y SOLDADURA con su tiempo */(esBOM(m)?'<button type="button" style="display:block;width:100%;min-height:62px;margin-top:10px;border:0;border-radius:12px;background:#F5A623;color:#111;font-size:21px;font-weight:800" '+act('bom')+'>🔩 BOM<div style="font-size:12px;font-weight:600">juegos listos para armar · Armado y Soldadura del low profile</div></button>':'')+
  '<div class="card" style="padding:12px;margin-top:10px">'+
   '<div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">TU OPERACIÓN</span><span class="st" style="'+estStyM(m)+'">'+E(estTxtM(m))+'</span></div>'+
   '<div style="font-size:26px;font-weight:800;margin:4px 0">'+E(m.paso)+'</div>'+
@@ -252,10 +253,11 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
  '<div class="card" style="padding:10px 12px;margin-top:10px"><div class="lbl" style="margin-bottom:4px">NOTAS</div><div style="font-size:15px">'+E(m.notas)+'</div></div>'+
  '<div class="card" style="padding:10px 12px;margin-top:10px"><div class="lbl" style="margin-bottom:4px">REGISTRO DE LAPSOS</div>'+
   (st.log.length?st.log.slice(0,5).map(function(l){return '<div style="font-size:13px;padding:3px 0;border-bottom:1px solid #1B2A3D">'+E(l)+'</div>';}).join(''):'<div style="font-size:14px;color:var(--tx2)">Todavía no hay lapsos en esta MO.</div>')+'</div>'+
- '<div class="acc">'+
+ /* ARMSOL7DIC: en la MO con botón BOM no va START/PAUSA/FIN; el tiempo se mide en BOM por paso */(esBOM(m)?'':'<div class="acc">'+
   '<button type="button" class="big" '+act('start')+(noStart?' disabled':'')+' style="'+bigBtn('#25C083','#07121B',!noStart)+'">▶<br>START</button>'+
   '<button type="button" class="big" '+act('pausa')+(noPausa?' disabled':'')+' style="'+bigBtn('#F2A93B','#07121B',!noPausa)+'">❚❚<br>PAUSA</button>'+
-  '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>';}
+  '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>');}
+function esBOM(m){return m.sku==='2636LP01';}
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
 function vModal(){if(!S.modal)return '';var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();
@@ -321,6 +323,7 @@ var A={};
 function upd(fn){fn(cur().st);}
 A.abrir=function(v){S.pantalla='detalle';S.sel=+v;};
 A.volver=function(){S.pantalla='lista';};
+A.bom=function(){location.href='../app-componentes/?e=armado1&v='+Date.now();};   // ARMSOL7DIC
 A.cerrar=function(){S.modal=null;S.finErr='';};
 A.resumen=function(){S.modal='resumen';S.resDia=diaKey(Date.now());};
 A.resDia=function(v){S.resDia=v;};

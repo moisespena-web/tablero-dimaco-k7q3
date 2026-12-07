@@ -56,7 +56,7 @@ var EST=(Q.get('e')||'habilitado').toLowerCase();
 var PRUEBA=Q.get('prueba')==='1';        // 3-dic-2026: Moisés lo pasó a real; ?prueba=1 usa la llave de prueba
 var RACKS=417;
 var P={clave:'2636LP',titulo:'2636 / 1 / 1 · Low Profile D2UC',racks:RACKS};
-var DEPTO={Sierra:'habilitado',Plasma:'habilitado',Cizalla:'habilitado',Doblez:'habilitado','Láser':'laser',Router:'laser'};
+var DEPTO={Sierra:'habilitado',Plasma:'habilitado',Cizalla:'habilitado',Doblez:'habilitado','Láser':'laser',Router:'laser',Armado:'armado1',Soldadura:'armado1'};
 var NOMEST={habilitado:'Habilitado',laser:'Láser y Router',armado1:'Armado 1'};
 // Subensamble 01 · Low profile (plano P1 DME-OT26, hoja 2; rutas confirmadas por Moisés 2-dic-2026)
 var ITEMS=[
@@ -73,7 +73,10 @@ var ITEMS=[
  // 7-dic-2026 Moisés: tarjetero que pide el cliente, no viene en el BOM inicial (plano P1). Lo corta Láser del sobrante de los items 20 y 21. Se asume 1 por rack.
  {it:'33',nm:'Tarjetero cal 10 · 6"',med:'8"',nota:'del sobrante de items 20 y 21',q:1,ruta:['Láser'],dib:'',sub:'TJ'},   // 7-dic-2026 Moisés: aparte, no se sabe si se queda en el diseño (no cuenta para el juego)
  // MADRE3DIC: Subensamble 02 · Botas (en Katana: MO 2636 / 1 / 2, 2636LS32: Corte Laser y luego Doblez (3-dic-2026), 1,668 pz = 4 por rack)
- {it:'32',nm:'Bota placa 3/16" · 13 3/8"',med:'16 1/8"',q:4,ruta:['Láser','Doblez'],dib:'2636LS32',sub:'02'}
+ {it:'32',nm:'Bota placa 3/16" · 13 3/8"',med:'16 1/8"',q:4,ruta:['Láser','Doblez'],dib:'2636LS32',sub:'02'},
+ // ARMSOL7DIC (Moisés, 7-dic-2026): Armado 1 primero ARMA el low profile y después lo SUELDA (dos pasos en Katana: Armado 40%, Soldadura 60%).
+ // Se arma hasta lo que alcanzan los juegos completos; se suelda hasta lo ya armado.
+ {it:'LP',nm:'Low profile',med:'1 juego',q:1,ruta:['Armado','Soldadura'],dib:'2636LP01',sub:'AR'}
 ];
 function lp(x){return !x.sub;}   // items del low profile (subensamble 01): son los que cuentan para el juego
 var OTROS=[['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
@@ -92,7 +95,7 @@ function listo(x){return c(x.it,x.ruta[x.ruta.length-1]);}
 function juegos(){var m=Infinity;ITEMS.filter(lp).forEach(function(x){m=Math.min(m,Math.floor(listo(x)/x.q));});return Math.max(0,Math.min(m===Infinity?0:m,P.racks));}
 function freno(){var m=Infinity,w=null;ITEMS.filter(lp).forEach(function(x){var j=Math.floor(listo(x)/x.q);if(j<m){m=j;w=x;}});return w;}
 // lo que hay disponible para un paso: lo que dejó el paso anterior menos lo que ya se hizo aquí
-function disp(x,i){var prev=i===0?total(x):c(x.it,x.ruta[i-1]);return Math.max(0,prev-c(x.it,x.ruta[i]));}
+function disp(x,i){var prev=i===0?(x.sub==='AR'?juegos():total(x)):c(x.it,x.ruta[i-1]);return Math.max(0,prev-c(x.it,x.ruta[i]));}
 
 
 /* CRONO3DIC (Moisés, 3-dic-2026): "no podemos poner inicio o fin a la operación" y "marca el tiempo general pero no el
@@ -118,9 +121,10 @@ function cargarT(){fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVET),{cache:'no
 // MO de Katana de cada SKU (para sumar el tiempo a su operación)
 function crCargar(){if(!CONX||!CONX.codigo)return;
  fetch(WORKER+'/cola',{headers:{'X-Tablet':CONX.codigo},cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
-  if(!j.ok)return;var m={};(j.mos||[]).forEach(function(k){if(BOMSKU.indexOf(k.sku)>=0&&k.op&&k.op.rowId)m[k.sku]={rowId:k.op.rowId,mo:k.mo,tReal:k.op.tiempoReal||0};});CR.mos=m;crEnviar();})
+  if(!j.ok)return;var m={};(j.mos||[]).forEach(function(k){if(BOMSKU.indexOf(k.sku)>=0&&k.op&&k.op.rowId)m[k.sku]={rowId:k.op.rowId,mo:k.mo,tReal:k.op.tiempoReal||0};
+   (k.pasos||[]).forEach(function(o){if(BOMSKU.indexOf(k.sku)>=0&&o.rowId)m[k.sku+'|'+o.paso]={rowId:o.rowId,mo:k.mo,tReal:o.tiempoReal||0};});   /* ARMSOL7DIC: renglón de cada paso */});CR.mos=m;crEnviar();})
  .catch(function(){});}
-function crEv(x,accion,ms){var sk=CR.mos[x.dib]?x.dib:(x.dib==='2636LS32'?'':'2636OP01'),m=CR.mos[sk];if(!m)return;   // la Bota tiene MO propia: nunca se carga a la madre   // sin MO propia: a la operación de la MO madre en esta estación
+function crEv(x,accion,ms,p){var sk=x.sub==='AR'?x.dib+'|'+p:(CR.mos[x.dib]?x.dib:(x.dib==='2636LS32'?'':'2636OP01')),m=CR.mos[sk];if(!m)return;   // ARMSOL7DIC: Armado y Soldadura van cada uno a su paso de 2636 / 1 / 1   // la Bota tiene MO propia: nunca se carga a la madre   // sin MO propia: a la operación de la MO madre en esta estación
  CR.cola.push({sku:sk,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000)});crGuarda();crEnviar();}
 function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.env=true;var e=CR.cola[0],m=CR.mos[e.sku];
  fetch(WORKER+'/evento',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify({rowId:e.rowId,accion:e.accion,segundos:e.segundos,piezas:0,esperado:m?m.tReal:null})})
@@ -130,27 +134,28 @@ function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.en
    else{setTimeout(crEnviar,30000);}})
  .catch(function(){CR.env=false;setTimeout(crEnviar,30000);});}
 function crToggle(k,p){var x=ITEMS[k],r=crSt(x,p),t=Date.now();
- if(r.status==='prog'){var ms=t-r.runStart;r.worked+=ms;r.runStart=null;r.status='pausa';tSub(x,p,ms/1000);crEv(x,'pausa',ms);}
- else{r.status='prog';r.runStart=t;crEv(x,'start',0);}
+ if(r.status==='prog'){var ms=t-r.runStart;r.worked+=ms;r.runStart=null;r.status='pausa';tSub(x,p,ms/1000);crEv(x,'pausa',ms,p);}
+ else{r.status='prog';r.runStart=t;crEv(x,'start',0,p);}
  crGuarda();render();enviar();}
 function crFin(k,p){var x=ITEMS[k],r=crSt(x,p);
- if(r.status==='prog'){var ms=Date.now()-r.runStart;r.worked+=ms;tSub(x,p,ms/1000);crEv(x,'fin',ms);}
+ if(r.status==='prog'){var ms=Date.now()-r.runStart;r.worked+=ms;tSub(x,p,ms/1000);crEv(x,'fin',ms,p);}
  var lapso=r.worked;CR.st[x.it+'|'+p]={status:'none',runStart:null,worked:0};crGuarda();enviar();
  abrir(k,p);S.msg='Lapso de '+hms(lapso)+'. ¿Cuántas piezas terminaste?';render();}
 setInterval(function(){Object.keys(CR.st).forEach(function(k){var r=CR.st[k],el=document.querySelector('[data-cr="'+k+'"]');if(r.status==='prog'&&el)el.textContent=hms(r.worked+Date.now()-r.runStart);});},1000);
 function secItems(filtro,vacio){var h='';
- if(EST==='armado1'){
+ if(EST==='armado1'&&!filtro({sub:'AR'})){   // ARMSOL7DIC: en Armado 1 los items se ven como piezas listas; el low profile (AR) lleva sus pasos
   ITEMS.forEach(function(x,k){if(!filtro(x))return;var L=listo(x),T=total(x),ok=L>=T;
    h+=fila(x,k,null,'<b>'+f(L)+'</b> / '+f(T)+' pz listas · '+x.q+' por rack · alcanza para '+f(Math.floor(L/x.q)),ok,'');});
   return h;}
  var pasos=[];ITEMS.forEach(function(x){if(filtro(x))x.ruta.forEach(function(p){if(DEPTO[p]===EST&&pasos.indexOf(p)<0)pasos.push(p);});});
- var ORDEN=['Sierra','Cizalla','Plasma','Láser','Router','Doblez'];pasos.sort(function(a,b){return ORDEN.indexOf(a)-ORDEN.indexOf(b);});   // Moisés: primero cizalla, después doblez
+ var ORDEN=['Sierra','Cizalla','Plasma','Láser','Router','Doblez','Armado','Soldadura'];pasos.sort(function(a,b){return ORDEN.indexOf(a)-ORDEN.indexOf(b);});   // Moisés: primero cizalla, después doblez
  pasos.forEach(function(p){
   h+='<div class="paso">'+E(p.toUpperCase())+'</div>';
   ITEMS.forEach(function(x,k){if(!filtro(x))return;var i=x.ruta.indexOf(p);if(i<0)return;
    var hecho=c(x.it,p),T=total(x),d=disp(x,i),ok=hecho>=T;
    var txt='<b>'+f(hecho)+'</b> / '+f(T)+' pz · '+x.q+' por rack';
    if(i>0)txt+=' · <span class="w">'+(d>0?'llegaron '+f(d)+' de '+E(x.ruta[i-1]):'esperando '+E(x.ruta[i-1]))+'</span>';
+   else if(x.sub==='AR')txt+=' · <span class="w">'+(d>0?f(d)+' juegos listos para armar':'esperando juegos completos')+'</span>';   // ARMSOL7DIC
    else if(x.ruta.length>1)txt+=' · luego '+E(x.ruta[i+1]);
    var cls=p==='Láser'?'lz':(p==='Router'?'rt':(i>0&&d<=0&&!ok?'esp':''));
    h+=fila(x,k,p,txt,ok,cls);});
@@ -165,8 +170,10 @@ function render(){
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
  h+='<div class="res"><div class="t">Juegos completos de low profile</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
   '<div class="s">Piezas terminadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: item '+E(fr.it):'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
-  (EST==='armado1'?'<div class="s" style="margin-top:6px;color:#ffd166">Cada juego completo trae todas las piezas de un low profile, listas para armar.</div>':'')+'</div>';
- h+='<div class="sub">Subensamble 01 · Low profile<span>'+f(J)+' juegos</span></div>';
+  (EST==='armado1'?'<div class="s" style="margin-top:6px;color:#ffd166">Cada juego completo trae todas las piezas de un low profile. Ya armados '+f(c('LP','Armado'))+' · listos para armar <b>'+f(Math.max(0,J-c('LP','Armado')))+'</b></div>':'')+'</div>';
+ if(EST==='armado1'){h+='<div class="sub">Armado y Soldadura · low profile<span>'+f(c('LP','Soldadura'))+' soldados de '+f(P.racks)+'</span></div>';   // ARMSOL7DIC
+  h+=secItems(function(x){return x.sub==='AR';},'');}
+ h+='<div class="sub"'+(EST==='armado1'?' style="margin-top:12px"':'')+'>Subensamble 01 · Low profile<span>'+f(J)+' juegos</span></div>';
  h+=secItems(lp,'Esta estación no tiene items del low profile.');
  h+='<div class="sub" style="margin-top:12px">Subensamble 02 · Botas<span>item 31 por definir</span></div>';
  h+=secItems(function(x){return x.sub==='02';},'Esta estación no tiene items de las botas.');
@@ -195,7 +202,7 @@ function fila(x,k,p,txt,ok,cls){
   '<div class="ic'+(tiene?'':' no')+'" onclick="dibujo('+k+')">📐</div>'+b+'</div>';
 }
 function modalMas(){
- var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=i===0?total(x)-c(x.it,p):disp(x,i),hecho=c(x.it,p);
+ var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=(i===0&&x.sub!=='AR')?total(x)-c(x.it,p):disp(x,i),hecho=c(x.it,p);
  var nuevo=hecho+S.n,mal=S.n===0||nuevo<0||S.n>tope;
  return '<div class="ov" onclick="if(event.target===this)cerrar()"><div class="md"><h4>Item '+E(x.it)+' · '+E(x.nm)+' x '+E(x.med)+'</h4><div class="s">'+E(p)+(x.nota?' · '+E(x.nota):'')+' · llevas '+f(hecho)+' de '+f(total(x))+(i>0?' · disponibles '+f(tope):'')+'</div>'+
   '<div class="cant">'+(S.n>0?'+':'')+f(S.n)+' pz</div>'+
@@ -212,7 +219,7 @@ function tec(t){var a=String(Math.abs(S.n));if(t==='⌫')a=a.slice(0,-1);else if
 function regresar(){location.href='../app-'+EST+'/';}
 function guardaPend(){try{localStorage.setItem('dimaco_comp_pend_'+LLAVE,JSON.stringify(PEND));}catch(e){}}
 function subir(){
- var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=i===0?total(x)-c(x.it,p):disp(x,i);
+ var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=(i===0&&x.sub!=='AR')?total(x)-c(x.it,p):disp(x,i);
  if(S.n===0||S.n>tope||c(x.it,p)+S.n<0)return;
  PEND.push({p:LLAVE,item:x.it,paso:p,n:S.n,id:Date.now()+'-'+Math.random().toString(36).slice(2,8)});guardaPend();
  S.modal=null;S.sel=null;render();enviar();
