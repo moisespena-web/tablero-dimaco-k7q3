@@ -155,7 +155,7 @@ function secItems(filtro,vacio){var h='';
    var hecho=c(x.it,p),T=total(x),d=disp(x,i),ok=hecho>=T;
    var txt='<b>'+f(hecho)+'</b> / '+f(T)+' pz · '+x.q+' por rack';
    if(i>0)txt+=' · <span class="w">'+(d>0?'llegaron '+f(d)+' de '+E(x.ruta[i-1]):'esperando '+E(x.ruta[i-1]))+'</span>';
-   else if(x.sub==='AR')txt+=' · <span class="w">'+(d>0?f(d)+' juegos listos para armar':'esperando juegos completos')+'</span>';   // ARMSOL7DIC
+   else if(x.sub==='AR')txt+=' · <span class="w">'+(d>0?f(d)+' juegos habilitados por armar':'esperando juegos completos')+'</span>';   // ARMSOL7DIC
    else if(x.ruta.length>1)txt+=' · luego '+E(x.ruta[i+1]);
    var cls=p==='Láser'?'lz':(p==='Router'?'rt':(i>0&&d<=0&&!ok?'esp':''));
    h+=fila(x,k,p,txt,ok,cls);});
@@ -168,12 +168,17 @@ function render(){
  if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
- h+='<div class="res"><div class="t">Juegos completos de low profile</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
+ /* ARMSOL7DIC (Moisés): en Armado 1 que se lea claro que los juegos completos vienen HABILITADOS (piezas de Habilitado y Láser), no armados */
+ if(EST==='armado1'){var AR=c('LP','Armado'),SO=c('LP','Soldadura'),tile=function(t,n,col,sub){return '<div style="flex:1;background:var(--c1);border-radius:9px;padding:8px 6px;text-align:center"><div style="font-size:11.5px;color:var(--tx2);font-weight:bold;letter-spacing:.4px">'+t+'</div><div style="font-size:30px;font-weight:bold;color:'+col+'">'+f(n)+'</div><div style="font-size:11px;color:var(--tx2)">'+sub+'</div></div>';};
+  h+='<div class="res"><div class="t">Low profile · '+f(P.racks)+' racks</div><div style="display:flex;gap:7px;margin-top:8px">'+
+   tile('HABILITADOS',J,'#5b8def','juegos completos que llegaron de Habilitado y Láser')+tile('ARMADOS',AR,'#ffd166','por armar: '+f(Math.max(0,J-AR)))+tile('SOLDADOS',SO,'#3ecf6e','por soldar: '+f(Math.max(0,AR-SO)))+'</div>'+
+   '<div class="s" style="margin-top:7px">Piezas habilitadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: item '+E(fr.it):'')+'</div></div>';}
+ else h+='<div class="res"><div class="t">Juegos completos de low profile</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
   '<div class="s">Piezas terminadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: item '+E(fr.it):'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
-  (EST==='armado1'?'<div class="s" style="margin-top:6px;color:#ffd166">Cada juego completo trae todas las piezas de un low profile. Ya armados '+f(c('LP','Armado'))+' · listos para armar <b>'+f(Math.max(0,J-c('LP','Armado')))+'</b></div>':'')+'</div>';
+  '</div>';
  if(EST==='armado1'){h+='<div class="sub">Armado y Soldadura · low profile<span>'+f(c('LP','Soldadura'))+' soldados de '+f(P.racks)+'</span></div>';   // ARMSOL7DIC
   h+=secItems(function(x){return x.sub==='AR';},'');}
- h+='<div class="sub"'+(EST==='armado1'?' style="margin-top:12px"':'')+'>Subensamble 01 · Low profile<span>'+f(J)+' juegos</span></div>';
+ h+='<div class="sub"'+(EST==='armado1'?' style="margin-top:12px"':'')+'>Subensamble 01 · Low profile'+(EST==='armado1'?' · piezas habilitadas':'')+'<span>'+f(J)+' juegos'+(EST==='armado1'?' habilitados':'')+'</span></div>';
  h+=secItems(lp,'Esta estación no tiene items del low profile.');
  h+='<div class="sub" style="margin-top:12px">Subensamble 02 · Botas<span>item 31 por definir</span></div>';
  h+=secItems(function(x){return x.sub==='02';},'Esta estación no tiene items de las botas.');
