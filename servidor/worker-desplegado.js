@@ -184,6 +184,17 @@ export default {
       await env.TV.put(key, JSON.stringify(s));
       return json({ ok: true, cnt: s.cnt });
     }
+    // LIBRE8DIC (Moisés, 8-dic-2026): item del BOM sin operación propia en Katana (p. ej. Láser: la madre no tiene paso de láser).
+    // Solo avisa al tablero de la oficina y a la vista "solo ver" qué item corre; no toca Katana.
+    if (req.method === 'POST' && ruta === '/ahora/item') {
+      let b = {}; try { b = await req.json(); } catch (e) { return json({ ok: false, error: 'JSON inválido' }, 400); }
+      const paso = String(b.paso || '').slice(0, 20), item = String(b.item || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 6);
+      if (!item || !paso || !['start', 'pausa', 'fin'].includes(b.accion)) return json({ ok: false, error: 'Datos inválidos' }, 400);
+      const REC = { 'Láser': 'Corte Laser', 'Router': 'Router', 'Sierra': 'Corte Sierra', 'Plasma': 'Corte Sierra', 'Cizalla': 'Corte Sierra', 'Doblez': 'Doblez', 'Armado': 'Armado y Soldadura', 'Soldadura': 'Armado y Soldadura' };
+      const row = { id: 'L:' + est.nombre, resource_name: REC[paso] || est.recursos[0], operation_name: paso };
+      await ahoraGuardar(env, est, row, { id: 0, order_no: String(b.mo || '').slice(0, 30), variant_id: null }, b);
+      return json({ ok: true });
+    }
     if (!env.KATANA_API_KEY) return json({ ok: false, error: 'Falta KATANA_API_KEY en el servidor' }, 500);
 
     const k = katana(env.KATANA_API_KEY);
@@ -869,7 +880,7 @@ async function ahora(env, k) {
   };
   for (const v of Object.values(s.rows || {})) {
     const o = rowsK.get(v.rowId);
-    if (F && (!o || o.status === 'COMPLETED')) continue;   // la operación ya se cerró o la MO ya no está abierta
+    if (F && !String(v.rowId).startsWith('L:') && (!o || o.status === 'COMPLETED')) continue;   // L: = item sin operación propia (LIBRE8DIC)   // la operación ya se cerró o la MO ya no está abierta
     if (v.accion === 'pausa' && horaMX(new Date(v.t)).iso !== hoy) continue;
     if (v.accion === 'start' && !v.item && o && o.status !== 'IN_PROGRESS') continue;
     vistos.add(v.rowId);
