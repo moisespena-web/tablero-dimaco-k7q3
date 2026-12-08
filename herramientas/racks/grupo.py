@@ -36,3 +36,5 @@ runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diseno_
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'madre_unidad.py'))
 # 8-dic-2026 (Moisés): paso 5 — avance en vivo de la pantalla BOM en la MO 2636 / 1 / 1 (bom_vivo.py)
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bom_vivo.py'))
+# 8-dic-2026 (Moisés): paso 6 — hoja VISITA D2UC para la visita del cliente de USA (visita_d2uc.py)
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'visita_d2uc.py'))
