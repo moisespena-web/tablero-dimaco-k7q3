@@ -7,14 +7,15 @@
 .c{position:relative;overflow:hidden;border-radius:10px;border-top:6px solid var(--c);background:#000}
 .c iframe{position:absolute;top:0;left:0;border:0;width:calc(100%/.82);height:calc(100%/.82);transform:scale(.82);transform-origin:0 0}
 </style></head><body><div class="g">
-<div class="c" style="--c:#1a73e8"><iframe src="../app-habilitado/?ver=1"></iframe></div>
-<div class="c" style="--c:#f57c00"><iframe src="../app-laser/?ver=1"></iframe></div>
-<div class="c" style="--c:#e53935"><iframe src="../app-armado1/?ver=1"></iframe></div>
-<div class="c" style="--c:#43a047"><iframe src="../app-pintura/?ver=1"></iframe></div>
-<div class="c" style="--c:#00897b"><iframe src="../app-vestido/?ver=1"></iframe></div>
+<div class="c" style="--c:#1a73e8"><iframe src="../app-habilitado/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#f57c00"><iframe src="../app-laser/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#e53935"><iframe src="../app-armado1/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#43a047"><iframe src="../app-pintura/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#00897b"><iframe src="../app-vestido/?ver=1" data-v></iframe></div>
 </div>
 <script>
 /* bajar despacio cada estación que no quepa; al llegar abajo espera y regresa arriba */
+[].forEach.call(document.querySelectorAll('iframe[data-v]'),function(f){f.src=f.getAttribute('src')+'&v='+Date.now();});   /* versión nueva de cada estación al recargar */
 var F=[].slice.call(document.querySelectorAll('iframe')),P=F.map(function(){return {y:0,w:12};});
 setInterval(function(){F.forEach(function(f,i){try{var d=f.contentDocument,se=d&&d.scrollingElement;if(!se)return;var max=se.scrollHeight-se.clientHeight,p=P[i];
  if(max<=4){se.scrollTop=0;return;}if(p.w>0){p.w--;return;}if(p.fin){p.fin=false;p.y=0;se.scrollTop=0;p.w=20;return;}p.y+=3;if(p.y>=max){p.y=max;se.scrollTop=max;p.w=24;p.fin=true;return;}se.scrollTop=p.y;}catch(e){}});},250);
