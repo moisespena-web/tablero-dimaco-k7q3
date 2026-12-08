@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '9 · 4-dic-2026';
+const VER = '10 · 8-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -93,13 +93,45 @@ const BASE = {
   ],
   casetas: [
     { n:'Mendoza',     p:{ vw:171, kw:171, c35:171, pu:69 } },
-    { n:'Cerro Gordo', p:{ vw:232, kw:134, c35:134, pu:61 } }
+    { n:'Cerro Gordo', p:{ vw:232, kw:134, c35:134, pu:61 } },
+    // 8-dic-2026: precios SCT; VW con cruces reales del TAG (clase 4): Matehuala 75, Huachichil 178, Ventura–El Peyote 212
+    { n:'San Nicolás de los Jassos', p:{ vw:186, kw:186, c35:186, pu:110 } },
+    { n:'Ventura–El Peyote', p:{ vw:212, kw:null, c35:null, pu:null } },
+    { n:'Matehuala', p:{ vw:75, kw:67, c35:67, pu:39 } },
+    { n:'Pto. México/Huachichil', p:{ vw:178, kw:196, c35:196, pu:82 } },
+    { n:'Ojo Caliente', p:{ vw:0, kw:0, c35:0, pu:53 } },
+    { n:'Salamanca', p:{ vw:426, kw:231, c35:231, pu:106 } },
+    { n:'Querétaro', p:{ vw:425, kw:216, c35:216, pu:107 } },
+    { n:'Palmillas', p:{ vw:482, kw:240, c35:240, pu:113 } },
+    { n:'Querétaro/Texmelucan', p:{ vw:976, kw:976, c35:976, pu:500 } },
+    { n:'San Martín', p:{ vw:261, kw:129, c35:129, pu:53 } },
+    { n:'Aucal', p:{ vw:230, kw:194, c35:194, pu:100 } },
+    { n:'Valtierrilla', p:{ vw:194, kw:194, c35:194, pu:74 } },
+    { n:'Valle de Santiago', p:{ vw:299, kw:299, c35:299, pu:137 } },
+    { n:'Cuitzeo', p:{ vw:210, kw:210, c35:210, pu:89 } },
+    { n:'Zinapécuaro', p:{ vw:409, kw:409, c35:409, pu:200 } },
+    { n:'Contepec', p:{ vw:148, kw:148, c35:148, pu:69 } },
+    { n:'San Juanico', p:{ vw:148, kw:148, c35:148, pu:69 } },
+    { n:'Atlacomulco', p:{ vw:97, kw:41, c35:41, pu:34 } },
+    { n:'El Dorado', p:{ vw:97, kw:41, c35:41, pu:34 } },
+    { n:'Cuarenta', p:{ vw:313, kw:313, c35:313, pu:149 } },
+    { n:'El Saucillo', p:{ vw:155, kw:155, c35:155, pu:101 } }
   ],
   destinos: [
     { id:'toyota', n:'Toyota', cliente:'4G', ciudad:'Apaseo el Alto', km:135, casetas:['Mendoza','Cerro Gordo','Cerro Gordo','Mendoza'] },
     { id:'gm-silao', n:'GM Silao', cliente:'GM', ciudad:'Silao, Gto.', km:20, dias:0.5, casetas:[] },   // 4 h ida y vuelta = medio día
     { id:'sango', n:'Sango', cliente:'Sango', ciudad:'Valle de Santiago, Gto.', km:81, dias:0.5, casetas:[] },   // por la libre (Irapuato), sin casetas
-    { id:'4g-sango', n:'4G León → Sango → 4G', cliente:'4G / Sango', ciudad:'León y Valle de Santiago, Gto.', km:146, dias:1, casetas:[] }   // Silao-4G 36 + 4G-Sango 110 + regreso = 292 km (km ida 146 × 2); 1 turno
+    { id:'4g-sango', n:'4G León → Sango → 4G', cliente:'4G / Sango', ciudad:'León y Valle de Santiago, Gto.', km:146, dias:1, casetas:[] },   // Silao-4G 36 + 4G-Sango 110 + regreso = 292 km (km ida 146 × 2); 1 turno
+    { id:'op-mty', n:'OP Mobility Monterrey', cliente:'OP Mobility', ciudad:'Monterrey, N.L.', km:645, dias:2, casetas:["San Nicolás de los Jassos", "Ventura–El Peyote", "Matehuala", "Pto. México/Huachichil", "Ojo Caliente", "Ojo Caliente", "Pto. México/Huachichil", "Matehuala", "Ventura–El Peyote", "San Nicolás de los Jassos"] },
+    { id:'ga-arteaga', n:'Grupo Antolin Arteaga', cliente:'Grupo Antolin', ciudad:'Arteaga, Coah.', km:578, dias:1.5, casetas:["San Nicolás de los Jassos", "Ventura–El Peyote", "Matehuala", "Pto. México/Huachichil", "Pto. México/Huachichil", "Matehuala", "Ventura–El Peyote", "San Nicolás de los Jassos"] },
+    { id:'ga-derramadero', n:'Grupo Antolin Derramadero', cliente:'Grupo Antolin', ciudad:'Derramadero, Coah. (SCT a Saltillo)', km:595, dias:1.5, casetas:["San Nicolás de los Jassos", "Ventura–El Peyote", "Matehuala", "Pto. México/Huachichil", "Pto. México/Huachichil", "Matehuala", "Ventura–El Peyote", "San Nicolás de los Jassos"] },
+    { id:'gm-slp', n:'GM Villa de Reyes', cliente:'GM', ciudad:'Villa de Reyes, S.L.P.', km:109, dias:0.5, casetas:[] },
+    { id:'op-puebla', n:'OP Mobility Puebla', cliente:'OP Mobility', ciudad:'Puebla, Pue.', km:466, dias:1.5, casetas:["Salamanca", "Querétaro", "Palmillas", "Querétaro/Texmelucan", "San Martín", "San Martín", "Querétaro/Texmelucan", "Palmillas", "Querétaro", "Salamanca"] },
+    { id:'ga-tlaxcala', n:'Grupo Antolin Tlaxcala', cliente:'Grupo Antolin', ciudad:'Tlaxcala, Tlax.', km:453, dias:1.5, casetas:["Salamanca", "Querétaro", "Palmillas", "Querétaro/Texmelucan", "Aucal", "Aucal", "Querétaro/Texmelucan", "Palmillas", "Querétaro", "Salamanca"] },
+    { id:'ga-toluca', n:'Grupo Antolin Toluca', cliente:'Grupo Antolin', ciudad:'Toluca, Edo. Méx.', km:346, dias:1, casetas:["Valtierrilla", "Valle de Santiago", "Cuitzeo", "Zinapécuaro", "Contepec", "San Juanico", "Atlacomulco", "El Dorado", "El Dorado", "Atlacomulco", "San Juanico", "Contepec", "Zinapécuaro", "Cuitzeo", "Valle de Santiago", "Valtierrilla"] },
+    { id:'op-ramos', n:'OP Mobility Ramos Arizpe', cliente:'OP Mobility', ciudad:'Ramos Arizpe, Coah.', km:601, dias:1.5, casetas:["San Nicolás de los Jassos", "Ventura–El Peyote", "Matehuala", "Pto. México/Huachichil", "Ojo Caliente", "Ojo Caliente", "Pto. México/Huachichil", "Matehuala", "Ventura–El Peyote", "San Nicolás de los Jassos"] },
+    { id:'pemsa-celaya', n:'PEMSA Celaya', cliente:'PEMSA', ciudad:'Celaya, Gto.', km:94, dias:0.5, casetas:["Salamanca", "Salamanca"] },
+    { id:'stellantis-saltillo', n:'4G León → Stellantis Saltillo', cliente:'Stellantis', ciudad:'Saltillo, Coah. (recoge en 4G León)', km:639, dias:2, casetas:["Cuarenta", "El Saucillo", "San Nicolás de los Jassos", "Ventura–El Peyote", "Matehuala", "Pto. México/Huachichil", "Pto. México/Huachichil", "Matehuala", "Ventura–El Peyote", "San Nicolás de los Jassos"] }   // DIMACO-4G 36 + 4G-Saltillo 647 + Saltillo-DIMACO 595 = 1,278 km
   ]
 };
 
