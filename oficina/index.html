@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Racks · Trabajando ahora</title>
+<!-- AHORA8DIC (Moisés, 8-dic-2026): tablero privado de la TV de su oficina. Solo lo que cada departamento de RACKS
+     procesa en este momento (START sin FIN). Datos: GET /ahora del worker dimaco-estaciones (Katana + item de la pantalla BOM).
+     Cliente de cada MO: racks/datos.json (Tablero TV Racks). ?demo=1 = datos de ejemplo. Después: hoja 2 MAFESA. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f1419;color:#e8eaed;font-family:"Segoe UI",Roboto,"DejaVu Sans",Arial,sans-serif;overflow:hidden}
+#app{height:100vh;display:flex;flex-direction:column;padding:2.2vh 1.9vw 1.4vh}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2vh}
+h1{font-size:4vh;letter-spacing:.06em}.sub{font-size:2vh;color:#9aa4ad;margin-top:.5vh}
+.clock{text-align:right}.clock b{font-size:5.6vh;line-height:1}.clock div{font-size:2vh;color:#9aa4ad;margin-top:.4vh}
+.aviso{background:#b3261e;color:#fff;font-size:1.7vh;padding:.5vh 1vw;border-radius:6px;font-weight:bold;align-self:flex-start}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:1.8vh 1vw;min-height:0}
+.card{background:#1b232b;border-radius:14px;padding:1.8vh 1.2vw;border-top:.8vh solid var(--c);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.dep{display:flex;justify-content:space-between;align-items:flex-start}
+.dep h2{font-size:3.4vh}.op{font-size:2vh;color:#9aa4ad}
+.tag{font-size:1.6vh;font-weight:bold;padding:.4vh .8vw;border-radius:20px;white-space:nowrap;background:#1e8e3e;color:#fff}
+.tag.p{background:#f29900;color:#111}
+.job{display:flex;flex-direction:column;flex:1;min-height:0}
+.mo{font-size:2.6vh;font-weight:bold;margin-top:1.4vh;color:#fff}
+.cli{font-size:1.85vh;color:#9aa4ad;margin-top:.2vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli i{display:inline-block;width:1.2vh;height:1.2vh;border-radius:50%;margin-right:.4vw;font-style:normal}
+.pz{font-size:2.3vh;margin-top:1.2vh;line-height:1.3}
+.big{font-size:7vh;font-weight:bold;margin-top:auto;line-height:1.05}.big small{font-size:2.3vh;color:#9aa4ad;font-weight:normal;margin-left:.6vw}
+.bar{height:1.4vh;background:#2d3842;border-radius:1vh;margin-top:1vh;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.meta{display:flex;justify-content:space-between;gap:1vw;font-size:1.85vh;color:#9aa4ad;margin-top:1vh}
+.lento{color:#ff6b5e;font-weight:bold}
+.mini{border-top:1px solid #2d3842;padding:.9vh 0 .1vh;margin-top:.9vh}
+.mini:first-of-type{border-top:0}
+.mini .r1{display:flex;justify-content:space-between;align-items:baseline;gap:.6vw}
+.mini .r1 b{font-size:2.2vh}.mini .r1 span{font-size:2.2vh;font-weight:bold;white-space:nowrap}
+.mini .r2{font-size:1.75vh;color:#9aa4ad;margin-top:.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .r3{display:flex;align-items:center;gap:.8vw;margin-top:.5vh;font-size:1.75vh;color:#9aa4ad;white-space:nowrap}.mini .r3 .bar{flex:1;height:.9vh;margin-top:0}
+.mini.pau .r1 b:after{content:"  ❚❚ pausa";color:#f29900;font-size:1.6vh}
+.idle{opacity:.45;border-top-color:#555}
+.nada{margin:auto 0;font-size:3vh;color:#9aa4ad;text-align:center;line-height:1.35}.nada small{display:block;font-size:1.9vh;margin-top:.6vh}
+.foot{margin-top:1.2vh;font-size:1.7vh;color:#6f7a84;display:flex;justify-content:space-between}
+.err{color:#ff8a8a}
+</style></head><body><div id="app"></div>
+<script>
+var WORKER='https://dimaco-estaciones.moises-pena.workers.dev';
+var Q=new URLSearchParams(location.search),DEMO=Q.get('demo')==='1';
+var COL={'Habilitado':'#1a73e8','Láser':'#f57c00','Router':'#8e24aa','Armado 1':'#e53935','Pintura':'#43a047','Vestido':'#00897b'};
+var DEPS=['Habilitado','Láser','Router','Armado 1','Pintura','Vestido'];
+var S={d:null,ok:null,err:'',cli:{},so:{}};
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function f(n){return Math.round(n||0).toLocaleString('es-MX');}
+function hhmm(iso){return new Date(iso).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Mexico_City'});}
+function dur(ms){var m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60);m%=60;return h?h+' h '+(m<10?'0':'')+m+' min':m+' min';}
+function durS(s){return dur(s*1000);}
+function hoyMX(d){return new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});}
+function uom(u){u=(u||'').toLowerCase();return !u||u==='pcs'||u==='pc'||u==='pz'?'pz':u;}
+// cliente: del Tablero TV Racks; si la MO no está, por el número de SO (2636 / 1 / 1 → 2636)
+function cliente(mo){var c=S.cli[mo];if(c)return c;var so=String(mo||'').split('/')[0].trim();return S.so[so]||null;}
+function cargarClientes(){fetch('../racks/datos.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+ var rows=(j.datos||j).rows||[];S.cli={};S.so={};rows.forEach(function(r){var c={n:r.cliente,c:r.color};S.cli[r.mo]=c;var so=String(r.so||'').split('·')[0].trim();if(so)S.so[so]=c;});render();}).catch(function(){});}
+function cargar(){
+ if(DEMO){S.d=demo();S.ok=new Date();S.err='';render();return;}
+ fetch(WORKER+'/ahora',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+  if(!j.ok)throw new Error(j.error||'error');S.d=j;S.ok=new Date();S.err=j.falla?'Katana tardó; datos de hace unos minutos':'';render();})
+ .catch(function(e){S.err='Sin conexión con el servidor'+(S.ok?' · último dato '+hhmm(S.ok):'');render();});}
+function lento(t){if(!(t.metaSeg>0)||!(t.hechas>0)||!(t.segAcum>0))return '';var r=t.segAcum/t.hechas;return r>t.metaSeg*1.1?durS(r)+'/'+uom(t.uom)+' (meta '+durS(t.metaSeg)+')':'';}
+function queHace(t){return t.item?'Item '+E(t.item)+' · '+E(t.itemNom)+'<br>'+E(t.itemPaso||t.paso):'Paso: '+E(t.paso);}
+function tiempo(t,now){
+ if(t.estado==='pausa')return 'Pausa desde '+hhmm(t.t)+' ('+dur(now-Date.parse(t.t))+')';
+ if(!t.inicio)return 'Arrancó en Katana · sin hora';
+ var ini=Date.parse(t.inicio),ayer=hoyMX(ini)!==hoyMX(now);
+ return (ayer?'<span class="lento">Abierto desde '+new Date(ini).toLocaleDateString('es-MX',{day:'numeric',month:'short',timeZone:'America/Mexico_City'})+' '+hhmm(t.inicio)+'</span>':'Inició '+hhmm(t.inicio)+' · lleva '+dur(now-ini));}
+function pct(t){return t.total>0?Math.min(100,Math.floor(t.hechas*100/t.total)):0;}
+function tarjeta(dep,lista,now){
+ var c=COL[dep],trab=lista.filter(function(t){return t.estado==='trabajando';}),ops=[];
+ lista.forEach(function(t){if(t.operador&&ops.indexOf(t.operador)<0)ops.push(t.operador);});
+ if(!lista.length){var fin=S.d&&S.d.fin&&S.d.fin[dep];
+  return '<div class="card idle"><div class="dep"><div><h2>'+E(dep)+'</h2><div class="op">—</div></div></div><div class="nada">Sin trabajo<br>en este momento'+(fin?'<small>Último FIN: '+(hoyMX(fin)===hoyMX(now)?'':'ayer ')+hhmm(fin)+'</small>':'')+'</div></div>';}
+ var tag=trab.length?'<span class="tag">● TRABAJANDO'+(lista.length>1?' · '+trab.length:'')+'</span>':'<span class="tag p">❚❚ EN PAUSA</span>';
+ var h='<div class="card" style="--c:'+c+'"><div class="dep"><div><h2>'+E(dep)+'</h2><div class="op">'+E(ops.join(', ')||'—')+'</div></div>'+tag+'</div>';
+ if(lista.length===1){var t=lista[0],cl=cliente(t.mo),l=lento(t);
+  h+='<div class="job"><div class="mo">MO '+E(t.mo||'')+'</div><div class="cli">'+(cl?'<i style="background:'+cl.c+'"></i>'+E(cl.n)+' · ':'')+E(t.nombre||t.sku||'')+'</div>'+
+   '<div class="pz">'+queHace(t)+'</div><div class="big">'+f(t.hechas)+'<small>de '+f(t.total)+' '+uom(t.uom)+'</small></div><div class="bar"><i style="width:'+pct(t)+'%"></i></div>'+
+   '<div class="meta"><span>'+(l?'<span class="lento">'+l+'</span>':tiempo(t,now))+'</span><span>'+pct(t)+'%</span></div></div>';}
+ else lista.slice(0,3).forEach(function(t){var cl=cliente(t.mo),l=lento(t);
+  h+='<div class="mini'+(t.estado==='pausa'?' pau':'')+'"><div class="r1"><b>'+(t.item?'Item '+E(t.item)+' · '+E(t.itemPaso||t.paso):E(t.paso))+'</b><span>'+f(t.hechas)+' / '+f(t.total)+'</span></div>'+
+   '<div class="r2">MO '+E(t.mo||'')+(cl?' · '+E(cl.n):'')+' · '+(t.item?E(t.itemNom):E(t.nombre||t.sku||''))+'</div>'+
+   '<div class="r3"><div class="bar"><i style="width:'+pct(t)+'%"></i></div><span>'+(l?'<span class="lento">'+l+'</span>':tiempo(t,now))+'</span></div></div>';});
+ if(lista.length>3)h+='<div class="r2" style="margin-top:.6vh">+ '+(lista.length-3)+' más</div>';
+ return h+'</div>';}
+function render(){
+ var now=Date.now(),T=(S.d&&S.d.trabajos)||[],por={};DEPS.forEach(function(d){por[d]=[];});
+ T.forEach(function(t){if(por[t.dep])por[t.dep].push(t);});
+ DEPS.forEach(function(d){por[d].sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});});
+ var n=DEPS.filter(function(d){return por[d].some(function(t){return t.estado==='trabajando';});}).length;
+ var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
+ var h='<div class="top"><div><h1>RACKS · TRABAJANDO AHORA</h1><div class="sub">Solo lo que cada departamento tiene en proceso en este momento</div></div>'+
+  (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+
+  '<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+n+' de '+DEPS.length+' departamentos trabajando</div></div></div><div class="grid">';
+ DEPS.forEach(function(d){h+=tarjeta(d,por[d],now);});
+ h+='</div><div class="foot"><span>'+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · se actualiza cada minuto':'Cargando…'))+'</span><span>Trabajando = START sin FIN · Pausa = PAUSA de hoy · Rojo = más lento que la meta de Katana</span></div>';
+ document.getElementById('app').innerHTML=h;}
+function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).toISOString();};
+ return {fin:{'Router':a(95)},trabajos:[
+  {dep:'Habilitado',operador:'Mario',mo:'2636 / 1',nombre:'Rack D2UC',item:'3',itemNom:'HSS 8" x 3" (0.125") · 32"',itemPaso:'Sierra',estado:'trabajando',inicio:a(147),hechas:380,total:834},
+  {dep:'Habilitado',operador:'Mario',mo:'2636 / 1',nombre:'Rack D2UC',item:'22',itemNom:'Lámina cal 10 · 6.75" · 28"',itemPaso:'Cizalla',estado:'trabajando',inicio:a(52),hechas:210,total:834},
+  {dep:'Habilitado',operador:'Mario',mo:'2636 / 1',nombre:'Rack D2UC',item:'1',itemNom:'HSS 8" x 3" (0.125") · 88"',itemPaso:'Plasma',estado:'pausa',t:a(18),hechas:96,total:417},
+  {dep:'Láser',operador:'Luis',mo:'2636 / 1 / 2',nombre:'Bota placa 3/16"',item:'32',itemNom:'Bota placa 3/16" · 13 3/8" x 16 1/8"',itemPaso:'Láser',estado:'trabajando',inicio:a(97),hechas:612,total:1668},
+  {dep:'Armado 1',operador:'Arturo',mo:'2635 / 2',nombre:'Retrabajo rack BASIN 4G',paso:'Armado y Soldadura',estado:'trabajando',inicio:a(70),hechas:84,total:656,segAcum:84*10200,metaSeg:9000},
+  {dep:'Pintura',operador:'Ricardo',mo:'2637 / 1',nombre:'Rack 542P0069',paso:'Pintura',estado:'pausa',t:a(22),hechas:40,total:412},
+  {dep:'Vestido',operador:'Ricardo',mo:'2527 / 1',nombre:'Rack puertas',paso:'Colocación Dunnage',estado:'trabajando',inicio:a(37),hechas:4,total:12}]};}
+cargarClientes();cargar();setInterval(cargar,60000);setInterval(cargarClientes,600000);setInterval(render,20000);
+</script></body></html>
