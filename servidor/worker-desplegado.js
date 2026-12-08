@@ -858,5 +858,17 @@ async function ahora(env, k) {
       accion: 'start', inicio: null, estado: 'trabajando', sinRegistro: true };
     avance(o, e); out.push(e);
   }
-  return { ok: true, hora: new Date().toISOString(), deps: AHORA_DEP.map(d => d[0]), trabajos: out, fin: s.fin || {}, falla };
+  // PROY8DIC (Moisés, 8-dic-2026): avance de cada MO abierta de racks (para el cuadro de cada proyecto en el tablero de la oficina)
+  const mos = [];
+  if (F) for (const [id, mo] of F.mos) {
+    if (mo.status === 'DONE') continue;
+    const ops = (F.ops.get(id) || []).filter(o => depDe(o.resource_name));
+    if (!ops.length) continue;
+    const va = variante(mo.variant_id), pm = va && va.product_or_material || {}, plan = num(mo.planned_quantity);
+    mos.push({ id, mo: mo.order_no, sku: va && va.sku || '', nombre: pm.name || '', uom: pm.uom || '', plan, entr: num(mo.completed_quantity),
+      deadline: (mo.production_deadline_date || '').slice(0, 10),
+      ops: ops.map(o => { const est = estDeRec(o.resource_name), av = est ? leerAvance(mo.additional_info, est.etiqueta(o)) : null;
+        return { paso: (o.operation_name || '').trim(), dep: depDe(o.resource_name), status: o.status, hechas: o.status === 'COMPLETED' ? plan : (av ? av.pz : 0) }; }) });
+  }
+  return { ok: true, hora: new Date().toISOString(), deps: AHORA_DEP.map(d => d[0]), trabajos: out, fin: s.fin || {}, mos, falla };
 }
