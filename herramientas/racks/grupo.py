@@ -34,3 +34,5 @@ import os, runpy
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diseno_tv.py'))
 # 2-dic-2026 (Moisés): paso 4 — MO madre arriba y en dorado + unidad (pz, kit) junto a FALTAN (madre_unidad.py)
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'madre_unidad.py'))
+# 8-dic-2026 (Moisés): paso 5 — avance en vivo de la pantalla BOM en la MO 2636 / 1 / 1 (bom_vivo.py)
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bom_vivo.py'))
