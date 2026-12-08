@@ -152,15 +152,17 @@ function cerrarTramo(st,pz,motivo){var n=Date.now();
  var mm=S.mos.filter(function(q){return q.st===st;})[0]||{};
  S.tramos.push({d:diaKey(st.tramoStart||n),mo:mm.mo,paso:mm.paso,sku:mm.sku,op:st.op||OPERADOR,ini:st.tramoStart||n,fin:n,trab:st.worked,pausa:st.paused,motivos:st.motivos.slice(),pz:pz,motivo:pz>0?'':(motivo||''),termino:false});
  st.done+=pz;st.worked=0;st.paused=0;st.motivos=[];st.tramoStart=null;}
-function guardar(){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),tramos:S.tramos,cola:S.cola,tReal:S.tReal,errores:S.errores.slice(-30),st:S.mos.map(function(m){return [m.mo,m.st];})}));}catch(e){}}
-function cargar(){try{var j=JSON.parse(localStorage.getItem(KEY)||'null');if(!j)return;
+function guardar(){if(VER)return;try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),tramos:S.tramos,cola:S.cola,tReal:S.tReal,errores:S.errores.slice(-30),st:S.mos.map(function(m){return [m.mo,m.st];})}));}catch(e){}}
+function cargar(){if(VER)return;try{var j=JSON.parse(localStorage.getItem(KEY)||'null');if(!j)return;
  S.tramos=j.tramos||[];S.cola=j.cola||[];S.tReal=j.tReal||{};S.errores=j.errores||[];(j.st||[]).forEach(function(p){S.stK[p[0]]=p[1];S.mos.forEach(function(m){if(m.mo===p[0])m.st=Object.assign(nuevo(),p[1]);});});}catch(e){}}
 
 /* ============ CONEXIÓN CON KATANA (apagada mientras SRV_URL esté vacío) ============ */
 var SRV_URL='https://dimaco-estaciones.moises-pena.workers.dev';
 var CONX=null;try{CONX=JSON.parse(localStorage.getItem('dimaco_vestido_conx')||'null');}catch(e){}
+/* VER8DIC (Moisés, 8-dic-2026): ?ver=1 = SOLO VER para la TV de su oficina: lee la cola sin código, sin START/PAUSA/FIN, sin tocar lo guardado en el teléfono */
+var VER=/[?&]ver=1/.test(location.search);if(VER){CONX={codigo:'VER'};document.documentElement.className+=' ver';var stV=document.createElement('style');stV.textContent='html.ver body{pointer-events:none} html.ver .kpi:has(#efect){display:none}';document.head.appendChild(stV);}
 function enLinea(){return !!(SRV_URL&&CONX&&CONX.codigo);}
-function api(met,ruta,body){return fetch(SRV_URL.replace(/\/$/,'')+ruta,{method:met,headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'})
+function api(met,ruta,body){if(VER)return met==='GET'&&ruta==='/cola'?fetch(SRV_URL+'/ver/cola?e=vestido',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(e){return {ok:false,error:String(e)};}):Promise.resolve({ok:false,error:'Solo ver'});return fetch(SRV_URL.replace(/\/$/,'')+ruta,{method:met,headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'})
  .then(function(r){return r.json().catch(function(){return {ok:false,error:'HTTP '+r.status};}).then(function(j){j._status=r.status;return j;});});}
 function katEv(accion,x,ms,pz){var m=cur();   /* SINCON 8-oct-2026: se guarda aunque la estación no esté conectada; se manda al conectar */
 if(!m.rowId)return;

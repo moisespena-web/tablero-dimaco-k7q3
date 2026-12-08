@@ -112,6 +112,14 @@ export default {
     if (req.method === 'GET' && ruta === '/ayer') {
       try { return json(await ayerKatana(env)); } catch (e) { return json({ ok: false, error: String(e && e.message || e) }, 502); }
     }
+    // --- VER8DIC (Moisés, 8-dic-2026): las 5 estaciones de racks en una pantalla, SOLO VER (sin código; solo lee la cola, no escribe) ---
+    if (req.method === 'GET' && ruta === '/ver/cola') {
+      const e = url.searchParams.get('e') || '', est = ['habilitado', 'laser', 'armado1', 'pintura', 'vestido'].includes(e) ? ESTACIONES[e] : null;
+      if (!est) return json({ ok: false, error: 'Estación no válida' }, 400);
+      if (!env.KATANA_API_KEY) return json({ ok: false, error: 'Falta KATANA_API_KEY' }, 500);
+      try { return json({ ok: true, hora: new Date().toISOString(), soloVer: true, mos: await cola(katana(env.KATANA_API_KEY), est) }); }
+      catch (err) { return json({ ok: false, error: String(err && err.message || err) }, 502); }
+    }
     // --- AHORA8DIC (Moisés, 8-dic-2026): tablero de su oficina, lo que cada departamento trabaja en este momento ---
     if (req.method === 'GET' && ruta === '/ahora') {
       if (!env.KATANA_API_KEY) return json({ ok: false, error: 'Falta KATANA_API_KEY' }, 500);

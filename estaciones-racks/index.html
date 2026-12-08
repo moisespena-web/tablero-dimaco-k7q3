@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Estaciones Racks · solo ver</title>
+<!-- VER8DIC (Moisés, 8-dic-2026): las 5 estaciones de racks en una sola pantalla, tal cual las ve cada operador, en modo SOLO VER
+     (?ver=1: sin código, sin START/PAUSA/FIN). Cada estación se actualiza sola cada 2 min; si no cabe, baja despacio y regresa. -->
+<style>html,body{margin:0;height:100%;background:#0b0f13;overflow:hidden}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px;height:100%;box-sizing:border-box}
+.c{position:relative;overflow:hidden;border-radius:10px;border-top:6px solid var(--c);background:#000}
+.c iframe{position:absolute;top:0;left:0;border:0;width:calc(100%/.82);height:calc(100%/.82);transform:scale(.82);transform-origin:0 0}
+</style></head><body><div class="g">
+<div class="c" style="--c:#1a73e8"><iframe src="../app-habilitado/?ver=1"></iframe></div>
+<div class="c" style="--c:#f57c00"><iframe src="../app-laser/?ver=1"></iframe></div>
+<div class="c" style="--c:#e53935"><iframe src="../app-armado1/?ver=1"></iframe></div>
+<div class="c" style="--c:#43a047"><iframe src="../app-pintura/?ver=1"></iframe></div>
+<div class="c" style="--c:#00897b"><iframe src="../app-vestido/?ver=1"></iframe></div>
+</div>
+<script>
+/* bajar despacio cada estación que no quepa; al llegar abajo espera y regresa arriba */
+var F=[].slice.call(document.querySelectorAll('iframe')),P=F.map(function(){return {y:0,w:12};});
+setInterval(function(){F.forEach(function(f,i){try{var d=f.contentDocument,se=d&&d.scrollingElement;if(!se)return;var max=se.scrollHeight-se.clientHeight,p=P[i];
+ if(max<=4){se.scrollTop=0;return;}if(p.w>0){p.w--;return;}if(p.fin){p.fin=false;p.y=0;se.scrollTop=0;p.w=20;return;}p.y+=3;if(p.y>=max){p.y=max;se.scrollTop=max;p.w=24;p.fin=true;return;}se.scrollTop=p.y;}catch(e){}});},250);
+setTimeout(function(){location.reload();},3*3600e3);
+</script></body></html>
