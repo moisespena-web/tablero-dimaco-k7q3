@@ -82,6 +82,8 @@ function lp(x){return !x.sub;}   // items del low profile (subensamble 01): son 
 var OTROS=[['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
 
 var CONX=null;try{CONX=JSON.parse(localStorage.getItem('dimaco_'+EST+'_conx')||'null');}catch(e){}
+/* VER8DIC (Moisés, 8-dic-2026): ?ver=1 = SOLO VER desde la TV de su oficina: sin botones, sin enviar nada; lo que corre sale del servidor (GET /ahora) */
+var VER=/[?&]ver=1/.test(location.search);if(VER){CONX=null;var stV=document.createElement('style');stV.textContent='.btn{display:none!important}';document.head.appendChild(stV);}
 var LLAVE=(PRUEBA?'PRUEBA-':'')+P.clave;
 var PEND=[];try{PEND=JSON.parse(localStorage.getItem('dimaco_comp_pend_'+LLAVE)||'[]');}catch(e){}
 var S={cnt:{},hora:null,err:'',modal:null,sel:null,n:0,msg:'',enviando:false};
@@ -110,7 +112,7 @@ var CR={mos:{},st:{},cola:[],env:false,err:''};S.tcnt={};
 try{CR.st=JSON.parse(localStorage.getItem('dimaco_crono_'+EST)||'{}');}catch(e){}
 try{CR.cola=JSON.parse(localStorage.getItem('dimaco_crono_cola_'+EST)||'[]');}catch(e){}
 try{S.tcnt=JSON.parse(localStorage.getItem('dimaco_comp_ult_'+LLAVET)||'{}');}catch(e){}
-function crGuarda(){try{localStorage.setItem('dimaco_crono_'+EST,JSON.stringify(CR.st));localStorage.setItem('dimaco_crono_cola_'+EST,JSON.stringify(CR.cola));}catch(e){}}
+function crGuarda(){if(VER)return;try{localStorage.setItem('dimaco_crono_'+EST,JSON.stringify(CR.st));localStorage.setItem('dimaco_crono_cola_'+EST,JSON.stringify(CR.cola));}catch(e){}}
 function crSt(x,p){var k=x.it+'|'+p;return CR.st[k]||(CR.st[k]={status:'none',runStart:null,worked:0});}
 function hms(ms){var t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
 function hm(sg){sg=Math.round(sg);var h=Math.floor(sg/3600),m=Math.floor(sg%3600/60);return h?h+' h '+m+' min':(m?m+' min':sg+' s');}
@@ -135,11 +137,11 @@ function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.en
    else if(o.st>=400&&o.st<500){CR.cola.shift();CR.err='Katana '+e.mo+': '+(o.j.error||o.st);crGuarda();crEnviar();}
    else{setTimeout(crEnviar,30000);}})
  .catch(function(){CR.env=false;setTimeout(crEnviar,30000);});}
-function crToggle(k,p){var x=ITEMS[k],r=crSt(x,p),t=Date.now();
+function crToggle(k,p){if(VER)return;var x=ITEMS[k],r=crSt(x,p),t=Date.now();
  if(r.status==='prog'){var ms=t-r.runStart;r.worked+=ms;r.runStart=null;r.status='pausa';tSub(x,p,ms/1000);crEv(x,'pausa',ms,p);}
  else{r.status='prog';r.runStart=t;crEv(x,'start',0,p);}
  crGuarda();render();enviar();}
-function crFin(k,p){var x=ITEMS[k],r=crSt(x,p);
+function crFin(k,p){if(VER)return;var x=ITEMS[k],r=crSt(x,p);
  if(r.status==='prog'){var ms=Date.now()-r.runStart;r.worked+=ms;tSub(x,p,ms/1000);crEv(x,'fin',ms,p);}
  var lapso=r.worked;CR.st[x.it+'|'+p]={status:'none',runStart:null,worked:0};crGuarda();enviar();
  abrir(k,p);S.msg='Lapso de '+hms(lapso)+'. ¿Cuántas piezas terminaste?';render();}
@@ -167,7 +169,7 @@ function secItems(filtro,vacio){var h='';
 function render(){
  var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>MO madre 2636 / 1 · D2UC'+' · '+f(P.racks)+' racks</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
- if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
+ if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
  /* ARMSOL7DIC (Moisés): en Armado 1 que se lea claro que los juegos completos vienen HABILITADOS (piezas de Habilitado y Láser), no armados */
@@ -218,12 +220,12 @@ function modalMas(){
   '<div class="err">'+E(S.msg||(S.n>tope?'Solo hay '+f(tope)+' disponibles para este paso':(nuevo<0?'No puede quedar en negativo':'')))+'</div>'+
   '<div class="go'+(mal||S.enviando?' off':'')+'" onclick="subir()">'+(S.n<0?'Corregir: quitar '+f(-S.n)+' pz':'Subir '+f(S.n)+' pz → total '+f(nuevo)+' / '+f(total(x)))+'</div><div class="cx" onclick="cerrar()">Cancelar</div></div></div>';
 }
-function abrir(k,p){S.modal='mas';S.sel={x:ITEMS[k],p:p};S.n=0;S.neg=false;S.msg='';render();}
+function abrir(k,p){if(VER)return;S.modal='mas';S.sel={x:ITEMS[k],p:p};S.n=0;S.neg=false;S.msg='';render();}
 function dibujo(k){S.modal='dib';S.sel={x:ITEMS[k]};render();}
 function cerrar(){S.modal=null;S.sel=null;render();}
 function sum(v){S.n+=v;S.msg='';render();}
 function tec(t){var a=String(Math.abs(S.n));if(t==='⌫')a=a.slice(0,-1);else if(a.length<5)a=(a==='0'?'':a)+t;var v=parseInt(a||'0',10);S.n=S.neg?-v:v;S.msg='';render();}
-function regresar(){location.href='../app-'+EST+'/';}
+function regresar(){location.href='../app-'+EST+'/'+(VER?'?ver=1&v='+Date.now():'');}
 function guardaPend(){try{localStorage.setItem('dimaco_comp_pend_'+LLAVE,JSON.stringify(PEND));}catch(e){}}
 function subir(){
  var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=(i===0&&x.sub!=='AR')?total(x)-c(x.it,p):disp(x,i);
@@ -249,4 +251,6 @@ function cargar(){
 }
 render();cargar();setInterval(cargar,30000);crCargar();setInterval(crCargar,120000);cargarT();setInterval(cargarT,60000);
 </script>
+<script>/* VER8DIC: en solo ver, los cronómetros de cada item salen de lo que el piso trabaja ahora (GET /ahora) */
+if(VER){var verAhora=function(){fetch(WORKER+'/ahora',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)return;var st={};(j.trabajos||[]).forEach(function(t){if(t.item&&t.compKey===LLAVE)st[t.item+'|'+t.itemPaso]=t.estado==='trabajando'?{status:'prog',runStart:Date.parse(t.inicio)||Date.now(),worked:0}:{status:'pausa',runStart:null,worked:0};});CR.st=st;render();}).catch(function(){});};verAhora();setInterval(verAhora,60000);}</script>
 </body></html>

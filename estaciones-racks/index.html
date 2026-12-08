@@ -17,7 +17,9 @@
 /* bajar despacio cada estación que no quepa; al llegar abajo espera y regresa arriba */
 [].forEach.call(document.querySelectorAll('iframe[data-v]'),function(f){f.src=f.getAttribute('src')+'&v='+Date.now();});   /* versión nueva de cada estación al recargar */
 var F=[].slice.call(document.querySelectorAll('iframe')),P=F.map(function(){return {y:0,w:12};});
-setInterval(function(){F.forEach(function(f,i){try{var d=f.contentDocument,se=d&&d.scrollingElement;if(!se)return;var max=se.scrollHeight-se.clientHeight,p=P[i];
+/* si tocas una estación, deja de bajar sola por 2 min */
+F.forEach(function(f,i){f.addEventListener('load',function(){P[i]={y:0,w:12};try{['pointerdown','wheel','touchstart','keydown'].forEach(function(ev){f.contentWindow.addEventListener(ev,function(){P[i].toque=Date.now();},true);});}catch(e){}});});
+setInterval(function(){F.forEach(function(f,i){try{var d=f.contentDocument,se=d&&d.scrollingElement;if(!se)return;var max=se.scrollHeight-se.clientHeight,p=P[i];if(p.toque&&Date.now()-p.toque<120000){p.y=se.scrollTop;return;}
  if(max<=4){se.scrollTop=0;return;}if(p.w>0){p.w--;return;}if(p.fin){p.fin=false;p.y=0;se.scrollTop=0;p.w=20;return;}p.y+=3;if(p.y>=max){p.y=max;se.scrollTop=max;p.w=24;p.fin=true;return;}se.scrollTop=p.y;}catch(e){}});},250);
 setTimeout(function(){location.reload();},3*3600e3);
 </script></body></html>

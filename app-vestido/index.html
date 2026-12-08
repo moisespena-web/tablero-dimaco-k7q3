@@ -160,7 +160,7 @@ function cargar(){if(VER)return;try{var j=JSON.parse(localStorage.getItem(KEY)||
 var SRV_URL='https://dimaco-estaciones.moises-pena.workers.dev';
 var CONX=null;try{CONX=JSON.parse(localStorage.getItem('dimaco_vestido_conx')||'null');}catch(e){}
 /* VER8DIC (Moisés, 8-dic-2026): ?ver=1 = SOLO VER para la TV de su oficina: lee la cola sin código, sin START/PAUSA/FIN, sin tocar lo guardado en el teléfono */
-var VER=/[?&]ver=1/.test(location.search);if(VER){CONX={codigo:'VER'};document.documentElement.className+=' ver';var stV=document.createElement('style');stV.textContent='html.ver body{pointer-events:none} html.ver .kpi:has(#efect){display:none!important}';document.head.appendChild(stV);}
+var VER=/[?&]ver=1/.test(location.search);if(VER){CONX={codigo:'VER'};document.documentElement.className+=' ver';var stV=document.createElement('style');stV.textContent='html.ver .kpi:has(#efect),html.ver .acc{display:none!important}';document.head.appendChild(stV);}
 function enLinea(){return !!(SRV_URL&&CONX&&CONX.codigo);}
 function api(met,ruta,body){if(VER)return met==='GET'&&ruta==='/cola'?fetch(SRV_URL+'/ver/cola?e=vestido',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(e){return {ok:false,error:String(e)};}):Promise.resolve({ok:false,error:'Solo ver'});return fetch(SRV_URL.replace(/\/$/,'')+ruta,{method:met,headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'})
  .then(function(r){return r.json().catch(function(){return {ok:false,error:'HTTP '+r.status};}).then(function(j){j._status=r.status;return j;});});}
@@ -457,6 +457,8 @@ setInterval(function(){var c=document.getElementById('crono'),r=document.getElem
  if(c&&S.pantalla==='detalle'){var st=cur().st;c.textContent=dur(st.tramoStart?trab(st):0);}},1000);
 setInterval(function(){if(!S.modal)render();guardar();},60000);
 addEventListener('pagehide',guardar);document.addEventListener('visibilitychange',guardar);
+/* VER8DIC: en solo ver se puede abrir el detalle y el BOM, pero sin START/PAUSA/FIN, sin código y sin capturar */
+if(VER){['start','pausa','fin','finOk','motPausa','motCero','enviar','logo','abrirConx','codOk','desconectar','confSi','tecla'].forEach(function(k){if(A[k])A[k]=function(){};});if(A.bom)A.bom=function(){location.href='../app-componentes/?e=vestido&ver=1&v='+Date.now();};}
 })();
 </script>
 </body>
