@@ -125,7 +125,7 @@ function crCargar(){if(!CONX||!CONX.codigo)return;
    (k.pasos||[]).forEach(function(o){if(BOMSKU.indexOf(k.sku)>=0&&o.rowId)m[k.sku+'|'+o.paso]={rowId:o.rowId,mo:k.mo,tReal:o.tiempoReal||0};});   /* ARMSOL7DIC: renglón de cada paso */});CR.mos=m;crEnviar();})
  .catch(function(){});}
 function crEv(x,accion,ms,p){var sk=x.sub==='AR'?x.dib+'|'+p:(CR.mos[x.dib]?x.dib:(x.dib==='2636LS32'?'':'2636OP01')),m=CR.mos[sk];if(!m)return;   // ARMSOL7DIC: Armado y Soldadura van cada uno a su paso de 2636 / 1 / 1   // la Bota tiene MO propia: nunca se carga a la madre   // sin MO propia: a la operación de la MO madre en esta estación
- CR.cola.push({sku:sk,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000),item:x.it,itemNom:x.nm+' · '+x.med,paso:p,compKey:LLAVE,itemTotal:total(x)});   // AHORA8DIC: el tablero de la oficina sabe qué item correcrGuarda();crEnviar();}
+ CR.cola.push({sku:sk,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000),item:x.it,itemNom:x.nm+' · '+x.med,paso:p,compKey:LLAVE,itemTotal:total(x)});   /* AHORA8DIC: el tablero de la oficina sabe qué item corre */crGuarda();crEnviar();}
 function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo)return;CR.env=true;var e=CR.cola[0],m=CR.mos[e.sku];
  fetch(WORKER+'/evento',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify({rowId:e.rowId,accion:e.accion,segundos:e.segundos,piezas:0,esperado:m?m.tReal:null,item:e.item,itemNom:e.itemNom,paso:e.paso,compKey:e.compKey,itemTotal:e.itemTotal})})
  .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});}).then(function(o){CR.env=false;
