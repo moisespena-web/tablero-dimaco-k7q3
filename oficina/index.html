@@ -42,6 +42,7 @@ h1{font-size:3.4vh;letter-spacing:.06em}.sub{font-size:1.7vh;color:#9aa4ad;margi
 .pctl button.on{background:#F2A93B;border-color:#F2A93B;color:#1a1200;font-weight:800}
 .hoja{display:flex;gap:.4vw;justify-content:flex-end;margin-top:.5vh}.hoja span{font-size:1.4vh;padding:.3vh .7vw;border-radius:14px;background:#1b232b;color:#9aa4ad;cursor:pointer}.hoja .on{background:#e8a33d;color:#111;font-weight:bold}
 .kp{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:.75vw;margin:1.6vh 0 1.4vh}.k{background:#1b232b;border-radius:12px;padding:1.1vh .9vw;border-top:.65vh solid #e8a33d}.k small{font-size:1.6vh;color:#9aa4ad}.k b{display:block;font-size:4.2vh;line-height:1.15}.k b small{font-size:1.8vh;font-weight:normal}.k i{font-style:normal;font-size:1.45vh;color:#9aa4ad}.k .r{color:#ff6b5e}
+.ayer{font-size:1.3vh;color:#9aa4ad;text-align:right;line-height:1.1;margin-left:auto;margin-right:.5vw}.ayer b{display:block;font-size:2.6vh;color:#e8eaed}
 .hoy{font-size:1.4vh;color:#9aa4ad;margin:.6vh 0 .4vh;background:#232d36;border-radius:6px;padding:.5vh .5vw}.hoy b{color:#e8eaed;font-size:1.7vh}
 .foot{font-size:1.45vh;color:#6f7a84;margin-top:.8vh;display:flex;justify-content:space-between}.err{color:#ff8a8a}
 </style></head><body><div id="app"></div>
@@ -172,14 +173,19 @@ function renderMafesa(){
  MCOLS.forEach(function(col){var L=T.filter(function(t){return col[1].indexOf(t.dep)>=0;}),c=col[2],hp=0;col[3].forEach(function(k){hp+=HP[k]||0;});
   var ops=[];L.forEach(function(t){if(t.operador&&t.operador!=='Operador'&&ops.indexOf(t.operador)<0)ops.push(t.operador);});
   var hoyH='<div class="hoy">Hoy: <b>'+(hoyOk?f(hp):'0')+'</b> pz procesadas</div>';
-  if(!L.length){var fin=S.d&&S.d.fin&&S.d.fin[col[1][0]];h+='<div class="col off"><h2>'+E(col[0])+'</h2><div class="op">—</div>'+hoyH+'<div class="nada">Sin trabajo<br>en este momento'+(fin?'<small>Último FIN: '+(hoyMX(fin)===hoyMX(now)?'':'ayer ')+hhmm(fin)+'</small>':'')+'</div></div>';return;}
+  if(!L.length){var fin=S.d&&S.d.fin&&S.d.fin[col[1][0]];h+='<div class="col off"><h2>'+E(col[0])+ayerTxt(col[3])+'</h2><div class="op">—</div>'+hoyH+'<div class="nada">Sin trabajo<br>en este momento'+(fin?'<small>Último FIN: '+(hoyMX(fin)===hoyMX(now)?'':'ayer ')+hhmm(fin)+'</small>':'')+'</div></div>';return;}
   var tr=L.filter(function(t){return t.estado==='trabajando';}).length;
-  h+='<div class="col" style="--c:'+c+'"><h2>'+E(col[0])+''+tagN(tr,L.length-tr)+'</h2><div class="op">'+E(ops.join(', ')||'—')+'</div>'+hoyH;
+  h+='<div class="col" style="--c:'+c+'"><h2>'+E(col[0])+ayerTxt(col[3])+tagN(tr,L.length-tr)+'</h2><div class="op">'+E(ops.join(', ')||'—')+'</div>'+hoyH;
   L.slice(0,5).forEach(function(t){h+=renMaf(t,now,c);});if(L.length>5)h+='<div class="mas">+ '+(L.length-5)+' más</div>';h+='</div>';});
  h+='</div><div class="foot"><span>'+ctl()+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · cada minuto':'Cargando…'))+(S.pausa?' · <b style="color:#F2A93B">EN PAUSA</b>':'')+'</span>'+
   '<span>Las hojas cambian cada 30 s · ◀ ⏸ ▶ o flechas del teclado · Rojo = más lento que la meta</span></div>';
  document.getElementById('app').innerHTML=h;}
 function tagN(t,p){return '<span'+(t?'':' style="background:#f29900;color:#111"')+'>'+(t?'● '+t:'')+(p?(t?' · ':'')+'❚❚ '+p:'')+'</span>';}
+// AYER8DIC (Moisés): piezas procesadas por estación el día inmediato anterior (GET /ayer, mismas fotos que la TV Mafesa)
+function cargarAyer(){if(DEMO){S.ayer={fecha:'2026-12-07',pz:{'Corte':1015,'Taladro':322,'M65':0,'CNC':172,'Doblez':828,'Limpieza & SQA':2203}};return;}
+ fetch(WORKER+'/ayer',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j.ok)S.ayer=j;render();}).catch(function(){});}
+function ayerTxt(keys){var A=S.ayer;if(!A||!A.pz)return '<div class="ayer">Ayer<b>—</b></div>';var n=0;keys.forEach(function(k){n+=A.pz[k]||0;});
+ var dia=new Date(A.fecha+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric'});return '<div class="ayer">Ayer · '+E(dia)+'<b>'+f(n)+' pz</b></div>';}
 function MDEP(d){return MCOLS.some(function(c){return c[1].indexOf(d)>=0;});}
 function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).toISOString();};
  return {cnt:{'1|Sierra':73,'1|Plasma':38,'1B|Sierra':73,'1B|Plasma':40,'2|Sierra':95,'3|Sierra':108,'8|Sierra':1384,'12|Sierra':159,'20|Láser':93,'20|Doblez':60,'21|Láser':172,'21|Doblez':120,'22|Cizalla':80,'22|Doblez':80,'LP|Armado':20,'LP|Soldadura':9},
@@ -203,6 +209,6 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
   {dep:'Doblez Mafesa',operador:'Miguel',mo:'MO-648',sku:'37A7710-0001',nombre:'Ángulo de refuerzo',paso:'Doblez',estado:'trabajando',inicio:a(55),hechas:205,total:400,segAcum:205*16,metaSeg:20}]},
   tv:{hoyFecha:hoyMX(n),hoyPz:{'Corte':210,'Taladro':60,'M65':36,'CNC':61,'Doblez':205,'Limpieza & SQA':148},
    entregasMes:{diasHab:23,diasPasados:5,meses:[{cu:1888,al:1160,meta:25000}]},rows:[{mo:'MO-619',deadline:'2026-12-01'},{mo:'MO-624',deadline:'2026-12-03'}].concat(new Array(12).fill({mo:'x',deadline:'2026-12-20'}))}};}
-cargarRacks();cargar();setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=30){S.cuenta=0;irHoja(1);}},1000);
+cargarRacks();cargar();cargarAyer();setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=30){S.cuenta=0;irHoja(1);}},1000);
 if(Q.get('hoja')==='2'){S.hoja=1;}
 </script></body></html>

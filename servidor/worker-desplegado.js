@@ -108,6 +108,10 @@ export default {
       return json({ ok: true, cnt: s.cnt, log: (s.log || []).slice(0, 40) });
     }
 
+    // --- AYER8DIC (Moisés, 8-dic-2026): piezas procesadas por estación MAFESA el día inmediato anterior (hoja 2 del tablero de la oficina) ---
+    if (req.method === 'GET' && ruta === '/ayer') {
+      try { return json(await ayerKatana(env)); } catch (e) { return json({ ok: false, error: String(e && e.message || e) }, 502); }
+    }
     // --- AHORA8DIC (Moisés, 8-dic-2026): tablero de su oficina, lo que cada departamento trabaja en este momento ---
     if (req.method === 'GET' && ruta === '/ahora') {
       if (!env.KATANA_API_KEY) return json({ ok: false, error: 'Falta KATANA_API_KEY' }, 500);
@@ -560,6 +564,10 @@ async function hoyKatana(env, D) {
   for (const r of D.rows) cur[r.id] = { plan: r.plan || 0, entr: r.entr || 0, c: hechoCols(r) };
   let base = await env.TV.get(key, 'json');
   if (!base) { base = cur; await env.TV.put(key, JSON.stringify(cur), { expirationTtl: 3 * 86400 }); }
+  return { fecha: iso, pz: difPz(base, cur) };
+}
+// HOYK: piezas por columna entre dos fotos (base → cur). AYER8DIC la reusa con base de ayer → base de hoy.
+function difPz(base, cur) {
   const pz = { 'Corte': 0, 'Taladro': 0, 'M65': 0, 'CNC': 0, 'Doblez': 0, 'Limpieza & SQA': 0 };
   for (const id of new Set([...Object.keys(base), ...Object.keys(cur)])) {
     const b = base[id], c = cur[id];
@@ -571,7 +579,20 @@ async function hoyKatana(env, D) {
       pz[col] += Math.max(0, v1 - v0);
     }
   }
-  return { fecha: iso, pz };
+  return pz;
+}
+/* AYER8DIC (Moisés): "cuántas piezas dobló Miguel el día inmediato anterior; no acumules ni sumes más días".
+   = foto base del último día con foto (L-S) antes de hoy → foto base de hoy (la primera lectura del día, ~6:00). */
+async function ayerKatana(env) {
+  if (!env.TV) return { ok: false, error: 'sin KV' };
+  const hoy = horaMX(new Date()).iso, b1 = await env.TV.get('base:' + hoy, 'json');
+  if (!b1) return { ok: true, fecha: '', pz: null, nota: 'falta la foto de hoy (se toma en la primera lectura del día, ~6:00)' };
+  for (let i = 1; i <= 3; i++) {
+    const d = new Date(Date.parse(hoy + 'T12:00:00Z') - i * 864e5).toISOString().slice(0, 10);
+    const b0 = await env.TV.get('base:' + d, 'json');
+    if (b0) return { ok: true, fecha: d, pz: difPz(b0, b1) };
+  }
+  return { ok: true, fecha: '', pz: null, nota: 'sin foto de días anteriores' };
 }
 async function hoyTV(env) {
   if (!env.TV) return null;
