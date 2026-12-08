@@ -111,12 +111,14 @@ function cargar(){
 function c(it,p){return S.cnt[it+'|'+p]||0;}
 function listo(x){return c(x.it,x.ruta[x.ruta.length-1]);}
 function juegos(){var m=Infinity;BOM.items.forEach(function(x){m=Math.min(m,Math.floor(listo(x)/x.q));});return Math.max(0,Math.min(m===Infinity?0:m,BOM.racks));}
+/* FRENAPASO8DIC (Moy): decir en qué proceso se detiene el item que frena = el paso de su ruta con menos piezas */
+function frPaso(x){var w=x.ruta[0],m=Infinity;x.ruta.forEach(function(p){var v=c(x.it,p);if(v<m){m=v;w=p;}});return w;}
 function freno(){var m=Infinity,w=null;BOM.items.forEach(function(x){var j=Math.floor(listo(x)/x.q);if(j<m){m=j;w=x;}});return w;}
 function cuadroD2UC(p,vivo){var J=juegos(),fr=freno(),tot=0,hec=0;BOM.items.forEach(function(x){tot+=x.q*BOM.racks;hec+=Math.min(listo(x),x.q*BOM.racks);});
  return '<div class="pr" style="--c:'+p.c+'"><div class="t"><b>'+E(p.n)+'</b> · SO '+BOM.so+' · low profile'+(vivo?' · <span class="vivo">● '+vivo+' trabajando</span>':'')+'</div>'+
   '<div style="display:flex;gap:.7vw;align-items:flex-end"><div class="big">'+f(J)+'<small>de '+f(BOM.racks)+' juegos</small></div><div class="tiles">'+
   '<div><small>HABILITADOS</small><b style="color:#5b8def">'+f(J)+'</b></div><div><small>ARMADOS</small><b style="color:#ffd166">'+f(c('LP','Armado'))+'</b></div><div><small>SOLDADOS</small><b style="color:#3ecf6e">'+f(c('LP','Soldadura'))+'</b></div></div></div>'+
-  '<div class="s">Piezas '+f(hec)+' de '+f(tot)+' ('+(tot?Math.floor(hec*100/tot):0)+'%)'+(fr&&J<BOM.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm)+'</b>':'')+'</div></div>';}
+  '<div class="s">Piezas '+f(hec)+' de '+f(tot)+' ('+(tot?Math.floor(hec*100/tot):0)+'%)'+(fr&&J<BOM.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm)+' por '+E(frPaso(fr))+'</b>':'')+'</div></div>';}
 function cuadro(so,lista,vivo){var p=proy(so);if(so===BOM.so)return cuadroD2UC(p,vivo);
  lista.sort(function(a,b){return nOrd(a.mo)-nOrd(b.mo)||(a.id-b.id);});var m=lista[0],ops=m.ops||[],ult=ops[ops.length-1],X=ult?ult.hechas:0,pct=m.plan?Math.min(100,Math.floor(X*100/m.plan)):0;
  var det=ops.map(function(o){return E(o.paso)+' '+f(o.hechas);}).join(' · ');
