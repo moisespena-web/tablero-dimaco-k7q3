@@ -558,7 +558,7 @@ padding:20px 34px;box-shadow:0 0 70px rgba(229,72,77,.95);animation:alimpP 1s st
   <div class="msg"></div>
   <span class="pctl"><button id="btnPrev" title="Página anterior">◀</button><button id="btnPausa" title="Pausar">⏸</button><button id="btnNext" title="Página siguiente">▶</button></span>
   <span id="sndIco">🔇</span>
-  <div id="stamp"></div><span class="build">r2026-12-08b</span><div class="bar"><i id="pb"></i></div>
+  <div id="stamp"></div><span class="build">r2026-12-08c</span><div class="bar"><i id="pb"></i></div>
  </footer>
  <div id="alimp" hidden></div>
  <div id="toasts"></div>
@@ -1202,6 +1202,8 @@ function checarReloj(){
   var d=mx(),dia=d.dia,hm=pad(d.h)+":"+pad(d.m),hoy=hoyISO();
   if(dia<1||dia>5)return;
   var k=hoy+" "+hm;
+  if(hm==="08:00"&&LS.get("ev-play")!==k){LS.set("ev-play",k);   /* PLAY8DIC */
+    evento("alerta","Mario, no olvides darle play a los procesos",120);}
   if(hm===CAMPANA&&LS.get("ev-campana")!==k){LS.set("ev-campana",k);
     evento("campana","17:50 — Prepara el reporte de avance de las 18:00",60);}
   if(APURA_HORAS.indexOf(hm)>=0&&LS.get("ev-apura")!==k){LS.set("ev-apura",k);
