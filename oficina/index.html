@@ -184,7 +184,10 @@ function tagN(t,p){return '<span'+(t?'':' style="background:#f29900;color:#111"'
 // AYER8DIC (Moisés): piezas procesadas por estación el día inmediato anterior (GET /ayer, mismas fotos que la TV Mafesa)
 function cargarAyer(){if(DEMO){S.ayer={fecha:'2026-12-07',pz:{'Corte':1015,'Taladro':322,'M65':0,'CNC':172,'Doblez':828,'Limpieza & SQA':2203}};return;}
  fetch(WORKER+'/ayer',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j.ok)S.ayer=j;render();}).catch(function(){});}
-function ayerTxt(keys){var A=S.ayer;if(!A||!A.pz)return '<div class="ayer">Ayer<b>—</b></div>';var n=0;keys.forEach(function(k){n+=A.pz[k]||0;});
+function ayerTxt(keys){var A=S.ayer,D=S.tv;
+ // antes de la foto de hoy (~6:00): lo último que contó la TV Mafesa ayer (hoyPz con fecha anterior)
+ if((!A||!A.pz)&&D&&D.hoyPz&&D.hoyFecha&&D.hoyFecha<hoyMX(Date.now()))A={fecha:D.hoyFecha,pz:D.hoyPz};
+ if(!A||!A.pz)return '<div class="ayer">Ayer<b>—</b></div>';var n=0;keys.forEach(function(k){n+=A.pz[k]||0;});
  var dia=new Date(A.fecha+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric'});return '<div class="ayer">Ayer · '+E(dia)+'<b>'+f(n)+' pz</b></div>';}
 function MDEP(d){return MCOLS.some(function(c){return c[1].indexOf(d)>=0;});}
 function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).toISOString();};
