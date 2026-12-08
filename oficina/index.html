@@ -38,6 +38,11 @@ h1{font-size:3.4vh;letter-spacing:.06em}.sub{font-size:1.7vh;color:#9aa4ad;margi
 .crono.p b{color:#f29900}.crono .lento{color:#ff6b5e;font-weight:bold}
 .mas{font-size:1.4vh;color:#9aa4ad;text-align:center;margin-top:.4vh}
 .nada{margin:auto 0;color:#9aa4ad;font-size:2vh;text-align:center;line-height:1.4}.nada small{display:block;font-size:1.5vh}
+.pctl{display:inline-flex;gap:.4vw;margin-right:1vw;vertical-align:middle}.pctl button{background:#16263A;border:1px solid #2E4A6B;color:#C9D6E6;border-radius:8px;font-size:1.8vh;min-width:2.6vw;height:3.2vh;cursor:pointer}
+.pctl button.on{background:#F2A93B;border-color:#F2A93B;color:#1a1200;font-weight:800}
+.hoja{display:flex;gap:.4vw;justify-content:flex-end;margin-top:.5vh}.hoja span{font-size:1.4vh;padding:.3vh .7vw;border-radius:14px;background:#1b232b;color:#9aa4ad;cursor:pointer}.hoja .on{background:#e8a33d;color:#111;font-weight:bold}
+.kp{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:.75vw;margin:1.6vh 0 1.4vh}.k{background:#1b232b;border-radius:12px;padding:1.1vh .9vw;border-top:.65vh solid #e8a33d}.k small{font-size:1.6vh;color:#9aa4ad}.k b{display:block;font-size:4.2vh;line-height:1.15}.k b small{font-size:1.8vh;font-weight:normal}.k i{font-style:normal;font-size:1.45vh;color:#9aa4ad}.k .r{color:#ff6b5e}
+.hoy{font-size:1.4vh;color:#9aa4ad;margin:.6vh 0 .4vh;background:#232d36;border-radius:6px;padding:.5vh .5vw}.hoy b{color:#e8eaed;font-size:1.7vh}
 .foot{font-size:1.45vh;color:#6f7a84;margin-top:.8vh;display:flex;justify-content:space-between}.err{color:#ff8a8a}
 </style></head><body><div id="app"></div>
 <script>
@@ -50,7 +55,14 @@ var BOM={so:'2636',clave:'2636LP',racks:417,items:[
  {it:'1',q:1,ruta:['Sierra','Plasma'],nm:'HSS 88"'},{it:'1B',q:1,ruta:['Sierra','Plasma'],nm:'HSS 88" (1 cara)'},{it:'2',q:2,ruta:['Sierra'],nm:'HSS 16"'},
  {it:'3',q:2,ruta:['Sierra'],nm:'HSS 32"'},{it:'8',q:8,ruta:['Sierra'],nm:'PTR 2x2 27 7/8"'},{it:'12',q:2,ruta:['Sierra'],nm:'PTR 3x2 31 13/16"'},
  {it:'20',q:1,ruta:['Láser','Doblez'],nm:'canal 84"'},{it:'21',q:2,ruta:['Láser','Doblez'],nm:'canal 92"'},{it:'22',q:2,ruta:['Cizalla','Doblez'],nm:'canal 28"'}]};
-var S={d:null,cnt:{},tcnt:{},ok:null,err:'',so:{},cli:{},rot:0};
+var S={d:null,cnt:{},tcnt:{},ok:null,err:'',so:{},cli:{},rot:0,hoja:0,pausa:false,tv:null};
+// MAF8DIC: hoja 2 = MAFESA (columnas = estaciones Mafesa del worker; KPIs del Tablero TV Mafesa, GET /tablero)
+var MCOLS=[['Corte',['Corte Mafesa'],'#e8a33d',['Corte']],['Taladro / M65',['Taladro / M65'],'#5b8def',['Taladro','M65']],['TM-2P (CNC)',['TM-2P'],'#ab47bc',['CNC']],['Doblez',['Doblez Mafesa'],'#26a69a',['Doblez']],['Limpieza & SQA',['Limpieza & SQA'],'#ef5350',['Limpieza & SQA']]];
+var HOJAS=['Racks','Mafesa'];
+function irHoja(n){S.hoja=(S.hoja+n+HOJAS.length)%HOJAS.length;S.cuenta=0;render();}
+function verHoja(i){S.hoja=i;S.cuenta=0;render();}
+function pausar(){S.pausa=!S.pausa;render();}
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')irHoja(1);else if(e.key==='ArrowLeft')irHoja(-1);else if(e.key===' '){e.preventDefault();pausar();}});
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function f(n){return Math.round(n||0).toLocaleString('es-MX');}
 function hhmm(t){return new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Mexico_City'});}
@@ -68,11 +80,12 @@ function proy(so){if(!so)return {n:'Sin proyecto',c:'#607080'};var c=S.cli[so];
 function cargarRacks(){fetch('../racks/datos.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
  var rows=(j.datos||j).rows||[];rows.forEach(function(r){var so=String(r.so||'').split('·')[0].trim();if(!so)return;S.so[r.mo]=so;S.cli[so]={n:r.cliente,c:r.color};});render();}).catch(function(){});}
 function cargar(){
- if(DEMO){var d=demo();S.d=d.d;S.cnt=d.cnt;S.tcnt=d.tcnt;S.ok=new Date();render();return;}
+ if(DEMO){var d=demo();S.d=d.d;S.cnt=d.cnt;S.tcnt=d.tcnt;S.tv=d.tv;S.ok=new Date();render();return;}
  Promise.all([fetch(WORKER+'/ahora',{cache:'no-store'}).then(function(r){return r.json();}),
   fetch(WORKER+'/comp?p='+BOM.clave,{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}),
-  fetch(WORKER+'/comp?p='+BOM.clave+'T',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;})])
- .then(function(a){if(!a[0].ok)throw new Error(a[0].error||'error');S.d=a[0];if(a[1]&&a[1].ok)S.cnt=a[1].cnt||{};if(a[2]&&a[2].ok)S.tcnt=a[2].cnt||{};
+  fetch(WORKER+'/comp?p='+BOM.clave+'T',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}),
+  fetch(WORKER+'/tablero',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;})])
+ .then(function(a){if(!a[0].ok)throw new Error(a[0].error||'error');S.d=a[0];if(a[1]&&a[1].ok)S.cnt=a[1].cnt||{};if(a[2]&&a[2].ok)S.tcnt=a[2].cnt||{};if(a[3]&&a[3].datos)S.tv=a[3].datos;
   S.ok=new Date();S.err=a[0].falla?'Katana tardó; datos de hace unos minutos':'';render();})
  .catch(function(){S.err='Sin conexión con el servidor'+(S.ok?' · último dato '+hhmm(S.ok):'');render();});}
 // ---- D2UC (mismas cuentas que la pantalla BOM) ----
@@ -103,18 +116,19 @@ function columna(col,lista,now){var nom=col[0],c=col[2],trab=lista.filter(functi
  lista.forEach(function(t){if(t.operador&&ops.indexOf(t.operador)<0)ops.push(t.operador);});
  if(!lista.length){var fin='';col[1].forEach(function(d){var x=S.d&&S.d.fin&&S.d.fin[d];if(x&&(!fin||x>fin))fin=x;});
   return '<div class="col off"><h2>'+E(nom)+'</h2><div class="op">—</div><div class="nada">Sin trabajo<br>en este momento'+(fin?'<small>Último FIN: '+(hoyMX(fin)===hoyMX(now)?'':'ayer ')+hhmm(fin)+'</small>':'')+'</div></div>';}
- var h='<div class="col" style="--c:'+c+'"><h2>'+E(nom)+'<span>● '+trab+(lista.length>trab?' · ❚❚ '+(lista.length-trab):'')+'</span></h2><div class="op">'+E(ops.join(', '))+'</div>';
+ var h='<div class="col" style="--c:'+c+'"><h2>'+E(nom)+''+tagN(trab,lista.length-trab)+'</h2><div class="op">'+E(ops.join(', '))+'</div>';
  var grupos={},orden=[];lista.forEach(function(t){var p=t.item?(t.itemPaso||t.paso):t.paso;if(!grupos[p]){grupos[p]=[];orden.push(p);}grupos[p].push(t);});
  orden.sort(function(a,b){var ia=ORDPASO.indexOf(a),ib=ORDPASO.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
  var n=0,MAX=5;orden.forEach(function(p){if(n>=MAX)return;h+='<div class="paso">'+E(String(p).toUpperCase())+'</div>';grupos[p].forEach(function(t){if(n++<MAX)h+=renglon(t,now);});});
  if(lista.length>MAX)h+='<div class="mas">+ '+(lista.length-MAX)+' más</div>';
  return h+'</div>';}
-function render(){
+function RDEP(d){return COLS.some(function(c){return c[1].indexOf(d)>=0;});}
+function render(){if(S.hoja===1)return renderMafesa();
  var now=Date.now(),T=(S.d&&S.d.trabajos)||[],M=(S.d&&S.d.mos)||[];
  T.sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});
  // proyectos: todos los que tienen MOs abiertas de racks; primero los que tienen trabajo ahora, luego por entrega
- var P={},vivo={};M.forEach(function(m){var so=soDe(m.mo);(P[so]=P[so]||[]).push(m);});
- T.forEach(function(t){if(t.estado==='trabajando'){var so=soDe(t.mo);vivo[so]=(vivo[so]||0)+1;if(!P[so])P[so]=[];}});
+ var P={},vivo={};M.forEach(function(m){if(m.hoja==='mafesa')return;var so=soDe(m.mo);(P[so]=P[so]||[]).push(m);});
+ T.forEach(function(t){if(t.estado==='trabajando'&&RDEP(t.dep)){var so=soDe(t.mo);vivo[so]=(vivo[so]||0)+1;if(!P[so])P[so]=[];}});
  if(!P[BOM.so])P[BOM.so]=[];
  var sos=Object.keys(P).sort(function(a,b){var d=(b===BOM.so)-(a===BOM.so);if(d)return d;d=(vivo[b]?1:0)-(vivo[a]?1:0);if(d)return d;
   var da=(P[a][0]||{}).deadline||'9',db=(P[b][0]||{}).deadline||'9';return da<db?-1:(da>db?1:0);});
@@ -123,12 +137,50 @@ function render(){
  var nCol=COLS.filter(function(col){return T.some(function(t){return t.estado==='trabajando'&&col[1].indexOf(t.dep)>=0;});}).length;
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
  var h='<div class="top"><div><h1>RACKS · EN VIVO POR PROYECTO</h1><div class="sub">Arriba: cómo va cada proyecto · Abajo: lo que cada estación trabaja en este momento, con la etiqueta de su proyecto</div></div>'+
-  (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+nCol+' de '+COLS.length+' estaciones trabajando</div></div></div>';
+  (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+nCol+' de '+COLS.length+' estaciones trabajando</div>'+pills()+'</div></div>';
  h+='<div class="proys">';vis.forEach(function(so){h+=cuadro(so,P[so].slice(),vivo[so]||0);});for(var i=vis.length;i<4;i++)h+='<div></div>';h+='</div>';
  h+='<div class="cols">';COLS.forEach(function(col){h+=columna(col,T.filter(function(t){return col[1].indexOf(t.dep)>=0;}),now);});h+='</div>';
- h+='<div class="foot"><span>'+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · cada minuto':'Cargando…'))+(pag>1?' · proyectos '+(pg+1)+' de '+pag:'')+'</span>'+
+ h+='<div class="foot"><span>'+ctl()+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · cada minuto':'Cargando…'))+(pag>1?' · proyectos '+(pg+1)+' de '+pag:'')+(S.pausa?' · <b style="color:#F2A93B">EN PAUSA</b>':'')+'</span>'+
   '<span>Verde = START sin FIN · Amarillo = en pausa · Rojo = más lento que la meta o frena el juego</span></div>';
  document.getElementById('app').innerHTML=h;}
+function pills(){return '<div class="hoja">'+HOJAS.map(function(n,i){return '<span class="'+(S.hoja===i?'on':'')+'" onclick="verHoja('+i+')">'+(i+1)+' · '+n+'</span>';}).join('')+'</div>';}
+function ctl(){return '<span class="pctl"><button onclick="irHoja(-1)" title="Hoja anterior">◀</button><button class="'+(S.pausa?'on':'')+'" onclick="pausar()" title="'+(S.pausa?'Reanudar':'Pausar')+'">'+(S.pausa?'▶':'⏸')+'</button><button onclick="irHoja(1)" title="Hoja siguiente">▶</button></span>';}
+function renMaf(t,now,c){var pau=t.estado==='pausa',pct=t.total>0?Math.min(100,Math.floor(t.hechas*100/t.total)):0,rate='',lento=false;
+ var cr=pau?'❚❚ '+hms(now-Date.parse(t.t)):(t.inicio?hms(now-Date.parse(t.inicio)):'—');
+ if(t.hechas>0&&t.segAcum>0){var r=t.segAcum/t.hechas;rate=r<120?f(r)+' s/pz':dur(r)+'/pz';lento=t.metaSeg>0&&r>t.metaSeg*1.1;if(lento)rate+=' (meta '+(t.metaSeg<120?f(t.metaSeg)+' s':dur(t.metaSeg))+')';}
+ if(!pau&&t.inicio&&hoyMX(t.inicio)!==hoyMX(now)){rate='abierto desde '+new Date(t.inicio).toLocaleDateString('es-MX',{day:'numeric',month:'short',timeZone:'America/Mexico_City'});lento=true;}
+ return '<div class="it" style="--p:'+c+'"><div class="mid"><b>'+E(t.mo||'')+' · '+E(t.sku||'')+'</b><div style="color:#cfd6dc">'+E(t.nombre||'')+'</div><div>'+f(t.hechas)+' / '+f(t.total)+' '+uom(t.uom)+(t.paso?' · '+E(t.paso):'')+'</div>'+
+  '<div class="bar"><i style="width:'+pct+'%;background:'+c+'"></i></div></div><div class="crono'+(pau?' p':'')+'"><b>'+cr+'</b><small'+(lento?' class="lento"':'')+'>'+(pau?'en pausa':E(rate))+'</small></div></div>';}
+function renderMafesa(){
+ var now=Date.now(),T=((S.d&&S.d.trabajos)||[]).slice(),D=S.tv||{},hoyOk=D.hoyFecha===hoyMX(now),HP=hoyOk?(D.hoyPz||{}):{},rows=D.rows||[];
+ T.sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});
+ var nCol=MCOLS.filter(function(col){return T.some(function(t){return t.estado==='trabajando'&&col[1].indexOf(t.dep)>=0;});}).length;
+ var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
+ var h='<div class="top"><div><h1>MAFESA · EN VIVO</h1><div class="sub">Lo que cada estación de Mafesa trabaja en este momento · piezas procesadas hoy por estación</div></div>'+
+  (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+nCol+' de '+MCOLS.length+' estaciones trabajando</div>'+pills()+'</div></div>';
+ // KPIs
+ var EM=D.entregasMes||{},ms=EM.meses||[],cm=ms[ms.length-1]||{},pz=(cm.cu||0)+(cm.al||0),meta=cm.meta||0,pct=meta?Math.round(pz*100/meta):0,esp=meta*(EM.diasPasados||0)/(EM.diasHab||1);
+ var nota=!meta?'':(pz>=meta?'Meta cumplida':(pz>=esp?'Vamos a tiempo':'<span style="color:#ff6b5e">Vamos atrás</span>'))+' · día '+(EM.diasPasados||0)+' de '+(EM.diasHab||0)+' hábiles';
+ var hoyT=0;Object.keys(HP).forEach(function(k){hoyT+=HP[k]||0;});
+ var trabMO={};T.forEach(function(t){if(t.estado==='trabajando'&&MDEP(t.dep))trabMO[t.mo]=1;});
+ var venc=rows.filter(function(r){return r.deadline&&r.deadline<hoyMX(now);});
+ h+='<div class="kp"><div class="k"><small>Entregado en el mes vs meta</small><b>'+f(pz)+' <small>de '+f(meta)+' pz · '+pct+'%</small></b><div class="bar"><i style="width:'+Math.min(100,pct)+'%;background:#e8a33d"></i></div><i>'+nota+'</i></div>'+
+  '<div class="k"><small>MOs en proceso</small><b>'+f(rows.length)+'</b><i>'+Object.keys(trabMO).length+' trabajándose ahora</i></div>'+
+  '<div class="k"><small>Piezas procesadas hoy</small><b>'+(hoyOk?f(hoyT):'—')+'</b><i>'+(hoyOk?'en todas las estaciones':'aún sin capturas hoy')+'</i></div>'+
+  '<div class="k"><small>MOs vencidas</small><b'+(venc.length?' class="r"':'')+'>'+venc.length+'</b><i>'+E(venc.slice(0,4).map(function(r){return r.mo;}).join(' · '))+'</i></div></div>';
+ h+='<div class="cols">';
+ MCOLS.forEach(function(col){var L=T.filter(function(t){return col[1].indexOf(t.dep)>=0;}),c=col[2],hp=0;col[3].forEach(function(k){hp+=HP[k]||0;});
+  var ops=[];L.forEach(function(t){if(t.operador&&t.operador!=='Operador'&&ops.indexOf(t.operador)<0)ops.push(t.operador);});
+  var hoyH='<div class="hoy">Hoy: <b>'+(hoyOk?f(hp):'0')+'</b> pz procesadas</div>';
+  if(!L.length){var fin=S.d&&S.d.fin&&S.d.fin[col[1][0]];h+='<div class="col off"><h2>'+E(col[0])+'</h2><div class="op">—</div>'+hoyH+'<div class="nada">Sin trabajo<br>en este momento'+(fin?'<small>Último FIN: '+(hoyMX(fin)===hoyMX(now)?'':'ayer ')+hhmm(fin)+'</small>':'')+'</div></div>';return;}
+  var tr=L.filter(function(t){return t.estado==='trabajando';}).length;
+  h+='<div class="col" style="--c:'+c+'"><h2>'+E(col[0])+''+tagN(tr,L.length-tr)+'</h2><div class="op">'+E(ops.join(', ')||'—')+'</div>'+hoyH;
+  L.slice(0,5).forEach(function(t){h+=renMaf(t,now,c);});if(L.length>5)h+='<div class="mas">+ '+(L.length-5)+' más</div>';h+='</div>';});
+ h+='</div><div class="foot"><span>'+ctl()+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · cada minuto':'Cargando…'))+(S.pausa?' · <b style="color:#F2A93B">EN PAUSA</b>':'')+'</span>'+
+  '<span>Las hojas cambian cada 30 s · ◀ ⏸ ▶ o flechas del teclado · Rojo = más lento que la meta</span></div>';
+ document.getElementById('app').innerHTML=h;}
+function tagN(t,p){return '<span'+(t?'':' style="background:#f29900;color:#111"')+'>'+(t?'● '+t:'')+(p?(t?' · ':'')+'❚❚ '+p:'')+'</span>';}
+function MDEP(d){return MCOLS.some(function(c){return c[1].indexOf(d)>=0;});}
 function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).toISOString();};
  return {cnt:{'1|Sierra':73,'1|Plasma':38,'1B|Sierra':73,'1B|Plasma':40,'2|Sierra':95,'3|Sierra':108,'8|Sierra':1384,'12|Sierra':159,'20|Láser':93,'20|Doblez':60,'21|Láser':172,'21|Doblez':120,'22|Cizalla':80,'22|Doblez':80,'LP|Armado':20,'LP|Soldadura':9},
   tcnt:{'8|Sierra':52000,'1|Plasma':30000,'21|Láser':60000,'LP|Soldadura':11500},
@@ -144,6 +196,13 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
   {dep:'Router',operador:'Luis',mo:'2637 / 1',nombre:'Rack 542P0069',paso:'Router',estado:'pausa',t:a(9),hechas:40,total:412},
   {dep:'Armado 1',operador:'Arturo',mo:'2636 / 1 / 1',item:'LP',itemNom:'Low profile · 1 juego',itemPaso:'Soldadura',estado:'trabajando',inicio:a(65),hechas:9,total:417},
   {dep:'Armado 1',operador:'Arturo',mo:'2635 / 2',nombre:'Retrabajo rack BASIN',paso:'Armado y Soldadura',estado:'trabajando',inicio:a(37),hechas:84,total:656,segAcum:84*10200,metaSeg:9000},
-  {dep:'Pintura',operador:'Ricardo',mo:'2637 / 1',nombre:'Rack 542P0069',paso:'Pintura',estado:'trabajando',inicio:a(62),hechas:40,total:412}]}};}
-cargarRacks();cargar();setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);setInterval(function(){S.rot++;},15000);
+  {dep:'Pintura',operador:'Ricardo',mo:'2637 / 1',nombre:'Rack 542P0069',paso:'Pintura',estado:'trabajando',inicio:a(62),hechas:40,total:412},
+  {dep:'Corte Mafesa',operador:'Operador',mo:'MO-653',sku:'37A14323-0001',nombre:'TERM. CU 1/2 x 4 x 29',paso:'Corte',estado:'trabajando',inicio:a(42),hechas:120,total:300,segAcum:1680,metaSeg:15},
+  {dep:'Taladro / M65',operador:'Mario y Miguel',mo:'MO-422',sku:'37A9755-0004',nombre:'Soporte lateral',paso:'M65',estado:'trabajando',inicio:a(70),hechas:88,total:300,segAcum:88*48,metaSeg:35},
+  {dep:'TM-2P',operador:'Operador',mo:'MO-640',sku:'37A8812-0002',nombre:'Placa base',paso:'CNC',estado:'pausa',t:a(25),hechas:61,total:150},
+  {dep:'Doblez Mafesa',operador:'Miguel',mo:'MO-648',sku:'37A7710-0001',nombre:'Ángulo de refuerzo',paso:'Doblez',estado:'trabajando',inicio:a(55),hechas:205,total:400,segAcum:205*16,metaSeg:20}]},
+  tv:{hoyFecha:hoyMX(n),hoyPz:{'Corte':210,'Taladro':60,'M65':36,'CNC':61,'Doblez':205,'Limpieza & SQA':148},
+   entregasMes:{diasHab:23,diasPasados:5,meses:[{cu:1888,al:1160,meta:25000}]},rows:[{mo:'MO-619',deadline:'2026-12-01'},{mo:'MO-624',deadline:'2026-12-03'}].concat(new Array(12).fill({mo:'x',deadline:'2026-12-20'}))}};}
+cargarRacks();cargar();setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=30){S.cuenta=0;irHoja(1);}},1000);
+if(Q.get('hoja')==='2'){S.hoja=1;}
 </script></body></html>

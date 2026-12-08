@@ -795,7 +795,11 @@ function armarVivo(D0, F, ahora) {
      trabajando = START sin PAUSA/FIN; pausa = PAUSA de hoy; una operación IN_PROGRESS en Katana sin registro también cuenta.
    · Nunca escribe en Katana. */
 const AHORA_DEP = [['Habilitado', ['Corte Sierra', 'Doblez']], ['Láser', ['Corte Laser']], ['Router', ['Router']],
-  ['Armado 1', ['Armado y Soldadura']], ['Pintura', ['Pintura']], ['Vestido', ['Vestido', 'Colocación Dunnage']]];
+  ['Armado 1', ['Armado y Soldadura']], ['Pintura', ['Pintura']], ['Vestido', ['Vestido', 'Colocación Dunnage']],
+  // MAF8DIC (Moisés, 8-dic-2026): hoja 2 del tablero de la oficina = MAFESA
+  ['Corte Mafesa', ['Corte Mafesa']], ['Taladro / M65', ['Taladro Mafesa', 'Ø', 'M65']], ['TM-2P', ['TM-2P', 'Cuadrado Mafesa']],
+  ['Doblez Mafesa', ['Doblez Mafesa']], ['Limpieza & SQA', ['Limpieza & SQA']]];
+const AHORA_MAF = new Set(['Corte Mafesa', 'Taladro / M65', 'TM-2P', 'Doblez Mafesa', 'Limpieza & SQA']);
 function depDe(rec) { rec = (rec || '').trim(); const d = AHORA_DEP.find(x => x[1].includes(rec)); return d ? d[0] : ''; }
 function estDeRec(rec) { rec = (rec || '').trim(); return Object.values(ESTACIONES).find(e => e.recursos.includes(rec)) || null; }
 async function ahoraGuardar(env, est, row, mo, b) {
@@ -865,7 +869,7 @@ async function ahora(env, k) {
     const ops = (F.ops.get(id) || []).filter(o => depDe(o.resource_name));
     if (!ops.length) continue;
     const va = variante(mo.variant_id), pm = va && va.product_or_material || {}, plan = num(mo.planned_quantity);
-    mos.push({ id, mo: mo.order_no, sku: va && va.sku || '', nombre: pm.name || '', uom: pm.uom || '', plan, entr: num(mo.completed_quantity),
+    mos.push({ id, hoja: ops.some(o => AHORA_MAF.has(depDe(o.resource_name))) ? 'mafesa' : 'racks', mo: mo.order_no, sku: va && va.sku || '', nombre: pm.name || '', uom: pm.uom || '', plan, entr: num(mo.completed_quantity),
       deadline: (mo.production_deadline_date || '').slice(0, 10),
       ops: ops.map(o => { const est = estDeRec(o.resource_name), av = est ? leerAvance(mo.additional_info, est.etiqueta(o)) : null;
         return { paso: (o.operation_name || '').trim(), dep: depDe(o.resource_name), status: o.status, hechas: o.status === 'COMPLETED' ? plan : (av ? av.pz : 0) }; }) });
