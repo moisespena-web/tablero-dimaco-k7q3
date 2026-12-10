@@ -87,6 +87,13 @@ var VER=/[?&]ver=1/.test(location.search);if(VER){CONX=null;var stV=document.cre
 var LLAVE=(PRUEBA?'PRUEBA-':'')+P.clave;
 var PEND=[];try{PEND=JSON.parse(localStorage.getItem('dimaco_comp_pend_'+LLAVE)||'[]');}catch(e){}
 var S={cnt:{},hora:null,err:'',modal:null,sel:null,n:0,msg:'',enviando:false};
+/* PAREJA9DIC (Moisés, 9-dic-2026): en Armado 1, cada low profile armado o soldado queda a nombre de la pareja (se anota solo uno de los dos).
+   Se guarda aparte en el servidor con la llave <clave>Q, item = pareja; el conteo del low profile (LP) no cambia. */
+var PAREJAS=[['ARTH','Arturo hijo'],['SAM','Samuel'],['ARM','Armando']];
+S.quien=null;try{S.quien=localStorage.getItem('dimaco_pareja_armado1')||null;}catch(e){}S.qhoy={};
+function nomPareja(k){for(var i=0;i<PAREJAS.length;i++)if(PAREJAS[i][0]===k)return PAREJAS[i][1];return k;}
+function esLPQ(x){return EST==='armado1'&&x&&x.it==='LP';}
+function hoyMX(){var d=new Date(Date.now()-6*3600000);return d.toISOString().slice(0,10);}
 try{var g=JSON.parse(localStorage.getItem('dimaco_comp_ult_'+LLAVE)||'null');if(g)S.cnt=g;}catch(e){}
 
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -179,6 +186,7 @@ function render(){
  if(EST==='armado1'){var AR=c('LP','Armado'),SO=c('LP','Soldadura'),tile=function(t,n,col,sub){return '<div style="flex:1;background:var(--c1);border-radius:9px;padding:8px 6px;text-align:center"><div style="font-size:11.5px;color:var(--tx2);font-weight:bold;letter-spacing:.4px">'+t+'</div><div style="font-size:30px;font-weight:bold;color:'+col+'">'+f(n)+'</div><div style="font-size:11px;color:var(--tx2)">'+sub+'</div></div>';};
   h+='<div class="res"><div class="t">Low profile · '+f(P.racks)+' racks</div><div style="display:flex;gap:7px;margin-top:8px">'+
    tile('HABILITADOS',J,'#5b8def','juegos completos que llegaron de Habilitado y Láser')+tile('ARMADOS',AR,'#ffd166','por armar: '+f(Math.max(0,J-AR)))+tile('SOLDADOS',SO,'#3ecf6e','por soldar: '+f(Math.max(0,AR-SO)))+'</div>'+
+   '<div class="s" style="margin-top:7px">Hoy por pareja: '+PAREJAS.map(function(q){return '<b>'+E(q[1])+'</b> '+f(S.qhoy[q[0]+'|Armado']||0)+' arm · '+f(S.qhoy[q[0]+'|Soldadura']||0)+' sold';}).join(' &nbsp;|&nbsp; ')+'</div>'+
    '<div class="s" style="margin-top:7px">Piezas habilitadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div></div>';}
  else h+='<div class="res"><div class="t">Juegos completos de low profile</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
   '<div class="s">Piezas terminadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
@@ -215,12 +223,13 @@ function fila(x,k,p,txt,ok,cls){
 }
 function modalMas(){
  var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=(i===0&&x.sub!=='AR')?total(x)-c(x.it,p):disp(x,i),hecho=c(x.it,p);
- var nuevo=hecho+S.n,mal=S.n===0||nuevo<0||S.n>tope;
+ var nuevo=hecho+S.n,mal=S.n===0||nuevo<0||S.n>tope||(esLPQ(x)&&!S.quien);
  return '<div class="ov" onclick="if(event.target===this)cerrar()"><div class="md"><h4>Item '+E(x.it)+' · '+E(x.nm)+' x '+E(x.med)+'</h4><div class="s">'+E(p)+(x.nota?' · '+E(x.nota):'')+' · llevas '+f(hecho)+' de '+f(total(x))+(i>0?' · disponibles '+f(tope):'')+'</div>'+
+  (esLPQ(x)?'<div style="margin:10px 0 4px;font-size:13px;font-weight:bold;color:#333">¿Quién lo hizo?</div><div style="display:flex;gap:6px">'+PAREJAS.map(function(q){var on=S.quien===q[0];return '<div onclick="S.quien=\''+q[0]+'\';S.msg=\'\';render()" style="flex:1;text-align:center;padding:11px 4px;border-radius:9px;font-weight:bold;font-size:15px;'+(on?'background:#1f7a3f;color:#fff':'background:#eee;color:#222')+'">'+E(q[1])+'</div>';}).join('')+'</div>':'')+
   '<div class="cant">'+(S.n>0?'+':'')+f(S.n)+' pz</div>'+
   /* TECLADO3DIC (Moisés): se teclea la cantidad, en vez de botones +5/+10 */'<div class="pad">'+['1','2','3','4','5','6','7','8','9'].map(function(t){return '<div onclick="tec(\''+t+'\')">'+t+'</div>';}).join('')+
   '<div class="'+(S.neg?'neg on':'neg')+'" onclick="S.neg=!S.neg;S.n=-S.n;S.msg=\'\';render()">'+(S.neg?'Quitando':'Quitar')+'</div><div onclick="tec(\'0\')">0</div><div onclick="tec(\'⌫\')">⌫</div></div>'+
-  '<div class="err">'+E(S.msg||(S.n>tope?'Solo hay '+f(tope)+' disponibles para este paso':(nuevo<0?'No puede quedar en negativo':'')))+'</div>'+
+  '<div class="err">'+E(S.msg||(S.n>tope?'Solo hay '+f(tope)+' disponibles para este paso':(nuevo<0?'No puede quedar en negativo':(esLPQ(x)&&!S.quien?'Toca quién lo hizo':''))))+'</div>'+
   '<div class="go'+(mal||S.enviando?' off':'')+'" onclick="subir()">'+(S.n<0?'Corregir: quitar '+f(-S.n)+' pz':'Subir '+f(S.n)+' pz → total '+f(nuevo)+' / '+f(total(x)))+'</div><div class="cx" onclick="cerrar()">Cancelar</div></div></div>';
 }
 function abrir(k,p){if(VER)return;S.modal='mas';S.sel={x:ITEMS[k],p:p};S.n=0;S.neg=false;S.msg='';render();}
@@ -233,7 +242,11 @@ function guardaPend(){try{localStorage.setItem('dimaco_comp_pend_'+LLAVE,JSON.st
 function subir(){
  var x=S.sel.x,p=S.sel.p,i=x.ruta.indexOf(p),tope=(i===0&&x.sub!=='AR')?total(x)-c(x.it,p):disp(x,i);
  if(S.n===0||S.n>tope||c(x.it,p)+S.n<0)return;
- PEND.push({p:LLAVE,item:x.it,paso:p,n:S.n,id:Date.now()+'-'+Math.random().toString(36).slice(2,8)});guardaPend();
+ if(esLPQ(x)&&!S.quien)return;
+ var idb=Date.now()+'-'+Math.random().toString(36).slice(2,8);
+ PEND.push({p:LLAVE,item:x.it,paso:p,n:S.n,id:idb});
+ if(esLPQ(x)){PEND.push({p:LLAVE+'Q',item:S.quien,paso:p,n:S.n,id:idb+'q'});S.qhoy[S.quien+'|'+p]=(S.qhoy[S.quien+'|'+p]||0)+S.n;try{localStorage.setItem('dimaco_pareja_armado1',S.quien);}catch(e){}}
+ guardaPend();
  S.modal=null;S.sel=null;render();enviar();
 }
 function enviar(){
@@ -241,7 +254,7 @@ function enviar(){
  fetch(WORKER+'/comp',{method:'POST',headers:{'Content-Type':'application/json','X-Tablet':CONX.codigo},body:JSON.stringify(e)})
  .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
  .then(function(o){S.enviando=false;
-   if(o.st===200&&o.j.ok){PEND.shift();guardaPend();if(o.j.cnt){if(e.p===LLAVET)S.tcnt=o.j.cnt;else S.cnt=o.j.cnt;}S.err='';render();enviar();}
+   if(o.st===200&&o.j.ok){PEND.shift();guardaPend();if(o.j.cnt){if(e.p===LLAVET)S.tcnt=o.j.cnt;else if(e.p!==LLAVE+'Q')S.cnt=o.j.cnt;}S.err='';render();enviar();}
    else if(o.st>=400&&o.st<500){PEND.shift();guardaPend();S.err='No se guardó: '+(o.j.error||o.st);render();enviar();}
    else{S.err='Sin red, reintento';render();}})
  .catch(function(){S.enviando=false;S.err='Sin red, reintento';render();});
@@ -250,6 +263,7 @@ function cargar(){
  fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVE),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
   if(j.ok){S.cnt=j.cnt||{};S.err='';S.hora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});try{localStorage.setItem('dimaco_comp_ult_'+LLAVE,JSON.stringify(S.cnt));}catch(e){}}
   else S.err='Servidor: '+(j.error||'error');render();}).catch(function(){S.err='Sin red';render();});
+ if(EST==='armado1')fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVE+'Q')+'&d='+hoyMX(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.items){var q={};j.items.forEach(function(i){q[i.it+'|'+i.paso]=(q[i.it+'|'+i.paso]||0)+i.pz;});PEND.forEach(function(e){if(e.p===LLAVE+'Q')q[e.item+'|'+e.paso]=(q[e.item+'|'+e.paso]||0)+e.n;});S.qhoy=q;render();}}).catch(function(){});
  enviar();
 }
 render();cargar();setInterval(cargar,30000);crCargar();setInterval(crCargar,120000);cargarT();setInterval(cargarT,60000);
