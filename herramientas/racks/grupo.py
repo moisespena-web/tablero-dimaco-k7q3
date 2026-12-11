@@ -42,3 +42,5 @@ runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'visita_
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'visita_vw38.py'))
 # 8-dic-2026 (Moisés): paso 7 — alarma con sirena a las 8:00 "Mario, no olvides darle play a los procesos" (alarma_play.py)
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alarma_play.py'))
+# 10-dic-2026 (Moisés): paso 7b — fanfarria y voz al prender el TV: 113 racks de Grupo Antolin (alarma_antolin.py)
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alarma_antolin.py'))
