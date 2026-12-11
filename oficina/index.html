@@ -236,9 +236,9 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
 function renderEst(){var now=Date.now(),fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
  var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · ESTACIONES EN VIVO</h1><div class="sub">Lo mismo que ve cada operador en su teléfono · solo ver, aquí no se mueve nada</div></div></div>'+
   '<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div><div id="estph" style="flex:1;min-height:0;margin-top:1.2vh"></div>'+
-  '<div class="foot"><span>'+ctl()+(S.pausa?' <b style="color:#F2A93B">EN PAUSA</b>':' Pausa ⏸ para quedarte en esta hoja')+'</span><span>Toca una tarjeta para ver su detalle o su BOM</span></div>';
+  '<div class="foot"><span>'+ctl()+(S.pausa?' <b style="color:#F2A93B">EN PAUSA</b>':' Esta hoja dura 3 min y se queda mientras la uses · ⏸ para dejarla fija')+'</span><span>Toca una tarjeta para ver su detalle o su BOM</span></div>';
  document.getElementById('app').innerHTML=h;
- var fr=document.getElementById('estfr');if(!fr){fr=document.createElement('iframe');fr.id='estfr';fr.src='../estaciones-racks/?v='+Date.now();fr.style.cssText='position:fixed;border:0;background:#0b0f13;z-index:5';document.body.appendChild(fr);}
+ var fr=document.getElementById('estfr');if(!fr){fr=document.createElement('iframe');fr.id='estfr';fr.src='../estaciones-racks/?v='+Date.now();fr.style.cssText='position:fixed;border:0;background:#0b0f13;z-index:5';fr.addEventListener('load',function(){var w=fr.contentWindow,uso=function(){S.cuenta=0;};try{['pointerdown','wheel','touchstart','keydown'].forEach(function(ev){w.addEventListener(ev,uso,true);});[].forEach.call(w.document.querySelectorAll('iframe'),function(i){var pon=function(){try{['pointerdown','wheel','touchstart','keydown'].forEach(function(ev){i.contentWindow.addEventListener(ev,uso,true);});}catch(e){}};pon();i.addEventListener('load',pon);});}catch(e){}});document.body.appendChild(fr);}
  var r=document.getElementById('estph').getBoundingClientRect();fr.style.left=r.left+'px';fr.style.top=r.top+'px';fr.style.width=r.width+'px';fr.style.height=r.height+'px';fr.style.display='block';}
 function MDEP(d){return MCOLS.some(function(c){return c[1].indexOf(d)>=0;});}
 function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).toISOString();};
@@ -267,6 +267,6 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
   {dep:'Doblez Mafesa',operador:'Miguel',mo:'MO-648',sku:'37A7710-0001',nombre:'Ángulo de refuerzo',paso:'Doblez',estado:'trabajando',inicio:a(55),hechas:205,total:400,segAcum:205*16,metaSeg:20}]},
   tv:{hoyFecha:hoyMX(n),hoyPz:{'Corte':210,'Taladro':60,'M65':36,'CNC':61,'Doblez':205,'Limpieza & SQA':148},
    entregasMes:{diasHab:23,diasPasados:5,meses:[{cu:1888,al:1160,meta:25000}]},rows:[{mo:'MO-619',deadline:'2026-12-01'},{mo:'MO-624',deadline:'2026-12-03'}].concat(new Array(12).fill({mo:'x',deadline:'2026-12-20'}))}};}
-cargarRacks();cargar();cargarAyer();setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=30){S.cuenta=0;irHoja(1);}},1000);
+cargarRacks();cargar();cargarAyer();setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=(S.hoja===3?180:30)){S.cuenta=0;irHoja(1);}   /* ESTHOJA10DIC: la hoja Estaciones dura 3 min y se queda mientras la uses */},1000);
 if(Q.get('hoja')==='2'){S.hoja=1;}if(Q.get('hoja')==='3'){S.hoja=2;}if(Q.get('hoja')==='4'){S.hoja=3;}
 </script></body></html>
