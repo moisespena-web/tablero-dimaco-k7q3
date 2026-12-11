@@ -104,7 +104,7 @@ function cargar(){
   fetch(WORKER+'/comp?p='+BOM.clave,{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}),
   fetch(WORKER+'/comp?p='+BOM.clave+'T',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}),
   fetch(WORKER+'/tablero',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;})])
- .then(function(a){if(!a[0].ok)throw new Error(a[0].error||'error');S.d=a[0];if(a[1]&&a[1].ok)S.cnt=a[1].cnt||{};if(a[2]&&a[2].ok)S.tcnt=a[2].cnt||{};if(a[3]&&a[3].datos)S.tv=a[3].datos;
+ .then(function(a){if(!a[0].ok)throw new Error(a[0].error||'error');S.d=a[0];if(S.d.mos&&S.d.mos.length){var abiertas={};S.d.mos.forEach(function(m){abiertas[m.mo]=1;});S.d.trabajos=(S.d.trabajos||[]).filter(function(t){return t.item||abiertas[t.mo];});}   /* CERRADA10DIC: sin START viejos de MOs ya terminadas (2637 / 1) */if(a[1]&&a[1].ok)S.cnt=a[1].cnt||{};if(a[2]&&a[2].ok)S.tcnt=a[2].cnt||{};if(a[3]&&a[3].datos)S.tv=a[3].datos;
   S.ok=new Date();S.err=a[0].falla?'Katana tardó; datos de hace unos minutos':'';render();})
  .catch(function(){S.err='Sin conexión con el servidor'+(S.ok?' · último dato '+hhmm(S.ok):'');render();});}
 // ---- D2UC (mismas cuentas que la pantalla BOM) ----
