@@ -77,7 +77,7 @@ var BOM={so:'2636',clave:'2636LP',racks:417,items:[
 var S={d:null,cnt:{},tcnt:{},ok:null,err:'',so:{},cli:{},rot:0,hoja:0,pausa:false,tv:null};
 // MAF8DIC: hoja 2 = MAFESA (columnas = estaciones Mafesa del worker; KPIs del Tablero TV Mafesa, GET /tablero)
 var MCOLS=[['Corte',['Corte Mafesa'],'#e8a33d',['Corte']],['Taladro / M65',['Taladro / M65'],'#5b8def',['Taladro','M65']],['TM-2P (CNC)',['TM-2P'],'#ab47bc',['CNC']],['Doblez',['Doblez Mafesa'],'#26a69a',['Doblez']],['Limpieza & SQA',['Limpieza & SQA'],'#ef5350',['Limpieza & SQA']]];
-var HOJAS=['Racks','Mafesa','D2UC dibujos'];
+var HOJAS=['Racks','Mafesa','D2UC dibujos','Estaciones'];
 function irHoja(n){S.hoja=(S.hoja+n+HOJAS.length)%HOJAS.length;S.cuenta=0;render();}
 function verHoja(i){S.hoja=i;S.cuenta=0;render();}
 function pausar(){S.pausa=!S.pausa;render();}
@@ -145,7 +145,7 @@ function columna(col,lista,now){lista=lista.filter(function(t){return t.item||!l
  if(lista.length>MAX)h+='<div class="mas">+ '+(lista.length-MAX)+' más</div>';
  return h+'</div>';}
 function RDEP(d){return COLS.some(function(c){return c[1].indexOf(d)>=0;});}
-function render(){if(S.hoja===1)return renderMafesa();if(S.hoja===2)return renderD2UC();
+function render(){var fr0=document.getElementById('estfr');if(fr0&&S.hoja!==3)fr0.style.display='none';if(S.hoja===1)return renderMafesa();if(S.hoja===2)return renderD2UC();if(S.hoja===3)return renderEst();
  var now=Date.now(),T=(S.d&&S.d.trabajos)||[],M=(S.d&&S.d.mos)||[];
  T.sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});
  // proyectos: todos los que tienen MOs abiertas de racks; primero los que tienen trabajo ahora, luego por entrega
@@ -231,6 +231,15 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
  h+='<div class="foot"><span>'+ctl()+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · cada minuto':'Cargando…'))+(S.pausa?' · <b style="color:#F2A93B">EN PAUSA</b>':'')+'</span>'+
   '<span>Verde = se está trabajando ahora · Rojo = el item que frena el juego</span></div>';
  document.getElementById('app').innerHTML=h;}
+/* ESTHOJA10DIC (Moy, 10-dic-2026): hoja 4 = las 5 estaciones de racks tal cual las ven Mario, Luis, Arturo y Ricardo (liga estaciones-racks, modo solo ver).
+   El iframe vive fuera de #app para no recargarse cada segundo; se acomoda sobre el hueco de la hoja. */
+function renderEst(){var now=Date.now(),fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
+ var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · ESTACIONES EN VIVO</h1><div class="sub">Lo mismo que ve cada operador en su teléfono · solo ver, aquí no se mueve nada</div></div></div>'+
+  '<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div><div id="estph" style="flex:1;min-height:0;margin-top:1.2vh"></div>'+
+  '<div class="foot"><span>'+ctl()+(S.pausa?' <b style="color:#F2A93B">EN PAUSA</b>':' Pausa ⏸ para quedarte en esta hoja')+'</span><span>Toca una tarjeta para ver su detalle o su BOM</span></div>';
+ document.getElementById('app').innerHTML=h;
+ var fr=document.getElementById('estfr');if(!fr){fr=document.createElement('iframe');fr.id='estfr';fr.src='../estaciones-racks/?v='+Date.now();fr.style.cssText='position:fixed;border:0;background:#0b0f13;z-index:5';document.body.appendChild(fr);}
+ var r=document.getElementById('estph').getBoundingClientRect();fr.style.left=r.left+'px';fr.style.top=r.top+'px';fr.style.width=r.width+'px';fr.style.height=r.height+'px';fr.style.display='block';}
 function MDEP(d){return MCOLS.some(function(c){return c[1].indexOf(d)>=0;});}
 function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).toISOString();};
  return {cnt:{'1|Sierra':73,'1|Plasma':38,'1B|Sierra':73,'1B|Plasma':40,'2|Sierra':95,'3|Sierra':108,'8|Sierra':1384,'12|Sierra':159,'20|Láser':93,'20|Doblez':60,'21|Láser':172,'21|Doblez':120,'22|Cizalla':80,'22|Doblez':80,'LP|Armado':20,'LP|Soldadura':9},
@@ -259,5 +268,5 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
   tv:{hoyFecha:hoyMX(n),hoyPz:{'Corte':210,'Taladro':60,'M65':36,'CNC':61,'Doblez':205,'Limpieza & SQA':148},
    entregasMes:{diasHab:23,diasPasados:5,meses:[{cu:1888,al:1160,meta:25000}]},rows:[{mo:'MO-619',deadline:'2026-12-01'},{mo:'MO-624',deadline:'2026-12-03'}].concat(new Array(12).fill({mo:'x',deadline:'2026-12-20'}))}};}
 cargarRacks();cargar();cargarAyer();setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=30){S.cuenta=0;irHoja(1);}},1000);
-if(Q.get('hoja')==='2'){S.hoja=1;}if(Q.get('hoja')==='3'){S.hoja=2;}
+if(Q.get('hoja')==='2'){S.hoja=1;}if(Q.get('hoja')==='3'){S.hoja=2;}if(Q.get('hoja')==='4'){S.hoja=3;}
 </script></body></html>
