@@ -38,5 +38,7 @@ runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'madre_u
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bom_vivo.py'))
 # 8-dic-2026 (Moisés): paso 6 — hoja VISITA D2UC para la visita del cliente de USA (visita_d2uc.py)
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'visita_d2uc.py'))
+# 10-dic-2026 (Moisés): paso 6b — hoja BASE VW38 · ANTOLIN con dibujos y avance del BOM (visita_vw38.py)
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'visita_vw38.py'))
 # 8-dic-2026 (Moisés): paso 7 — alarma con sirena a las 8:00 "Mario, no olvides darle play a los procesos" (alarma_play.py)
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alarma_play.py'))

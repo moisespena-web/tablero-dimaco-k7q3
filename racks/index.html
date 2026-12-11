@@ -945,6 +945,28 @@ function visPagina(){var P=window.PIEZAS||{},cnt=BOMC[VIS.clave]||{},R=VIS.racks
   '<div class="p" style="flex:1"><div class="pt">Low profile (floor) <span>· sub-assembly 01</span></div>'+img('2636LP01','big')+
   '<div class="kp"><div>Complete kits<b>'+nf(J)+'</b>of '+nf(R)+'</div><div>Assembled<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>of '+nf(R)+'</div><div>Welded<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>of '+nf(R)+'</div></div></div></div>'+
   '<div class="p"><div class="pt">Components in process · Fabrication (Mario) <span>· live from the shop floor</span></div><div class="gr">'+cards+'</div></div></div>';}
+/* VW38LP10DIC: hoja de la base VW38 (ver herramientas/racks/visita_vw38.py) */
+var VW={clave:'2639LP1',racks:11,mo:'2639 / LP / 1',items:[
+ ['3','PTR 2" x 2" verde','92"',5,['Sierra'],'2639LP01D'],['4','PTR 2" x 2" verde','53"',2,['Sierra'],'2639LP01D'],
+ ['5','PTR 2" x 2" verde','11 3/4"',15,['Sierra'],'2639LP01D'],['6','PTR 2" x 2" verde','2 1/2"',16,['Sierra'],'2639LP01D'],
+ ['22','Solera 3/16" x 2"','11 3/4"',2,['Cizalla'],'2639LP01D'],['23','Solera 1/2" x 2"','49 13/16" · 2 dobleces 45°',4,['Sierra','Doblez'],'2639SL23']]},VWNOW={};
+function vwAhora(){var x=new XMLHttpRequest();x.open('GET',BOMW+'/ahora?_='+Date.now());x.timeout=30000;
+ x.onload=function(){try{var j=JSON.parse(x.responseText);if(!j||!j.ok)return;var n={};
+  (j.trabajos||[]).forEach(function(t){if(t.estado==='trabajando'&&t.item&&t.compKey===VW.clave)n[t.item]=1;});VWNOW=n;}catch(e){}};x.send();}
+vwAhora();setInterval(vwAhora,60000);
+function vwPagina(){var P=window.PIEZAS||{},cnt=BOMC[VW.clave]||{},R=VW.racks,b=null;
+ BOMV.forEach(function(x){if(x.clave===VW.clave)b=x;});
+ var J=b?(bomJuegos(b,cnt,'Corte')||0):0;b&&(J=Math.min(J,bomJuegos(b,cnt,'Doblez')||0));
+ var img=function(k,c){return P[k]?'<img class="'+c+'" src="'+P[k]+'">':'<div class="'+c+'"></div>';};
+ var cards=VW.items.map(function(x){var t=x[3]*R,l=cnt[x[0]+'|'+x[4][x[4].length-1]]||0,pct=Math.min(100,Math.floor(l*100/t)),now=!!VWNOW[x[0]];
+  return '<div class="c'+(now?' now':'')+'">'+img(x[5],'')+'<div class="h"><b>Item '+x[0]+'</b> '+esc(x[1])+' · '+esc(x[2])+'</div>'+
+   '<div class="r">'+x[4].join(' → ')+' · '+x[3]+' por rack'+(now?' · <span class="live">● TRABAJANDO AHORA</span>':'')+'</div>'+
+   '<div class="vbar"><i style="width:'+Math.max(2,pct)+'%"></i></div><div class="n"><b>'+nf(l)+'</b> de '+nf(t)+' pz ('+pct+'%)</div></div>';}).join('');
+ return '<div class="vt">VW38 INTERCOMPANY · BASE LOW PROFILE<small>Antolin Tlaxcala · SO 2639 · MO '+VW.mo+' · lote de '+nf(R)+' bases · solo PTR 2" y soleras (el metal va después)</small></div>'+
+  '<div class="vz"><div class="izq"><div class="p" style="flex:1.1"><div class="pt">Base low profile VW38 <span>· isométrico (hoja 5)</span></div>'+img('2639LP01','big')+'</div>'+
+  '<div class="p" style="flex:1"><div class="pt">Cotas de la base <span>· hoja 6 del plano</span></div>'+img('2639LP01D','big')+
+  '<div class="kp"><div>Juegos completos<b>'+nf(J)+'</b>de '+nf(R)+'</div><div>Armados<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>de '+nf(R)+'</div><div>Soldados<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>de '+nf(R)+'</div></div></div></div>'+
+  '<div class="p"><div class="pt">Items de la base · Habilitado (Mario) <span>· en vivo del piso</span></div><div class="gr">'+cards+'</div></div></div>';}
 function render(D){try{bomAplica(D);}catch(e){}try{setOps(D);LEYT=leyCli(D);}catch(e){}try{renderMat(D);}catch(e){}try{render0(D);}catch(e){}try{checarLimp();}catch(e){}}
 /* ---------- 15-oct-2026 (Moisés): página de producción ORDEN DE ATAQUE ---------- */
 function rkSO(r){return String(r.so||"").split(" · ")[0];}
@@ -1078,10 +1100,11 @@ function render0(D){
   c2.forEach(function(c,i){bloques.push(["POR ARRANCAR"+(c2.length>1?" · "+(i+1)+"/"+c2.length:""),c]);});
   $("pages").className="";
   }
-  bloques.push(["VISITA D2UC",null,"vis"]);if(CAL)bloques.push(["CALIDAD RACKS",null,"cal"]);
+  bloques.push(["VISITA D2UC",null,"vis"]);bloques.push(["BASE VW38 · ANTOLIN",null,"vw"]);if(CAL)bloques.push(["CALIDAD RACKS",null,"cal"]);
   if(D.entregasMes&&D.entregasMes.meses&&D.entregasMes.meses.length)bloques.push(["ENTREGAS POR MES",null,"mes"]);
   if(pagina>=bloques.length)pagina=0;
   $("pages").innerHTML=bloques.map(function(b,i){
+    if(b[2]==="vw"){var hw="";try{hw=vwPagina();}catch(e){}return '<div class="page prk pvis'+(i===pagina?" on":"")+'">'+hw+'</div>';}
     if(b[2]==="vis"){var hv="";try{hv=visPagina();}catch(e){}return '<div class="page prk pvis'+(i===pagina?" on":"")+'">'+hv+'</div>';}
       if(b[2]==="cal"){var hc="";try{hc=renderCal(CAL,$("pages").clientHeight);}catch(e){}return '<div class="page pcal'+(i===pagina?" on":"")+'">'+hc+'</div>';}
     if(b[2]==="rk"){var hr="";try{hr=rkPagina(b,D);}catch(e){}return '<div class="page prk'+(i===pagina?" on":"")+'">'+hr+'</div>';}
