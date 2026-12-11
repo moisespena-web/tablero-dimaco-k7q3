@@ -7,15 +7,15 @@
 .c{position:relative;overflow:hidden;border-radius:10px;border-top:6px solid var(--c);background:#000}
 .c iframe{position:absolute;top:0;left:0;border:0;width:calc(100%/.82);height:calc(100%/.82);transform:scale(.82);transform-origin:0 0}
 </style></head><body><div class="g">
-<div class="c" style="--c:#1a73e8"><iframe src="../app-habilitado/?ver=1" data-v></iframe></div>
-<div class="c" style="--c:#f57c00"><iframe src="../app-laser/?ver=1" data-v></iframe></div>
-<div class="c" style="--c:#e53935"><iframe src="../app-armado1/?ver=1" data-v></iframe></div>
-<div class="c" style="--c:#43a047"><iframe src="../app-pintura/?ver=1" data-v></iframe></div>
-<div class="c" style="--c:#00897b"><iframe src="../app-vestido/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#1a73e8"><iframe data-src="../app-habilitado/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#f57c00"><iframe data-src="../app-laser/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#e53935"><iframe data-src="../app-armado1/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#43a047"><iframe data-src="../app-pintura/?ver=1" data-v></iframe></div>
+<div class="c" style="--c:#00897b"><iframe data-src="../app-vestido/?ver=1" data-v></iframe></div>
 </div>
 <script>
 /* bajar despacio cada estación que no quepa; al llegar abajo espera y regresa arriba */
-[].forEach.call(document.querySelectorAll('iframe[data-v]'),function(f){f.src=f.getAttribute('src')+'&v='+Date.now();});   /* versión nueva de cada estación al recargar */
+[].forEach.call(document.querySelectorAll('iframe[data-v]'),function(f,i){var u=f.getAttribute('data-src')+'&v='+Date.now();setTimeout(function(){f.src=u;},i*4000);});   /* REINTENTO10DIC: una estación cada 4 s para no saturar Katana */   /* versión nueva de cada estación al recargar */
 var F=[].slice.call(document.querySelectorAll('iframe')),P=F.map(function(){return {y:0,w:12};});
 /* si tocas una estación, deja de bajar sola por 2 min */
 F.forEach(function(f,i){f.addEventListener('load',function(){P[i]={y:0,w:12};try{['pointerdown','wheel','touchstart','keydown'].forEach(function(ev){f.contentWindow.addEventListener(ev,function(){P[i].toque=Date.now();},true);});}catch(e){}});});

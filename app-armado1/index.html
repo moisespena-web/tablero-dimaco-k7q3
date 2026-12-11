@@ -441,7 +441,8 @@ function porRack(m){var s=String(m.mo).split(' / ');if(s.length<3)return 0;var r
 function rackTag(m){var n=porRack(m);return n?' <b class="pill" style="background:#2E4A66;color:#EAF1F9">'+fmtN(n)+' '+uomTxt(m)+' por rack</b>':'';}
 function cargarColaR(){if(!enLinea())return;
  Promise.all([conTiempoR(api('GET','/cola'),50000,{ok:false,error:'el servidor tardó demasiado'}),conTiempoR(racksJSON(),8000,null)]).then(function(res){var c=res[0],d=res[1];
-  if(!c||!c.ok){S.sync='err';S.conxMsg=(c&&c.error)||'Sin respuesta del servidor';if(!S.modal)render();return;}
+  if(!c||!c.ok){S.sync='err';if(VER)setTimeout(cargarColaR,20000);   /* REINTENTO10DIC: en solo ver reintenta en 20 s */
+ S.conxMsg=(c&&c.error)||'Sin respuesta del servidor';if(!S.modal)render();return;}
   var rows=(d&&d.datos&&d.datos.rows)||[],pos={};llenarPlan(rows);rows.forEach(function(r,i){pos[r.mo]=i;});
   var selMo=S.mos[S.sel]&&S.mos[S.sel].mo;S.mos.forEach(function(m){S.stK[m.mo]=m.st;});
   var lista=c.mos.map(function(k){var i=pos[k.mo]!=null?pos[k.mo]:-1,m=mapaR(k,i>=0?rows[i]:null,i);m.st=Object.assign(nuevo(),S.stK[k.mo]||{});
@@ -450,7 +451,7 @@ function cargarColaR(){if(!enLinea())return;
   lista.forEach(pendEnt);S.mos=lista;var ni=-1;lista.forEach(function(m,i){if(m.mo===selMo)ni=i;});
   if(ni<0){S.sel=0;if(S.pantalla==='detalle'&&!S.modal)S.pantalla='lista';}else S.sel=ni;
   S.katHora=Date.now();guardarEnv();S.sync=S.cola.length?'pend':'ok';S.conxMsg='';if(!S.modal)render();guardar();if(S.cola.length)enviarCola();})
- .catch(function(){S.sync='err';S.conxMsg='Sin conexión';if(!S.modal)render();});}
+ .catch(function(){S.sync='err';S.conxMsg='Sin conexión';if(VER)setTimeout(cargarColaR,20000);if(!S.modal)render();});}
 racksJSON().then(function(d){llenarPlan(d&&d.datos&&d.datos.rows);if(!S.modal)render();});setTimeout(cargarColaR,1500);setInterval(function(){if(enLinea()&&!S.modal)cargarColaR();},120000);
 cargar();if(PA.ult==null){PA.ult=Date.now();guardarPA();}render();leerAviso();setInterval(leerAviso,15000);vigilar();setInterval(function(){vigilar();var p=document.querySelector('.par b');if(p)p.textContent='⛔ ARMADO Y SOLDADURA 1 PARADO · '+durTxt(paradaMs());},20000);wake();
 /* logo: el mismo del tablero de TV */
