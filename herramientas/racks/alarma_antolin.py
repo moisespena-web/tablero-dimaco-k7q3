@@ -8,7 +8,7 @@ def rep(old, new):
     assert s.count(old) == 1, ('NO ENCONTRADO/UNICO', old[:70]); s = s.replace(old, new)
 rep('''  if(hm==="08:00"&&LS.get("ev-play")!==k){''',
 '''  if(hoy<=ANT_HASTA&&LS.get("ev-antolin")!==hoy&&ac()&&ac().state==="running"){LS.set("ev-antolin",hoy);   /* ANTOLIN10DIC: al prender la TV, 1 vez al día */
-    evento("terminada",ANT_TXT,90);setTimeout(function(){sonar("terminada");},2200);
+    sonar("terminada");setTimeout(function(){sonar("terminada");},2200);   /* el texto va en el recuadro de AVISO (racksaviso / racks/aviso.json) */
     setTimeout(function(){try{var u=new SpeechSynthesisUtterance(ANT_VOZ);u.lang="es-MX";u.rate=0.95;u.volume=1;
       var v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^es/i.test(x.lang);});if(v.length)u.voice=v[0];speechSynthesis.speak(u);}catch(e){}},4300);}
   if(hm==="08:00"&&LS.get("ev-play")!==k){''')
