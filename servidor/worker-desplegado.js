@@ -108,6 +108,16 @@ export default {
       return json({ ok: true, cnt: s.cnt, log: (s.log || []).slice(0, 40) });
     }
 
+    // --- RESUMEN10DIC (Moy, 10-dic-2026): hoja 5 del tablero de su oficina, lo que hizo cada colaborador en el día (solo lectura) ---
+    if (req.method === 'GET' && ruta === '/resumen') {
+      if (!env.TV) return json({ ok: false, error: 'sin KV' }, 500);
+      const q = String(url.searchParams.get('d') || ''), d = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : horaMX(new Date()).iso;
+      const [dia, s, sT] = await Promise.all([env.TV.get('dia:' + d, 'json'), env.TV.get('comp:2636LP', 'json'), env.TV.get('comp:2636LPT', 'json')]);
+      const comp = {};
+      const sumar = (log, campo) => { for (const x of log || []) { if (!x.t || horaMX(new Date(x.t)).iso !== d) continue; const k = x.it + '|' + x.paso; comp[k] = comp[k] || { it: x.it, paso: x.paso, est: x.est, pz: 0, seg: 0 }; comp[k][campo] += x.n || 0; } };
+      sumar(s && s.log, 'pz'); sumar(sT && sT.log, 'seg');
+      return json({ ok: true, fecha: d, dia: dia || {}, comp: Object.values(comp), cnt: (s && s.cnt) || {} });
+    }
     // --- AYER8DIC (Moisés, 8-dic-2026): piezas procesadas por estación MAFESA el día inmediato anterior (hoja 2 del tablero de la oficina) ---
     if (req.method === 'GET' && ruta === '/ayer') {
       try { return json(await ayerKatana(env)); } catch (e) { return json({ ok: false, error: String(e && e.message || e) }, 502); }
@@ -487,7 +497,7 @@ async function evento(k, est, env, b) {
       const nv = { ops: prev.ops.includes(operador) ? prev.ops : prev.ops.concat(operador), pz: total, total, fecha: fechaMX(new Date()), seg: Math.max(prev.seg, num(row.total_actual_time)) };
       await k.patch('/manufacturing_orders/' + mo.id, { additional_info: escribirAvance(mo.additional_info, etq, nv) });
       fotoVencida();
-      await sumarHoy(env, est, nv.pz - prev.pz);   // HOYPZ
+      await sumarHoy(env, est, nv.pz - prev.pz, mo, 0);   // HOYPZ + RESUMEN10DIC
       return { ok: true, repetido: true, mo: mo.order_no, op: resumen(row, nv) };
     }
     return { ok: true, repetido: true, mo: mo.order_no, op: resumen(row, null) };
@@ -553,7 +563,7 @@ async function evento(k, est, env, b) {
   if (suma && (seg > 0 || pzLapso > 0 || b.accion === 'completar')) {
     await k.patch('/manufacturing_orders/' + mo.id, { additional_info: escribirAvance(mo.additional_info, etq, nuevo) });
     fotoVencida();
-    await sumarHoy(env, est, nuevo.pz - prev.pz);   // HOYPZ
+    await sumarHoy(env, est, nuevo.pz - prev.pz, mo, nuevo.seg - prev.seg);   // HOYPZ + RESUMEN10DIC
   }
   await ahoraGuardar(env, est, row, mo, b);   // AHORA8DIC
   return { ok: true, mo: mo.order_no, op: resumen(despues, nuevo) };
@@ -571,14 +581,26 @@ function resumen(r, av) {
    El contador arranca en 0 cada día; los días anteriores al 14-oct-2026 no existen (antes nadie guardaba el dato por día).
    Lectura y escritura no son atómicas en KV: con capturas simultáneas de dos estaciones podría perderse un lapso (raro). */
 const HOY_COL = { 'Corte': 'Corte', 'Taladro': 'Taladro', 'M65': 'M65', 'TM-2P': 'CNC', 'Doblez': 'Doblez', 'Limpieza & SQA': 'Limpieza & SQA' };
-async function sumarHoy(env, est, n) {
-  n = Math.round(n || 0);
-  if (!env || !env.TV || !(n > 0)) return;
+async function sumarHoy(env, est, n, mo, seg) {
+  n = Math.round(n || 0); seg = Math.max(0, Math.round(seg || 0));
+  if (!env || !env.TV || !(n > 0 || seg > 0)) return;
   try {
-    const key = 'hoy:' + horaMX(new Date()).iso;
-    const cur = (await env.TV.get(key, 'json')) || {};
-    cur[est.nombre] = (cur[est.nombre] || 0) + n;
-    await env.TV.put(key, JSON.stringify(cur), { expirationTtl: 400 * 86400 });
+    const iso = horaMX(new Date()).iso;
+    if (n > 0) {
+      const key = 'hoy:' + iso;
+      const cur = (await env.TV.get(key, 'json')) || {};
+      cur[est.nombre] = (cur[est.nombre] || 0) + n;
+      await env.TV.put(key, JSON.stringify(cur), { expirationTtl: 400 * 86400 });
+    }
+    // RESUMEN10DIC (Moy, 10-dic-2026): hoja 5 del tablero de su oficina = lo que hizo cada colaborador en el día.
+    // Además del total por estación, se guarda por MO (piezas y segundos del lapso) en dia:AAAA-MM-DD.
+    if (mo && mo.order_no) {
+      const kd = 'dia:' + iso, d = (await env.TV.get(kd, 'json')) || {};
+      const e = d[est.nombre] = d[est.nombre] || {}, va = variante(mo.variant_id), pm = va && va.product_or_material || {};
+      const m = e[mo.order_no] = e[mo.order_no] || { pz: 0, seg: 0, sku: va && va.sku || '', nombre: pm.name || '' };
+      m.pz += Math.max(0, n); m.seg += seg;
+      await env.TV.put(kd, JSON.stringify(d), { expirationTtl: 400 * 86400 });
+    }
   } catch (e) {}
 }
 /* HOYK (14-oct-2026, Moisés: "que Katana sea la única verdad"): las piezas de HOY salen de Katana, no de un contador aparte.
