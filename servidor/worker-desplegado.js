@@ -184,6 +184,20 @@ export default {
       await env.TV.put(key, JSON.stringify(s));
       return json({ ok: true, cnt: s.cnt });
     }
+    // SYNC10DIC (Moisés, 10-dic-2026): el teléfono dice qué items tiene corriendo de verdad; se quitan del tablero los que ya no
+    // (pausas o fines que no llegaron). Solo items de esta estación y de esa llave del BOM.
+    if (req.method === 'POST' && ruta === '/ahora/sync') {
+      let b = {}; try { b = await req.json(); } catch (e) { return json({ ok: false, error: 'JSON inválido' }, 400); }
+      const ck = String(b.compKey || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+      if (!ck || !Array.isArray(b.corriendo) || !env.TV) return json({ ok: false, error: 'Datos inválidos' }, 400);
+      const vivos = new Set(b.corriendo.slice(0, 200).map(x => String(x)));
+      const deps = new Set(est.recursos.map(r => depDe(r)).filter(Boolean));
+      const s = (await env.TV.get('ahora', 'json')) || { rows: {}, fin: {} };
+      let n = 0;
+      for (const [kk, v] of Object.entries(s.rows || {})) if (v.item && v.compKey === ck && deps.has(v.dep) && !vivos.has(v.item + '|' + v.itemPaso)) { delete s.rows[kk]; n++; }
+      if (n) await env.TV.put('ahora', JSON.stringify(s));
+      return json({ ok: true, quitados: n });
+    }
     // LIBRE8DIC (Moisés, 8-dic-2026): item del BOM sin operación propia en Katana (p. ej. Láser: la madre no tiene paso de láser).
     // Solo avisa al tablero de la oficina y a la vista "solo ver" qué item corre; no toca Katana.
     if (req.method === 'POST' && ruta === '/ahora/item') {
