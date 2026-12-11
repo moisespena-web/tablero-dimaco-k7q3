@@ -93,7 +93,7 @@ var BOM={so:'2636',clave:'2636LP',racks:417,items:[
 var S={d:null,cnt:{},tcnt:{},ok:null,err:'',so:{},cli:{},rot:0,hoja:0,pausa:false,tv:null};
 // MAF8DIC: hoja 2 = MAFESA (columnas = estaciones Mafesa del worker; KPIs del Tablero TV Mafesa, GET /tablero)
 var MCOLS=[['Corte',['Corte Mafesa'],'#e8a33d',['Corte']],['Taladro / M65',['Taladro / M65'],'#5b8def',['Taladro','M65']],['TM-2P (CNC)',['TM-2P'],'#ab47bc',['CNC']],['Doblez',['Doblez Mafesa'],'#26a69a',['Doblez']],['Limpieza & SQA',['Limpieza & SQA'],'#ef5350',['Limpieza & SQA']]];
-var HOJAS=['Racks','Mafesa','D2UC dibujos','Estaciones','Resumen del día'];
+var HOJAS=['Racks','Mafesa','D2UC dibujos','Estaciones','Resumen del día','VW38 dibujos'];   // VW38LP10DIC: hoja 6 = base VW38 (OT 2639) igual que D2UC
 function irHoja(n){S.hoja=(S.hoja+n+HOJAS.length)%HOJAS.length;S.cuenta=0;render();}
 function verHoja(i){S.hoja=i;S.cuenta=0;render();}
 function pausar(){S.pausa=!S.pausa;render();}
@@ -161,7 +161,7 @@ function columna(col,lista,now){lista=lista.filter(function(t){return t.item||!l
  if(lista.length>MAX)h+='<div class="mas">+ '+(lista.length-MAX)+' más</div>';
  return h+'</div>';}
 function RDEP(d){return COLS.some(function(c){return c[1].indexOf(d)>=0;});}
-function render(){var fr0=document.getElementById('estfr');if(fr0&&S.hoja!==3)fr0.style.display='none';document.body.className=S.hoja===4?'r5':'';if(S.hoja===4)return renderRes();if(S.hoja===1)return renderMafesa();if(S.hoja===2)return renderD2UC();if(S.hoja===3)return renderEst();
+function render(){var fr0=document.getElementById('estfr');if(fr0&&S.hoja!==3)fr0.style.display='none';document.body.className=S.hoja===4?'r5':'';if(S.hoja===4)return renderRes();if(S.hoja===1)return renderMafesa();if(S.hoja===2)return renderD2UC();if(S.hoja===5)return renderVW38();if(S.hoja===3)return renderEst();
  var now=Date.now(),T=(S.d&&S.d.trabajos)||[],M=(S.d&&S.d.mos)||[];
  T.sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});
  // proyectos: todos los que tienen MOs abiertas de racks; primero los que tienen trabajo ahora, luego por entrega
@@ -228,6 +228,14 @@ function ayerTxt(keys){var A=S.ayer,D=S.tv;
  var dia=new Date(A.fecha+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric'});return '<div class="ayer">Ayer · '+E(dia)+'<b>'+f(n)+' pz</b></div>';}
 // DIBUJOS8DIC (Moisés): hoja 3 = la hoja de la visita del TV Racks (VISITA8DIC), en español: isométrico, low profile y los 9 componentes de Habilitado con su dibujo y avance real de la pantalla BOM.
 var VISI=[['1','HSS 8" x 3"','88" · ventanas 2 caras'],['1B','HSS 8" x 3"','88" · ventanas 1 cara'],['2','HSS 8" x 3"','16"'],['3','HSS 8" x 3"','32"'],['8','PTR 2" x 2" verde','27 7/8"'],['12','PTR 3" x 2" blanco','31 13/16"'],['20','Canal cal 10','84"'],['21','Canal cal 10','92"'],['22','Canal cal 10','28"']];
+var BOMVW={so:'2639',clave:'2639LP1',racks:11,tit:'VW38 INTERCOMPANY · BASE LOW PROFILE · LOTE 1',sub:'Antolin Tlaxcala · SO 2639 · MO 2639 / LP / 1',
+ iso:'2639LP01',isoT:'Base low profile VW38 <span>· vista isométrica (hoja 5)</span>',lp:'2639LP01D',lpT:'Cotas de la base <span>· hoja 6 del plano</span>',items:[
+ {it:'3',q:5,ruta:['Sierra'],nm:'PTR 2x2 92"'},{it:'4',q:2,ruta:['Sierra'],nm:'PTR 2x2 53"'},{it:'5',q:15,ruta:['Sierra'],nm:'PTR 2x2 11 3/4"'},{it:'6',q:16,ruta:['Sierra'],nm:'PTR 2x2 2 1/2"'},
+ {it:'22',q:2,ruta:['Cizalla'],nm:'solera 3/16 11 3/4"'},{it:'23',q:4,ruta:['Sierra','Doblez'],nm:'solera 1/2 49 13/16"'}]};   // VW38LP10DIC: copia de app-componentes ?p=2639LP
+var VISIVW=[['3','PTR 2" x 2" verde','92"'],['4','PTR 2" x 2" verde','53"'],['5','PTR 2" x 2" verde','11 3/4"'],['6','PTR 2" x 2" verde','2 1/2"'],['22','Solera 3/16" x 2"','11 3/4"'],['23','Solera 1/2" x 2"','49 13/16" DL · 2 dobleces 45°']];
+var DIBVW={'3':'2639LP01D','4':'2639LP01D','5':'2639LP01D','6':'2639LP01D','22':'2639LP01D','23':'2639SL23'};
+function renderVW38(){var b=BOM,v=VISI,d=DIB,cn=S.cnt;BOM=BOMVW;VISI=VISIVW;DIB=DIBVW;S.cnt=S.cntVW||{};try{renderD2UC();}finally{BOM=b;VISI=v;DIB=d;S.cnt=cn;}}
+function cargarVW(){if(DEMO)return;fetch(WORKER+'/comp?p='+BOMVW.clave,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){S.cntVW=j.cnt||{};if(S.hoja===5)render();}}).catch(function(){});}
 var DIB={'1':'2636HS01','1B':'2636HS01','2':'2636HS01','3':'2636HS01','8':'2636PT22','12':'2636PT32','20':'2636LS20','21':'2636LS21','22':'2636LS20'};
 function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juegos(),fr=freno(),NOW={};
  ((S.d&&S.d.trabajos)||[]).forEach(function(t){if(t.estado==='trabajando'&&t.item&&t.compKey===BOM.clave)NOW[t.item]=1;});
@@ -238,10 +246,10 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
    '<div class="rr">'+x.ruta.join(' → ')+' · '+x.q+' por rack'+(on?' · <span class="live">● TRABAJANDO AHORA</span>':(fz?' · <span style="color:#ff6b5e;font-weight:800">FRENA EL JUEGO</span>':''))+'</div>'+
    '<div class="bar"><i style="width:'+Math.max(2,pct)+'%;background:'+(fz?'#ff6b5e':'#5b8def')+'"></i></div><div class="nn"><b>'+f(l)+'</b> de '+f(t)+' pz ('+pct+'%)</div></div>';}).join('');
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>D2UC-2 · RACK A TO B · IP LOWER</h1><div class="sub">OpMobility USA · SO 2636 · '+f(R)+' racks · dibujos y avance en vivo de la pantalla BOM</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>'+(BOM.tit||'D2UC-2 · RACK A TO B · IP LOWER')+'</h1><div class="sub">'+(BOM.sub||'OpMobility USA · SO 2636')+' · '+f(R)+' racks · dibujos y avance en vivo de la pantalla BOM</div></div></div>'+
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div>';
- h+='<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">Rack D2UC-2 <span>· vista isométrica</span></div>'+img('2636OP01','big')+'</div>'+
-  '<div class="p" style="flex:1"><div class="pt">Low profile <span>· subensamble 01</span></div>'+img('2636LP01','big')+
+ h+='<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">'+(BOM.isoT||'Rack D2UC-2 <span>· vista isométrica</span>')+'</div>'+img(BOM.iso||'2636OP01','big')+'</div>'+
+  '<div class="p" style="flex:1"><div class="pt">'+(BOM.lpT||'Low profile <span>· subensamble 01</span>')+'</div>'+img(BOM.lp||'2636LP01','big')+
   '<div class="kq"><div>Juegos completos<b>'+f(J)+'</b>de '+f(R)+'</div><div>Armados<b>'+f(Math.min(R,c('LP','Armado')))+'</b>de '+f(R)+'</div><div>Soldados<b>'+f(Math.min(R,c('LP','Soldadura')))+'</b>de '+f(R)+'</div></div></div></div>'+
   '<div class="p"><div class="pt">Componentes en proceso · Habilitado (Mario) <span>· en vivo del piso</span></div><div class="gr">'+cards+'</div></div></div>';
  h+='<div class="foot"><span>'+ctl()+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · cada minuto':'Cargando…'))+(S.pausa?' · <b style="color:#F2A93B">EN PAUSA</b>':'')+'</span>'+
@@ -330,6 +338,6 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
   {dep:'Doblez Mafesa',operador:'Miguel',mo:'MO-648',sku:'37A7710-0001',nombre:'Ángulo de refuerzo',paso:'Doblez',estado:'trabajando',inicio:a(55),hechas:205,total:400,segAcum:205*16,metaSeg:20}]},
   tv:{hoyFecha:hoyMX(n),hoyPz:{'Corte':210,'Taladro':60,'M65':36,'CNC':61,'Doblez':205,'Limpieza & SQA':148},
    entregasMes:{diasHab:23,diasPasados:5,meses:[{cu:1888,al:1160,meta:25000}]},rows:[{mo:'MO-619',deadline:'2026-12-01'},{mo:'MO-624',deadline:'2026-12-03'}].concat(new Array(12).fill({mo:'x',deadline:'2026-12-20'}))}};}
-cargarRacks();cargar();cargarAyer();cargarRes();setInterval(cargarRes,120000);setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=(S.hoja===3?180:30)){S.cuenta=0;irHoja(1);}   /* ESTHOJA10DIC: la hoja Estaciones dura 3 min y se queda mientras la uses */},1000);
+cargarRacks();cargar();cargarVW();setInterval(cargarVW,60000);cargarAyer();cargarRes();setInterval(cargarRes,120000);setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=(S.hoja===3?180:30)){S.cuenta=0;irHoja(1);}   /* ESTHOJA10DIC: la hoja Estaciones dura 3 min y se queda mientras la uses */},1000);
 if(Q.get('hoja')==='2'){S.hoja=1;}if(Q.get('hoja')==='3'){S.hoja=2;}if(Q.get('hoja')==='4'){S.hoja=3;}if(Q.get('hoja')==='5'){S.hoja=4;}
 </script></body></html>

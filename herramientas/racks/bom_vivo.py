@@ -15,7 +15,10 @@ JS = r'''/* BOMVIVO8DIC: avance en vivo de la pantalla BOM (ver herramientas/rac
 var BOMV=[{sku:'2636LP01',clave:'2636LP',racks:417,items:[
  {it:'1',q:1,ruta:['Sierra','Plasma']},{it:'1B',q:1,ruta:['Sierra','Plasma']},{it:'2',q:2,ruta:['Sierra']},{it:'3',q:2,ruta:['Sierra']},
  {it:'8',q:8,ruta:['Sierra']},{it:'12',q:2,ruta:['Sierra']},{it:'20',q:1,ruta:['Láser','Doblez']},{it:'21',q:2,ruta:['Láser','Doblez']},
- {it:'22',q:2,ruta:['Cizalla','Doblez']}],arma:['LP','Armado']}];
+ {it:'22',q:2,ruta:['Cizalla','Doblez']}],arma:['LP','Armado']},
+{sku:'2639LP01',clave:'2639LP1',racks:11,items:[
+ {it:'3',q:5,ruta:['Sierra']},{it:'4',q:2,ruta:['Sierra']},{it:'5',q:15,ruta:['Sierra']},{it:'6',q:16,ruta:['Sierra']},
+ {it:'22',q:2,ruta:['Cizalla']},{it:'23',q:4,ruta:['Sierra','Doblez']}],arma:['LP','Armado']}];   /* VW38LP10DIC: base VW38 lote 1 (MO 2639 / LP / 1) */
 var BOMW='https://dimaco-estaciones.moises-pena.workers.dev',BOMC={},BOMPRIMERA=true;
 function bomJuegos(b,cnt,paso){var m=Infinity,hay=false;b.items.forEach(function(x){var i=-1;
    x.ruta.forEach(function(r,k){if(paso==='Doblez'?r==='Doblez':r!=='Doblez')i=k;});if(i<0)return;hay=true;
