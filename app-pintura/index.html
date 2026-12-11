@@ -445,11 +445,13 @@ function cargarColaR(){if(!enLinea())return;
   var lista=c.mos.map(function(k){var i=pos[k.mo]!=null?pos[k.mo]:-1,m=mapaR(k,i>=0?rows[i]:null,i);m.st=Object.assign(nuevo(),S.stK[k.mo]||{});
    if(S.tReal[m.rowId]==null)S.tReal[m.rowId]=m.tiempoReal;return m;});
   lista.sort(function(a,b){var ia=pos[a.mo]!=null?pos[a.mo]:9999,ib=pos[b.mo]!=null?pos[b.mo]:9999;return ia-ib||(a.ent<b.ent?-1:a.ent>b.ent?1:0);});
-  lista.forEach(pendEnt);S.mos=lista;var ni=-1;lista.forEach(function(m,i){if(m.mo===selMo)ni=i;});
+  lista.forEach(pendEnt);S.mos=lista;try{localStorage.setItem(KEY+'_lista',JSON.stringify({t:Date.now(),mos:lista.map(function(m){var o=Object.assign({},m);delete o.st;return o;})}));}catch(e){}   /* LISTA10DIC: se guarda la última cola en vivo */var ni=-1;lista.forEach(function(m,i){if(m.mo===selMo)ni=i;});
   if(ni<0){S.sel=0;if(S.pantalla==='detalle'&&!S.modal)S.pantalla='lista';}else S.sel=ni;
   S.katHora=Date.now();guardarEnv();S.sync=S.cola.length?'pend':'ok';S.conxMsg='';if(!S.modal)render();guardar();if(S.cola.length)enviarCola();})
  .catch(function(){S.sync='err';S.conxMsg='Sin conexión';if(VER)setTimeout(cargarColaR,20000);if(!S.modal)render();});}
 racksJSON().then(function(d){llenarPlan(d&&d.datos&&d.datos.rows);if(!S.modal)render();});setTimeout(cargarColaR,1500);setInterval(function(){if(enLinea()&&!S.modal)cargarColaR();},120000);
+/* LISTA10DIC (Moisés, 10-dic-2026): al abrir salía un momento la lista vieja (Pine Valley) que trae la página; ahora arranca con la última cola en vivo guardada en la tableta */
+(function(){try{var j=JSON.parse(localStorage.getItem(KEY+'_lista')||'null');if(j&&j.mos&&j.mos.length&&Date.now()-j.t<14*864e5){S.mos=j.mos.map(armar);S.sel=0;}}catch(e){}})();
 cargar();if(PA.ult==null){PA.ult=Date.now();guardarPA();}render();leerAviso();setInterval(leerAviso,15000);vigilar();setInterval(function(){vigilar();var p=document.querySelector('.par b');if(p)p.textContent='⛔ PINTURA PARADO · '+durTxt(paradaMs());},20000);wake();
 /* logo: el mismo del tablero de TV */
 fetch('../',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/id="logo"\s+src="(data:image\/[^"]+)"/)||t.match(/src="(data:image\/png;base64,[^"]+)"/);if(m){LOGO=m[1];render();}}).catch(function(){});
