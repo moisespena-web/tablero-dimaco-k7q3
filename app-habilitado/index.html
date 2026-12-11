@@ -60,7 +60,7 @@ button:disabled{cursor:not-allowed}
 <body>
 <div id="app"></div>
 <script src="../app-tm2p/piezas.js?v=20261210a"></script>
-<script src="../piezas-racks.js?v=20261202c"></script>
+<script src="../piezas-racks.js?v=20261210vw"></script>
 <script>
 (function(){
 "use strict";
@@ -260,7 +260,8 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
   '<button type="button" class="big" '+act('start')+(noStart?' disabled':'')+' style="'+bigBtn('#25C083','#07121B',!noStart)+'">▶<br>START</button>'+
   '<button type="button" class="big" '+act('pausa')+(noPausa?' disabled':'')+' style="'+bigBtn('#F2A93B','#07121B',!noPausa)+'">❚❚<br>PAUSA</button>'+
   '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>');}
-function esBOM(m){return m.sku==='2636OP01';}
+function esBOM(m){return m.sku==='2636OP01'||m.sku==='2639LP01';}   // VW38LP10DIC: base VW38 (OT 2639) también va por BOM
+function bomP(){var m=cur();return '&p='+(m&&m.sku==='2639LP01'?'2639LP':'2636LP');}
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
 function vModal(){if(!S.modal)return '';var m=cur()||armar({mo:'',paso:'Láser',piezas:0,ent:'',deadline:'',ruta:[],hechas:0}),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();
@@ -357,7 +358,7 @@ A.codOk=function(){if(S.cod.length<6){S.conxMsg='El código tiene al menos 6 dí
  S.conxMsg=SRV_URL?'Probando…':'Código guardado. El servidor todavía no está configurado en esta versión.';
  if(SRV_URL)api('GET','/estado').then(function(r){S.conxMsg=r.ok?'✓ Conectado a Katana':'✗ '+(r.error||'No autorizado');render();if(r.ok){enviarCola();cargarColaR();}}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
 A.abrirConx=function(){S.modal='conx';S.cod='';S.conxMsg='';};
-A.bom=function(){location.href='../app-componentes/?e=habilitado&v='+Date.now();};
+A.bom=function(){location.href='../app-componentes/?e=habilitado'+bomP()+'&v='+Date.now();};
 A.desconectar=function(){CONX=null;try{localStorage.removeItem('dimaco_habilitado_conx');}catch(e){}S.conxMsg='Teléfono desconectado.';S.sync='off';};
 
 document.getElementById('app').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled)return;
@@ -463,7 +464,7 @@ setInterval(function(){var c=document.getElementById('crono'),r=document.getElem
 setInterval(function(){if(!S.modal)render();guardar();},60000);
 addEventListener('pagehide',guardar);document.addEventListener('visibilitychange',guardar);
 /* VER8DIC: en solo ver se puede abrir el detalle y el BOM, pero sin START/PAUSA/FIN, sin código y sin capturar */
-if(VER){['start','pausa','fin','finOk','motPausa','motCero','enviar','logo','abrirConx','codOk','desconectar','confSi','tecla'].forEach(function(k){if(A[k])A[k]=function(){};});if(A.bom)A.bom=function(){location.href='../app-componentes/?e=habilitado&ver=1&v='+Date.now();};}
+if(VER){['start','pausa','fin','finOk','motPausa','motCero','enviar','logo','abrirConx','codOk','desconectar','confSi','tecla'].forEach(function(k){if(A[k])A[k]=function(){};});if(A.bom)A.bom=function(){location.href='../app-componentes/?e=habilitado&ver=1'+bomP()+'&v='+Date.now();};}
 })();
 </script>
 </body>
