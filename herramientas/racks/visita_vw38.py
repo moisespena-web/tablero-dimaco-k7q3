@@ -1,15 +1,15 @@
 """Paso 6b de la página de Racks (lo corre grupo.py después de visita_d2uc.py).
 VW38LP10DIC (Moisés, 10-dic-2026): hoja "BASE VW38 · ANTOLIN" en la rotación del TV Racks (la de Mario), en español, igual que la de D2UC:
  - izquierda: isométrico de la base low profile VW38 (2639LP01) y cotas hoja 6 (2639LP01D) con juegos / armados / soldados;
- - derecha: los 6 items de la base (PTR 2" y soleras) con su dibujo y avance de la pantalla BOM (clave 2639LP1 = lote 1, MO 2639 / LP / 1).
-Al pasar al lote 2 cambiar VW.clave / VW.mo (y BOMV en bom_vivo.py)."""
+ - derecha: los 6 items de la base (PTR 2" y soleras) con su dibujo y avance de la pantalla BOM (clave 2639LP2 = lote 2, MO 2639 / LP / 2).
+Al pasar al siguiente lote cambiar VW.clave / VW.mo (y BOMV en bom_vivo.py)."""
 p = 'racks/index.html'; s = open(p).read()
 def rep(old, new):
     global s
     assert s.count(old) == 1, ('NO ENCONTRADO/UNICO', old[:70]); s = s.replace(old, new)
 
 JS = r'''/* VW38LP10DIC: hoja de la base VW38 (ver herramientas/racks/visita_vw38.py) */
-var VW={clave:'2639LP1',racks:11,mo:'2639 / LP / 1',items:[
+var VW={clave:'2639LP2',racks:11,mo:'2639 / LP / 2',items:[
  ['3','PTR 2" x 2" verde','92"',5,['Sierra'],'2639LP01D'],['4','PTR 2" x 2" verde','53"',2,['Sierra'],'2639LP01D'],
  ['5','PTR 2" x 2" verde','11 3/4"',15,['Sierra'],'2639LP01D'],['6','PTR 2" x 2" verde','2 1/2"',16,['Sierra'],'2639LP01D'],
  ['22','Solera 3/16" x 2"','11 3/4"',2,['Cizalla'],'2639LP01D'],['23','Solera 1/2" x 2"','49 13/16" · 2 dobleces 45°',4,['Sierra','Doblez'],'2639SL23']]},VWNOW={};

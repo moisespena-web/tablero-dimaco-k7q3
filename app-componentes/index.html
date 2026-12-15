@@ -83,7 +83,7 @@ var ITEMS=[
 function lp(x){return !x.sub;}   // items del low profile (subensamble 01): son los que cuentan para el juego
 var OTROS=[['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
 if(VW){   // VW38LP10DIC: solo PTR 2" y soleras (items 3,4,5,6,22,23) y el armado/soldadura de la base; lámina y metal desplegado van después. Plano [VW380-VW382] GRUPO ANTOLIN (PROTO), hojas 5 a 7
- RACKS=11;P={clave:'2639LP1',titulo:'2639 / LP / 1 · Base VW38 · lote 1',racks:RACKS,mo:'2639 / LP / 1',sku:'2639LP01'};
+ RACKS=11;P={clave:'2639LP2',titulo:'2639 / LP / 2 · Base VW38 · lote 2',racks:RACKS,mo:'2639 / LP / 2',sku:'2639LP01'};
  ITEMS=[
   {it:'3', nm:'PTR 2" x 2" (cal 11) verde',med:'92"',q:5,ruta:['Sierra'],dib:'2639LP01D'},
   {it:'4', nm:'PTR 2" x 2" (cal 11) verde',med:'53"',q:2,ruta:['Sierra'],dib:'2639LP01D'},
@@ -199,9 +199,9 @@ function secItems(filtro,vacio){var h='';
  if(!pasos.length)h+='<div class="otro">'+vacio+'</div>';
  return h;}
 function render(){
- var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote 1':'MO madre 2636 / 1 · D2UC')+' · '+f(P.racks)+' racks</small></div>'+
+ var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote 2':'MO madre 2636 / 1 · D2UC')+' · '+f(P.racks)+' racks</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
- h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base lote 1']].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
+ h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base lote 2']].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
  if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
