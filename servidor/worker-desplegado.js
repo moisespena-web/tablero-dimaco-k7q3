@@ -192,6 +192,13 @@ export default {
       s.cnt[kk] = nuevo;
       s.log.unshift({ id, it, paso, n, est: est.nombre, t: new Date().toISOString() }); s.log = s.log.slice(0, 1000);
       await env.TV.put(key, JSON.stringify(s));
+      // BOMKAT15DIC (Moisés, 15-dic-2026): "estación, Katana y tablero siempre conectados". Cada captura por pieza recalcula
+      // los juegos completos (racks) y los escribe en la MO de Katana: notas "Corte: N/total", "Doblez: N/total"... y la
+      // operación queda COMPLETED cuando se completan todos los racks. Va en segundo plano para no frenar al teléfono.
+      if (BOMKAT[p] && env.KATANA_API_KEY) {
+        const tarea = bomKatana(katana(env.KATANA_API_KEY), BOMKAT[p], s.cnt).catch(e => console.log('BOMKAT', p, e && e.message));
+        if (ctx && ctx.waitUntil) ctx.waitUntil(tarea); else await tarea;
+      }
       return json({ ok: true, cnt: s.cnt });
     }
     // SYNC10DIC (Moisés, 10-dic-2026): el teléfono dice qué items tiene corriendo de verdad; se quitan del tablero los que ya no
@@ -320,6 +327,65 @@ function katana(key) {
     return out;
   }
   return { get: p => call('GET', p), patch: (p, b) => call('PATCH', p, b), getCache, todas };
+}
+
+/* ---------------- BOMKAT15DIC: piezas del BOM -> racks en Katana ----------------
+   Una entrada por llave de la pantalla BOM (app-componentes). items = copia de ITEMS de app-componentes (it, por rack, ruta).
+   Si cambia el BOM o se abre otro lote, agregar/cambiar aquí (mo = order_no de la MO en Katana). */
+const BOMKAT = {
+  '2636LP': { mo: '2636 / 1 / 1', racks: 417, items: [
+    { it: '1', q: 1, ruta: ['Sierra', 'Plasma'] }, { it: '1B', q: 1, ruta: ['Sierra', 'Plasma'] }, { it: '2', q: 2, ruta: ['Sierra'] },
+    { it: '3', q: 2, ruta: ['Sierra'] }, { it: '8', q: 8, ruta: ['Sierra'] }, { it: '12', q: 2, ruta: ['Sierra'] },
+    { it: '20', q: 1, ruta: ['Láser', 'Doblez'] }, { it: '21', q: 2, ruta: ['Láser', 'Doblez'] }, { it: '22', q: 2, ruta: ['Cizalla', 'Doblez'] }] },
+  '2639LP2': { mo: '2639 / LP / 2', racks: 11, items: [
+    { it: '3', q: 5, ruta: ['Sierra'] }, { it: '4', q: 2, ruta: ['Sierra'] }, { it: '5', q: 15, ruta: ['Sierra'] }, { it: '6', q: 16, ruta: ['Sierra'] },
+    { it: '22', q: 2, ruta: ['Cizalla'] }, { it: '23', q: 4, ruta: ['Sierra', 'Doblez'] }] },
+};
+// juegos completos de una etapa: Corte = último paso de corte de cada item (Sierra/Plasma/Cizalla/Láser); Doblez = items con doblez
+function bomJuegosK(cfg, cnt, etapa) {
+  let m = Infinity, hay = false;
+  for (const x of cfg.items) {
+    let i = -1; x.ruta.forEach((r, k) => { if (etapa === 'Doblez' ? r === 'Doblez' : r !== 'Doblez') i = k; });
+    if (i < 0) continue; hay = true;
+    m = Math.min(m, Math.floor((cnt[x.it + '|' + x.ruta[i]] || 0) / x.q));
+  }
+  return hay ? Math.max(0, Math.min(m, cfg.racks)) : null;
+}
+function etapaDeOp(o) {
+  const n = (o.operation_name || '').toLowerCase(), r = (o.resource_name || '').toLowerCase();
+  if (n.startsWith('doblez') || r === 'doblez') return 'Doblez';
+  if (n.startsWith('soldadura')) return 'Soldadura';
+  if (n.startsWith('armado')) return 'Armado';
+  if (n.startsWith('corte') || r.includes('sierra') || r.includes('cizalla') || r.includes('laser') || n.includes('plasma')) return 'Corte';
+  return null;
+}
+async function bomKatana(k, cfg, cnt) {
+  const d = await k.get('/manufacturing_orders?order_no=' + encodeURIComponent(cfg.mo) + '&limit=5');
+  const mo = ((d && d.data) || []).find(x => x.order_no === cfg.mo && !x.deleted_at);
+  if (!mo || mo.status === 'DONE') return;
+  const total = cfg.racks, hoy = fechaMX(new Date());
+  const val = {
+    Corte: bomJuegosK(cfg, cnt, 'Corte'), Doblez: bomJuegosK(cfg, cnt, 'Doblez'),
+    Armado: cnt['LP|Armado'] != null ? Math.min(total, cnt['LP|Armado']) : null,
+    Soldadura: cnt['LP|Soldadura'] != null ? Math.min(total, cnt['LP|Soldadura']) : null,
+  };
+  let notas = mo.additional_info || '', cambio = false;
+  for (const [etq, n] of Object.entries(val)) {
+    if (n == null) continue;
+    const prev = leerAvance(notas, etq);
+    if (prev && prev.pz === n && prev.total === total) continue;
+    if (!prev && n === 0) continue;
+    notas = escribirAvance(notas, etq, { ops: prev ? prev.ops : [], pz: n, total, fecha: hoy, seg: prev ? prev.seg : 0 });
+    cambio = true;
+  }
+  if (cambio) await k.patch('/manufacturing_orders/' + mo.id, { additional_info: notas });
+  const ops = ((await k.get('/manufacturing_order_operation_rows?manufacturing_order_id=' + mo.id + '&limit=50')) || {}).data || [];
+  for (const o of ops) {
+    const e = etapaDeOp(o);
+    if (!e || val[e] == null || o.status === 'COMPLETED') continue;
+    if (val[e] >= total) await k.patch('/manufacturing_order_operation_rows/' + o.id, { status: 'COMPLETED' });
+    else if (val[e] > 0 && o.status === 'NOT_STARTED') await k.patch('/manufacturing_order_operation_rows/' + o.id, { status: 'PAUSED' });
+  }
 }
 
 /* ---------------- Cola de la estación ---------------- */
