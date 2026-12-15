@@ -207,6 +207,13 @@ function render(){
  /* LOTE15DIC (Moisés): que se lea de qué lote son los conteos; el lote 1 (racks 1 al 11) ya se terminó */
  if(VW)h+='<div class="res" style="border:2px solid #3ecf6e"><div class="t" style="color:#3ecf6e">✓ Lote 1 (racks 1 al 11) terminado</div><div class="s">Aquí abajo cuentas el <b>lote 2 · racks 12 al 22</b> (MO 2639 / LP / 2), que empieza en 0.</div></div>';
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
+ /* ANTICIPA15DIC (Moisés): avisar a Habilitado antes de que Armado se quede sin juegos (amarillo 5 o menos, rojo con sonido 2 o menos) */
+ if(EST==='habilitado'){var ARx=c('LP','Armado'),mg=Math.max(0,J-ARx),niv=(ARx>0&&J<P.racks&&mg<=5)?(mg<=2?'rojo':'amarillo'):'';
+  if(niv==='rojo'&&window.__armNiv!=='rojo'){try{var ac=new (window.AudioContext||window.webkitAudioContext)();for(var bi=0;bi<4;bi++){var o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=880;o.connect(gn);gn.connect(ac.destination);gn.gain.value=0.3;o.start(ac.currentTime+bi*0.3);o.stop(ac.currentTime+bi*0.3+0.22);}}catch(e){}}
+  window.__armNiv=niv;
+  if(niv)h+='<div class="res" style="border:2px solid '+(niv==='rojo'?'#E5484D;background:#3A1216':'#E0A33A;background:#3A2E0E')+'"><div class="t" style="color:'+(niv==='rojo'?'#FF8A8E':'#F2C46B')+'">'+(niv==='rojo'?'🚨 ARMADO SE QUEDA SIN JUEGOS':'⚠️ ARMADO VA A ALCANZARTE')+'</div>'+
+   '<div style="font-size:18px;font-weight:700;margin-top:4px">'+(mg===0?'Armado ya no tiene juegos para armar.':'A Armado le quedan solo '+mg+' juego'+(mg===1?'':'s')+' por armar.')+' Captura lo que ya tengas.</div>'+
+   '<div class="s">Habilitados '+f(J)+' · Armados '+f(ARx)+(fr?' · frena el item '+E(fr.it)+' por '+E(frPaso(fr)):'')+'</div></div>';}
  /* ARMSOL7DIC (Moisés): en Armado 1 que se lea claro que los juegos completos vienen HABILITADOS (piezas de Habilitado y Láser), no armados */
  if(EST==='armado1'){var AR=c('LP','Armado'),SO=c('LP','Soldadura'),tile=function(t,n,col,sub){return '<div style="flex:1;background:var(--c1);border-radius:9px;padding:8px 6px;text-align:center"><div style="font-size:11.5px;color:var(--tx2);font-weight:bold;letter-spacing:.4px">'+t+'</div><div style="font-size:30px;font-weight:bold;color:'+col+'">'+f(n)+'</div><div style="font-size:11px;color:var(--tx2)">'+sub+'</div></div>';};
   h+='<div class="res"><div class="t">'+(VW?'Lote 2 (racks 12 al 22)':'Low profile')+' · '+f(P.racks)+' racks</div><div style="display:flex;gap:7px;margin-top:8px">'+
