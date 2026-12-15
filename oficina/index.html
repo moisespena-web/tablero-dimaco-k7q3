@@ -133,7 +133,7 @@ function freno(){var m=Infinity,w=null;BOM.items.forEach(function(x){var j=Math.
 function cuadroD2UC(p,vivo){var J=juegos(),fr=freno(),tot=0,hec=0;BOM.items.forEach(function(x){tot+=x.q*BOM.racks;hec+=Math.min(listo(x),x.q*BOM.racks);});
  return '<div class="pr" style="--c:'+p.c+'"><div class="t"><b>'+E(p.n)+'</b> · SO '+BOM.so+' · low profile'+(vivo?' · <span class="vivo">● '+vivo+' trabajando</span>':'')+'</div>'+
   '<div style="display:flex;gap:.7vw;align-items:flex-end"><div class="big">'+f(J)+'<small>de '+f(BOM.racks)+' juegos</small></div><div class="tiles">'+
-  '<div><small>HABILITADOS</small><b style="color:#5b8def">'+f(J)+'</b></div><div><small>ARMADOS</small><b style="color:#ffd166">'+f(c('LP','Armado'))+'</b></div><div><small>SOLDADOS</small><b style="color:#3ecf6e">'+f(c('LP','Soldadura'))+'</b></div></div></div>'+
+  '<div><small>HABILITADOS</small><b style="color:#5b8def">'+f(J)+'</b></div><div><small>ARMADOS</small><b style="color:#ffd166">'+f(c('LP','Armado'))+'</b></div><div><small>POR SOLDAR</small><b style="color:#ffd166">'+f(Math.max(0,c('LP','Armado')-c('LP','Soldadura')))+'</b></div><div><small>SOLDADOS</small><b style="color:#3ecf6e">'+f(c('LP','Soldadura'))+'</b></div></div></div>'+
   '<div class="s">Piezas '+f(hec)+' de '+f(tot)+' ('+(tot?Math.floor(hec*100/tot):0)+'%)'+(fr&&J<BOM.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm)+' por '+E(frPaso(fr))+'</b>':'')+'</div></div>';}
 function cuadro(so,lista,vivo){var p=proy(so);if(so===BOM.so)return cuadroD2UC(p,vivo);
  lista.sort(function(a,b){return nOrd(a.mo)-nOrd(b.mo)||(a.id-b.id);});var m=lista[0],ops=m.ops||[],ult=ops[ops.length-1],X=ult?ult.hechas:0,pct=m.plan?Math.min(100,Math.floor(X*100/m.plan)):0;
@@ -255,7 +255,7 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div>';
  h+='<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">'+(BOM.isoT||'Rack D2UC-2 <span>· vista isométrica</span>')+'</div>'+img(BOM.iso||'2636OP01','big')+'</div>'+
   '<div class="p" style="flex:1"><div class="pt">'+(BOM.lpT||'Low profile <span>· subensamble 01</span>')+'</div>'+img(BOM.lp||'2636LP01','big')+
-  '<div class="kq"><div>Juegos completos<b>'+f(J)+'</b>de '+f(R)+'</div><div>Armados<b>'+f(Math.min(R,c('LP','Armado')))+'</b>de '+f(R)+'</div><div>Soldados<b>'+f(Math.min(R,c('LP','Soldadura')))+'</b>de '+f(R)+'</div></div></div></div>'+
+  '<div class="kq"><div>Juegos completos<b>'+f(J)+'</b>de '+f(R)+'</div><div style="display:flex;gap:1.6vw"><div style="flex:none;background:none;padding:0;margin:0">Armados<b>'+f(Math.min(R,c('LP','Armado')))+'</b>de '+f(R)+'</div><div style="flex:none;background:none;padding:0;margin:0;color:#ffd166">Por soldar<b style="color:#ffd166">'+f(Math.max(0,c('LP','Armado')-c('LP','Soldadura')))+'</b></div></div><div>Soldados<b>'+f(Math.min(R,c('LP','Soldadura')))+'</b>de '+f(R)+'</div></div></div></div>'+
   '<div class="p"><div class="pt">Componentes en proceso · Habilitado (Mario) <span>· en vivo del piso</span></div><div class="gr">'+cards+'</div></div></div>';
  h+='<div class="foot"><span>'+ctl()+(S.err?'<span class="err">'+E(S.err)+'</span>':(S.ok?'Actualizado '+hhmm(S.ok)+' · cada minuto':'Cargando…'))+(S.pausa?' · <b style="color:#F2A93B">EN PAUSA</b>':'')+'</span>'+
   '<span>Verde = se está trabajando ahora · Rojo = el item que frena el juego</span></div>';

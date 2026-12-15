@@ -49,7 +49,7 @@ function visPagina(){var P=window.PIEZAS||{},cnt=BOMC[VIS.clave]||{},R=VIS.racks
  return '<div class="vt">D2UC-2 · RACK A TO B · IP LOWER<small>OpMobility USA · SO 2636 · '+nf(R)+' racks · Made at DIMACO, Silao, Gto.</small><span class="wel">WELCOME OPMOBILITY</span></div>'+
   '<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">Rack D2UC-2 <span>· isometric view</span></div>'+img('2636OP01','big')+'</div>'+
   '<div class="p" style="flex:1"><div class="pt">Low profile (floor) <span>· sub-assembly 01</span></div>'+img('2636LP01','big')+
-  '<div class="kp"><div>Complete kits<b>'+nf(J)+'</b>of '+nf(R)+'</div><div>Assembled<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>of '+nf(R)+'</div><div>Welded<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>of '+nf(R)+'</div></div></div></div>'+
+  '<div class="kp"><div>Complete kits<b>'+nf(J)+'</b>of '+nf(R)+'</div><div style="display:flex;gap:1.6vw"><div style="flex:none;background:none;padding:0;margin:0">Assembled<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>of '+nf(R)+'</div><div style="flex:none;background:none;padding:0;margin:0;color:#ffd166">To weld<b style="color:#ffd166">'+nf(Math.max(0,(cnt['LP|Armado']||0)-(cnt['LP|Soldadura']||0)))+'</b></div></div><div>Welded<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>of '+nf(R)+'</div></div></div></div>'+
   '<div class="p"><div class="pt">Components in process · Fabrication (Mario) <span>· live from the shop floor</span></div><div class="gr">'+cards+'</div></div></div>';}
 function render(D){'''
 
