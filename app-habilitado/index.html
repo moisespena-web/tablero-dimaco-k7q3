@@ -118,8 +118,9 @@ function faltaPz(m){return Math.max(0,m.piezas-hz(m));}
 function sigEst(m){var r=m.ruta||[],i=-1;r.forEach(function(x,k){if(x&&(x[2]===true||(i<0&&/TM-2P/i.test(x[0]))))i=k;});
  if(i<0)return '';for(var k=i+1;k<r.length;k++){if(r[k]&&r[k][1]!==null&&r[k][1]!==undefined)return String(r[k][0]).replace(/ Sierra$/,'');}return '';}
 function barraPz(m){var T=m.plan||m.piezas||1,e=m.entr||0,h=hz(m),f=faltaPz(m),s=sigEst(m),w=function(n){return (100*n/T).toFixed(2)+'%';};
- return '<div class="bpz"><div class="bpzb"><i style="width:'+w(e)+';background:#25A35A"></i><i style="width:'+w(h)+';background:#3E8FD8"></i><i style="width:'+w(f)+';background:#2E3D52"></i></div>'+
- (e+h>0?'<div class="bpzl">'+(e>0?'<span><i style="background:#25A35A"></i>'+fmtN(e)+' entregadas</span>':'')+(h>0?'<span><i style="background:#3E8FD8"></i>'+fmtN(h)+' ya cortadas'+(s?' → '+E(s):' → entregar')+'</span>':'')+'<span><i style="background:#2E3D52"></i>'+fmtN(f)+' por cortar</span></div>':'')+'</div>';}
+ var bj=m.bomJ||0;
+ return '<div class="bpz"><div class="bpzb"><i style="width:'+w(e)+';background:#25A35A"></i><i style="width:'+w(bj)+';background:#2FBF71"></i><i style="width:'+w(h)+';background:#3E8FD8"></i><i style="width:'+w(f)+';background:#2E3D52"></i></div>'+
+ (e+h+bj>0?'<div class="bpzl">'+(e>0?'<span><i style="background:#25A35A"></i>'+fmtN(e)+' entregadas</span>':'')+(bj>0?'<span><i style="background:#2FBF71"></i>'+fmtN(bj)+' juegos habilitados (BOM)</span>':'')+(h>0?'<span><i style="background:#3E8FD8"></i>'+fmtN(h)+' ya cortadas'+(s?' → '+E(s):' → entregar')+'</span>':'')+'<span><i style="background:#2E3D52"></i>'+fmtN(f)+' por cortar</span></div>':'')+'</div>';}
 function estTxtM(m){return (m.st.status==='none'&&hz(m)>0)?'EN PROCESO':estTxt(m.st);}
 function estStyM(m){return (m.st.status==='none'&&hz(m)>0)?estSty({status:'prog',op:''}):estSty(m.st);}
 /* 5-oct-2026 (Moisés): MOs con entregas parciales en Katana (Partially completed) — la estación muestra solo lo PENDIENTE.
@@ -128,7 +129,17 @@ function estStyM(m){return (m.st.status==='none'&&hz(m)>0)?estSty({status:'prog'
    la MO completa, por eso a lo hecho se le restan las entregadas. */
 var TVPZ={};
 function entrDe(m){if(m.entregadas!=null)return Math.max(0,+m.entregadas||0);var t=(TVPZ||{})[m.mo];return (t!=null&&t<m.plan)?m.plan-t:0;}
-function pendEnt(m){if(m.plan==null)m.plan=m.piezas;m.entr=Math.min(m.plan,entrDe(m));m.piezas=Math.max(0,m.plan-m.entr);return m;}
+/* FALTABOM15DIC (Moisés, 15-dic-2026): en MOs que se trabajan por la pantalla BOM, Faltan = racks cuyo juego de piezas aún no está habilitado
+   (juegos completos del BOM de ese lote), no el Remaining de Katana (el BOM no cierra la MO). Último paso de Habilitado de cada item. */
+var BOMJ={};
+var BOMIT={D2UC:[['1',1,'Plasma'],['1B',1,'Plasma'],['2',2,'Sierra'],['3',2,'Sierra'],['8',8,'Sierra'],['12',2,'Sierra'],['20',1,'Doblez'],['21',2,'Doblez'],['22',2,'Doblez']],
+ VW:[['3',5,'Sierra'],['4',2,'Sierra'],['5',15,'Sierra'],['6',16,'Sierra'],['22',2,'Cizalla'],['23',4,'Doblez']]};
+function bomDef(m){if(m.sku==='2636OP01')return {p:'2636LP',it:BOMIT.D2UC};var x=/^2639 \/ LP \/ (\d+)$/.exec(m.mo||'');return x?{p:'2639LP'+x[1],it:BOMIT.VW}:null;}
+function leerBOM(){var ps={};S.mos.forEach(function(m){var d=bomDef(m);if(d)ps[m.mo]=d;});
+ Object.keys(ps).forEach(function(mo){var d=ps[mo];fetch(SRV_URL+'/comp?p='+d.p+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){var c=(j&&j.cnt)||{},J=Infinity;
+  d.it.forEach(function(x){J=Math.min(J,Math.floor((+c[x[0]+'|'+x[2]]||0)/x[1]));});BOMJ[mo]=J===Infinity?0:J;S.mos.forEach(pendEnt);if(!S.modal)render();}).catch(function(){});});}
+setTimeout(leerBOM,1500);setInterval(leerBOM,60000);
+function pendEnt(m){if(m.plan==null)m.plan=m.piezas;m.entr=Math.min(m.plan,entrDe(m));m.bomJ=Math.min(Math.max(0,m.plan-m.entr),BOMJ[m.mo]||0);m.piezas=Math.max(0,m.plan-m.entr-m.bomJ);return m;}
 function leerTV(){fetch('../datos.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
  ((d&&d.datos&&d.datos.rows)||[]).forEach(function(r){if(r.mo&&r.piezas!=null)TVPZ[r.mo]=+r.piezas;});
  S.mos.forEach(pendEnt);if(!S.modal)render();}).catch(function(){});}
