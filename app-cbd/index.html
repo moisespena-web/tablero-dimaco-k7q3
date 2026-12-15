@@ -99,6 +99,7 @@ label.f .hint{font-size:11px;text-transform:none;letter-spacing:0;color:var(--mu
 .modal .box.wide{max-width:720px}.dl{max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
 .dl .o{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}.dl .o .s{color:var(--steel);font-size:12px}
 .pb.warnb{border-color:var(--warn);color:var(--warn)}
+.flink{border:none;background:none;color:var(--steel);text-decoration:underline;cursor:pointer;font:inherit;padding:0;text-align:left}
 .capbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 [hidden]{display:none!important}
 @media print{.tabs,.row-actions,.gate,.del,header .theme{display:none!important}.panel{border:none}}
@@ -358,9 +359,11 @@ function attachSearch(inp,sec,r,tr){
 /* ---------- archivos (se quedan en este navegador) ---------- */
 const FDB="dimaco-captura-uriel-archivos";const MEMF=new Map();let idbP=null;
 function idb(){if(idbP)return idbP;idbP=new Promise(res=>{try{const r=indexedDB.open(FDB,1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return idbP}
-async function fPut(id,file){MEMF.set(id,file);const d=await idb();if(!d)return;try{await new Promise((ok,ko)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(file,id);t.oncomplete=ok;t.onerror=ko})}catch(e){}}
-async function fGet(id){if(MEMF.has(id))return MEMF.get(id);const d=await idb();if(!d)return null;try{return await new Promise(ok=>{const q=d.transaction("f").objectStore("f").get(id);q.onsuccess=()=>{if(q.result)MEMF.set(id,q.result);ok(q.result||null)};q.onerror=()=>ok(null)})}catch(e){return null}}
-async function fDel(id){MEMF.delete(id);const d=await idb();if(!d)return;try{d.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}}
+async function fPut(id,file){MEMF.set(id,file);const d=await idb();if(d){try{await new Promise((ok,ko)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(file,id);t.oncomplete=ok;t.onerror=ko})}catch(e){}}
+ const r=await SRV.subir(id,file);if(r==="grande")setTimeout(()=>toast("Ese archivo pasa de 20 MB y no sube al servidor."),2800);else if(!r)setTimeout(()=>toast("El archivo no subió al servidor. Se reintenta al volver a abrir la estación."),2800)}
+async function fGet(id){const f=await fGetL(id);if(f)return f;const b=await SRV.bajar(id);if(b)MEMF.set(id,b);return b}
+async function fGetL(id){if(MEMF.has(id))return MEMF.get(id);const d=await idb();if(!d)return null;try{return await new Promise(ok=>{const q=d.transaction("f").objectStore("f").get(id);q.onsuccess=()=>{if(q.result)MEMF.set(id,q.result);ok(q.result||null)};q.onerror=()=>ok(null)})}catch(e){return null}}
+async function fDel(id){SRV.borrar(id);MEMF.delete(id);const d=await idb();if(!d)return;try{d.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}}
 async function fClear(){MEMF.clear();const d=await idb();if(!d)return;try{d.transaction("f","readwrite").objectStore("f").clear()}catch(e){}}
 const kb=n=>n>1048576?(n/1048576).toLocaleString("es-MX",{maximumFractionDigits:1})+" MB":Math.max(1,Math.round(n/1024))+" KB";
 function fileMeta(f){return {id:uid(),name:f.name||"imagen pegada.png",size:f.size||0,type:f.type||""}}
@@ -432,10 +435,10 @@ async function showIso(p){
  const r=rk();const v=p.querySelector("#isoView");if(!v)return;
  if(!r.iso){v.innerHTML="";return}
  const f=await fGet(r.iso.id);
- v.innerHTML=`<div class="fl"><span>${esc(r.iso.name)} · ${kb(r.iso.size)}</span><button class="del" id="isoDel" aria-label="Quitar isométrico">×</button></div>`+
+ v.innerHTML=`<div class="fl"><span><button type="button" class="flink" data-open="${r.iso.id}" title="Abrir el archivo">${esc(r.iso.name)}</button> · ${kb(r.iso.size)}</span><button class="del" id="isoDel" aria-label="Quitar isométrico">×</button></div>`+
   (f?(String(r.iso.type).startsWith("image/")?`<img class="isoimg" alt="Isométrico del rack" id="isoImg">`:`<object class="isopdf" type="application/pdf" id="isoObj"><p class="help">Este navegador no muestra el PDF aquí, pero ya quedó registrado.</p></object>`)
-   :`<p class="help">El archivo se capturó en otra computadora. Vuelve a agregarlo aquí si lo necesitas.</p>`)+
-  `<p class="help">Este archivo se queda en tu navegador. Adjúntalo al correo para Moy.</p>`;
+   :`<p class="help">No se pudo traer el archivo del servidor. Revisa tu conexión y vuelve a abrir esta pestaña.</p>`)+
+  `<p class="help">El archivo se guarda en el servidor con la captura; Moy lo ve aquí mismo.</p>`;
  if(f){const u=URL.createObjectURL(f);const im=v.querySelector("#isoImg");if(im)im.src=u;const ob=v.querySelector("#isoObj");if(ob)ob.data=u}
  v.querySelector("#isoDel").onclick=async()=>{await fDel(r.iso.id);r.iso=null;save();showIso(p)};
 }
@@ -451,7 +454,7 @@ function renderProv(p){
  p.innerHTML=`<p class="help"><strong>Lo que no fabricamos y hay que cotizar con proveedores</strong>: dunnage, componentes comprados o algún servicio. Describe cada uno y adjunta sus planos o fotos para mandarlos a cotizar.</p>
  <div class="scroll"><table><thead><tr><th>#</th><th>Qué es</th><th>Descripción y medidas</th><th class="num">Cant. / rack</th><th>Unidad</th><th>Material o especificación</th><th>Notas para el proveedor</th><th>Archivos</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
  <div class="row-actions"><button class="btn ghost" id="add">+ Agregar componente</button></div>
- <p class="help" style="margin-top:10px">Los archivos se quedan en este navegador, todavía no suben al servidor. Mándaselos a Moy por correo.</p>`;
+ <p class="help" style="margin-top:10px">Los archivos se guardan en el servidor con la captura. Para abrir uno, presiona su nombre.</p>`;
  const tb=p.querySelector("#tb");
  S.prov.forEach((r,i)=>{r.files=r.files||[];const tr=document.createElement("tr");
   tr.innerHTML=`<td class="mono">${i+1}</td>
@@ -461,7 +464,7 @@ function renderProv(p){
   <td><input class="cap" style="width:70px" data-k="uom" value="${esc(r.uom||"")}" placeholder="pz"></td>
   <td><input class="cap" style="min-width:150px" data-k="mat" value="${esc(r.mat||"")}"></td>
   <td><input class="cap" style="min-width:160px" data-k="nota" value="${esc(r.nota||"")}"></td>
-  <td><div class="files">${r.files.map(f=>`<span class="fchip">${esc(f.name)} <small>${kb(f.size)}</small><button class="del" data-f="${f.id}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join("")}<button class="pb" data-add>+ Adjuntar</button><input type="file" multiple hidden></div></td>
+  <td><div class="files">${r.files.map(f=>`<span class="fchip"><button type="button" class="flink" data-open="${f.id}" title="Abrir el archivo">${esc(f.name)}</button> <small>${kb(f.size)}</small><button class="del" data-f="${f.id}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join("")}<button class="pb" data-add>+ Adjuntar</button><input type="file" multiple hidden></div></td>
   <td><button class="del" data-row aria-label="Quitar renglón">×</button></td>`;
   tr.querySelectorAll("[data-k]").forEach(x=>x.addEventListener(x.tagName==="SELECT"?"change":"input",()=>{r[x.dataset.k]=x.value;save();renderTabs()}));
   const fi=tr.querySelector("input[type=file]");tr.querySelector("[data-add]").onclick=()=>fi.click();
@@ -483,11 +486,11 @@ function renderEva(p){
  <h2 style="margin:16px 0 6px">Dibujos del dunnage para cotizar</h2>
  <div class="drop" id="evaDrop" tabindex="0"><p>Arrastra aquí los dibujos (PDF, DXF o imagen), pégalos con Ctrl+V, o</p><button class="btn ghost" id="evaPick">Elegir archivos</button><input type="file" id="evaFile" multiple hidden></div>
  <div class="files" id="evaList" style="margin-top:8px"></div>
- <p class="help" style="margin-top:10px">Los dibujos se quedan en este navegador. Al mandar la captura, adjúntalos al correo para Moy.</p>`;
+ <p class="help" style="margin-top:10px">Los dibujos se guardan en el servidor con la captura. Para abrir uno, presiona su nombre.</p>`;
  const tb=p.querySelector("#tb");S.eva.forEach((r,i)=>tb.appendChild(evaRow(r,i)));
  p.querySelector("#add").onclick=()=>{S.eva.push({id:uid()});save();render();const d=document.querySelectorAll('#tb [data-k="desc"]');d[d.length-1]?.focus()};
  const list=p.querySelector("#evaList");
- const drawList=()=>{list.innerHTML=S.evaFiles.map(f=>`<span class="fchip">${esc(f.name)} <small>${kb(f.size)}</small><button class="del" data-f="${f.id}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join("");
+ const drawList=()=>{list.innerHTML=S.evaFiles.map(f=>`<span class="fchip"><button type="button" class="flink" data-open="${f.id}" title="Abrir el archivo">${esc(f.name)}</button> <small>${kb(f.size)}</small><button class="del" data-f="${f.id}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join("");
   list.querySelectorAll("[data-f]").forEach(b=>b.onclick=async()=>{await fDel(b.dataset.f);S.evaFiles=S.evaFiles.filter(f=>f.id!==b.dataset.f);save();drawList()})};
  const addF=async fs=>{let n=0;for(const f of fs){const m=fileMeta(f);await fPut(m.id,f);S.evaFiles.push(m);n++}if(n){save();drawList();toast(n===1?"Dibujo agregado.":n+" dibujos agregados.")}};
  drawList();
@@ -515,6 +518,13 @@ function evaRow(r,i){const tr=document.createElement("tr");const R=racks();
  tr.querySelector("[data-row]").onclick=()=>{S.eva=S.eva.filter(x=>x!==r);save();render()};
  return tr}
 function evaTxt(r){return (r.desc?r.desc+" · ":"")+"EVA "+(r.esp||"?")+" x "+(r.w||"?")+" x "+(r.l||"?")+" in · "+(r.dur||"dureza ?")+" · "+(r.col||"color ?")+(r.tra?" · "+r.tra:"")+" · "+(r.pz||"?")+" pz/rack"+(num(r.pz)>0?" ("+fmt0(num(r.pz)*racks())+" del proyecto)":"")+(r.nota?" · "+r.nota:"")}
+function allMetas(){const a=[];if(S.rack&&S.rack.iso)a.push(S.rack.iso);(S.evaFiles||[]).forEach(f=>a.push(f));(S.prov||[]).forEach(r=>(r.files||[]).forEach(f=>a.push(f)));return a}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-open]");if(!b)return;e.preventDefault();
+ const id=b.dataset.open,m=allMetas().find(x=>x.id===id)||{};const ver=/^(image\/(png|jpeg|gif|webp|bmp)|application\/pdf)$/.test(m.type||"");
+ const w=ver?window.open("about:blank","_blank"):null;if(!w)toast("Abriendo "+(m.name||"archivo")+"…");
+ const f=await fGet(id);if(!f){if(w)w.close();toast("No encontré ese archivo en el servidor.");return}
+ const u=URL.createObjectURL(f);if(w)w.location=u;else{const a=document.createElement("a");a.href=u;a.download=m.name||f.name||"archivo";document.body.appendChild(a);a.click();a.remove()}
+ setTimeout(()=>URL.revokeObjectURL(u),120000)});
 function allFiles(){const a=[];if(S.rack&&S.rack.iso)a.push("Isométrico: "+S.rack.iso.name);(S.evaFiles||[]).forEach(f=>a.push("Dunnage EVA: "+f.name));(S.prov||[]).forEach((r,i)=>(r.files||[]).forEach(f=>a.push("Proveedor #"+(i+1)+": "+f.name)));return a}
 
 /* ---------- revisar duplicados antes de un material nuevo ---------- */
@@ -597,7 +607,7 @@ function renderResumen(p){
  ${(()=>{const c=cubic();return c&&c.porTr?`<p class="help"><strong>Rack ${fmt0(c.L)} x ${fmt0(c.W)} x ${fmt0(c.H)} in:</strong> ${c.porTr} racks por tráiler de 53', ${c.trs} tráiler${c.trs===1?"":"es"} para el proyecto.</p>`:`<p class="help">Falta capturar las medidas del rack en la pestaña Rack.</p>`})()}
  <h2 style="margin:16px 0 6px">Enviar a Moy</h2>
  <p class="help">Tu captura se guarda sola en el servidor con el folio <strong>${esc(S.p.cot||"")}</strong>. Cuando esté completa, presiona <strong>Enviar a Moy</strong>: queda marcada como lista y Moy la ve al entrar a la estación. <strong>${esc(SRV.estado())}</strong></p>
- ${allFiles().length?`<p class="help"><strong>Adjunta al correo estos archivos:</strong> ${allFiles().map(esc).join(" · ")}</p>`:""}
+ ${allFiles().length?`<p class="help"><strong>Archivos guardados con la captura:</strong> ${allFiles().map(esc).join(" · ")}</p>`:""}
  <div class="row-actions"><button class="btn" id="envMoy">Enviar a Moy</button><button class="btn ghost" id="dl" hidden>Descargar archivo</button><button class="btn" id="cTsv0" hidden>Copiar para Excel</button><button class="btn danger" id="clr">Empezar captura nueva</button></div>
  <textarea class="out" id="out" readonly hidden></textarea>
  <details class="tr"><summary>Más opciones</summary>
@@ -610,7 +620,7 @@ function renderResumen(p){
  const inJ=p.querySelector("#inJson");
  p.querySelector("#lJson").onclick=()=>{if(inJ.hidden){inJ.hidden=false;inJ.focus();return}
   try{const o=JSON.parse(inJ.value);if(!o.rows)throw 0;{const q0=S.p.cot,f0=S.p.fecha;S=Object.assign(blank(),o);S.p=S.p||{};S.p.cot=q0;S.p.fecha=S.p.fecha||f0}S.tab="resumen";save();location.hash="";syncProj();render();toast("Respaldo cargado.")}catch(e){toast("Ese texto no es un respaldo válido.")}};
- p.querySelector("#clrKeep").onclick=()=>{const q=S.p.cot;askConfirm("¿Borrar esta captura de prueba y conservar el folio "+q+"? Se borra todo lo capturado y los archivos adjuntos.",()=>{S=blank();S.p.cot=q;S.p.fecha=hoyISO();fClear();save();syncProj();render();toast("Captura borrada. El folio sigue siendo "+q+".")})};
+ p.querySelector("#clrKeep").onclick=()=>{const q=S.p.cot;askConfirm("¿Borrar esta captura de prueba y conservar el folio "+q+"? Se borra todo lo capturado y los archivos adjuntos.",()=>{allMetas().forEach(m=>SRV.borrar(m.id));S=blank();S.p.cot=q;S.p.fecha=hoyISO();fClear();save();syncProj();render();toast("Captura borrada. El folio sigue siendo "+q+".")})};
  p.querySelector("#clr").onclick=()=>askConfirm("¿Empezar una captura nueva? La actual se queda guardada en el servidor con su folio "+S.p.cot+".",()=>{SRV.nueva().catch(e=>toast(e.message))},"Sí, empezar nueva");
  p.querySelector("#envMoy").onclick=async()=>{try{await SRV.enviar();toast("Captura enviada a Moy.");render()}catch(e){toast(e.message)}};
  setupDownload(p.querySelector("#dl")).then(ok=>{if(!ok)p.querySelector("#cTsv0").hidden=false});
@@ -657,7 +667,7 @@ function txt(){
  L.push("Material del proyecto ("+fmt(racks())+" racks): "+totStr({MXN:g.MXN*racks(),USD:g.USD*racks()}));
  const pv=(S.prov||[]).filter(r=>r.desc||(r.files||[]).length);if(pv.length){L.push("");L.push("COTIZAR CON PROVEEDORES");pv.forEach(r=>L.push("- "+(r.tipo||"")+": "+(r.desc||"(sin descripción)")+(r.pz?" · "+r.pz+" "+(r.uom||"pz")+"/rack":"")+(r.mat?" · "+r.mat:"")+(r.nota?" · "+r.nota:"")+((r.files||[]).length?" · archivos: "+r.files.map(f=>f.name).join(", "):"")))}
  L.push("Costo de material solamente, sin procesos ni margen.");
- if(allFiles().length){L.push("");L.push("Archivos adjuntos a este correo: "+allFiles().join("; "))}
+ if(allFiles().length){L.push("");L.push("Archivos en la Estación CBD, folio "+(S.p.cot||"")+": "+allFiles().join("; "))}
  return L.join("\n");
 }
 async function copy(text,ok){
@@ -675,6 +685,7 @@ function askConfirm(msg,yes,lbl){const m=document.createElement("div");m.classNa
  m.innerHTML=`<div class="box" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="row-actions"><button class="btn danger" data-a="y">${esc(lbl||"Sí, borrar")}</button><button class="btn ghost" data-a="n">Cancelar</button></div></div>`;
  document.body.appendChild(m);m.querySelector('[data-a=n]').focus();m.onclick=e=>{const a=e.target.dataset?.a;if(a==="y"){m.remove();yes()}else if(a==="n"||e.target===m)m.remove()}}
 
+SRV.reintentar(fGetL);
 render();
 };
 </script>
@@ -697,10 +708,10 @@ async function api(path,body){
 function falla(e){
  if(e.pin){try{localStorage.removeItem("cbd-pin")}catch(_){ }PIN="";err.textContent="PIN incorrecto."}
  else err.textContent=sinRed(e)?"Sin conexión con el servidor. Intenta de nuevo.":e.message;
- gate.hidden=false;btn.disabled=false;inp.value="";inp.focus();
+ gate.hidden=false;btn.disabled=false;inp.hidden=btn.hidden=false;inp.value="";inp.focus();
 }
-async function entrar(){
- btn.disabled=true;err.textContent="Entrando…";
+async function entrar(auto){
+ btn.disabled=true;err.textContent=auto?"Entrando con tu PIN guardado…":"Entrando…";inp.hidden=btn.hidden=auto;
  let ini,cap,f="";
  try{
   ini=await api("/inicio");
@@ -737,7 +748,24 @@ function arrancar(ini,cap){
  }
  async function vacia(){clearTimeout(t);t=null;while(busy)await espera(100);await envia();if(pend)throw new Error("No se pudo guardar en el servidor. Revisa tu conexión e intenta de nuevo.")}
  function ir(f){try{localStorage.setItem("cbd-folio",f)}catch(e){}location.reload()}
+ const pk="cbd-pend-"+cap.folio;
+ const pendF=()=>{try{return JSON.parse(localStorage.getItem(pk))||[]}catch(e){return []}};
+ const setP=a=>{try{localStorage.setItem(pk,JSON.stringify(a))}catch(e){}};
+ const aurl=id=>API+"/archivo?f="+encodeURIComponent(cap.folio)+"&id="+encodeURIComponent(id);
  const SRV={yo:ini.yo,init,folio:cap.folio,
+  async subir(id,file){
+   if(file.size>20*1024*1024)return "grande";
+   try{const r=await fetch(aurl(id),{method:"POST",headers:{"X-Pin":PIN,"Content-Type":"application/octet-stream","X-Nombre":encodeURIComponent(file.name||"archivo"),"X-Tipo":file.type||""},body:file});
+    const d=await r.json().catch(()=>null);if(!r.ok||!d||!d.ok)throw new Error((d&&d.error)||("Error "+r.status));
+    setP(pendF().filter(x=>x!==id));return true}
+   catch(e){const a=pendF();if(!a.includes(id)){a.push(id);setP(a)}return false}},
+  async bajar(id){
+   try{const r=await fetch(aurl(id),{headers:{"X-Pin":PIN}});if(!r.ok)return null;const b=await r.blob();
+    let n="archivo";try{n=decodeURIComponent(r.headers.get("X-Nombre")||"archivo")}catch(e){}
+    return new File([b],n,{type:(r.headers.get("Content-Type")||"").split(";")[0]})}catch(e){return null}},
+  borrar(id){setP(pendF().filter(x=>x!==id));api("/archivo/borrar",{folio:cap.folio,id}).catch(()=>{})},
+  async reintentar(local){for(const id of pendF()){const f=await local(id);if(f)await SRV.subir(id,f);else setP(pendF().filter(x=>x!==id))}},
+
   guardar(S){pend=S;pinta("Guardando…");programa(1200)},
   async enviar(){await vacia();const r=await api("/enviar",{folio:cap.folio});cap.enviada=r.enviada;cap.cambioTrasEnvio=null;return r},
   async nueva(){await vacia();const n=await api("/nueva",{});ir(n.folio)},
@@ -761,8 +789,8 @@ function arrancar(ini,cap){
  pinta(cap.datos?"Guardado en el servidor ("+dia(cap.act)+", "+hora(cap.act)+")":"Captura nueva: se guarda sola en el servidor");
  window.__cbdApp(ini.catalogo,SRV);
 }
-document.getElementById("gateForm").addEventListener("submit",e=>{e.preventDefault();PIN=inp.value.trim();if(!PIN){err.textContent="Escribe tu PIN.";return}entrar()});
-if(PIN)entrar();else setTimeout(()=>inp.focus(),50);
+document.getElementById("gateForm").addEventListener("submit",e=>{e.preventDefault();PIN=inp.value.trim();if(!PIN){err.textContent="Escribe tu PIN.";return}entrar(false)});
+if(PIN)entrar(true);else setTimeout(()=>inp.focus(),50);
 })();
 </script>
 </body>

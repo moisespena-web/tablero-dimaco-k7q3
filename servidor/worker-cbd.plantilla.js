@@ -8,10 +8,11 @@ const ADMIN = ["moises"];                 // quién ve y edita todas las captura
 const ORIGENES = ["https://moisespena-web.github.io"];
 const RFQ_URL = "https://dimaco-rfq.moises-pena.workers.dev";
 const CACHE = new Map();
+const MAX_ARCH = 20 * 1024 * 1024;
 
 function cors(req) {
   const o = req.headers.get("Origin") || "";
-  const h = { "Vary": "Origin", "Access-Control-Allow-Headers": "Content-Type, X-Pin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Max-Age": "86400" };
+  const h = { "Vary": "Origin", "Access-Control-Allow-Headers": "Content-Type, X-Pin, X-Nombre, X-Tipo", "Access-Control-Expose-Headers": "X-Nombre", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Max-Age": "86400" };
   if (ORIGENES.includes(o)) h["Access-Control-Allow-Origin"] = o;
   return h;
 }
@@ -62,6 +63,26 @@ export default {
         if (!puedeVer(yo, cap)) return json(req, { ok: false, error: "Esa captura es de otra persona" }, 403);
         return json(req, { ok: true, cap });
       }
+      if (url.pathname === "/archivo" && (req.method === "GET" || req.method === "POST")) {
+        const f = url.searchParams.get("f") || "", id = url.searchParams.get("id") || "";
+        if (!FOLIO.test(f) || !/^[a-z0-9]{4,12}$/.test(id)) return json(req, { ok: false, error: "Archivo inválido" }, 400);
+        let cap = null; try { cap = JSON.parse(await env.CBD.get("cap:" + f)); } catch (e) {}
+        if (!cap) return json(req, { ok: false, error: "No existe la captura " + f }, 404);
+        if (!puedeVer(yo, cap)) return json(req, { ok: false, error: "Esa captura es de otra persona" }, 403);
+        const key = "arch:" + f + ":" + id;
+        if (req.method === "POST") {
+          const buf = await req.arrayBuffer();
+          if (!buf.byteLength) return json(req, { ok: false, error: "Archivo vacío" }, 400);
+          if (buf.byteLength > MAX_ARCH) return json(req, { ok: false, error: "El archivo pasa de 20 MB" }, 413);
+          let n = "archivo"; try { n = decodeURIComponent(req.headers.get("X-Nombre") || "archivo"); } catch (e) {}
+          await env.CBD.put(key, buf, { metadata: { n: n.slice(0, 200), t: String(req.headers.get("X-Tipo") || "").slice(0, 100), s: buf.byteLength, por: yo.id, ts: new Date().toISOString() } });
+          return json(req, { ok: true, bytes: buf.byteLength });
+        }
+        const r = await env.CBD.getWithMetadata(key, { type: "arrayBuffer" });
+        if (!r || !r.value) return json(req, { ok: false, error: "No existe ese archivo" }, 404);
+        const md = r.metadata || {};
+        return new Response(r.value, { status: 200, headers: Object.assign({ "Content-Type": /^[\w.+-]+\/[\w.+-]+$/.test(md.t || "") ? md.t : "application/octet-stream", "X-Nombre": encodeURIComponent(md.n || "archivo"), "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" }, cors(req)) });
+      }
       if (req.method === "POST") {
         let b = {}; try { b = await req.json(); } catch (e) {}
         const now = new Date().toISOString();
@@ -76,6 +97,14 @@ export default {
           idx.push({ folio, autor: yo.id, autorN: yo.n, creado: now, act: now, actPor: yo.id, enviada: null, cliente: "", proyecto: "", racks: "" });
           await env.CBD.put("idx", JSON.stringify(idx));
           return json(req, { ok: true, folio, fecha });
+        }
+        if (url.pathname === "/archivo/borrar") {
+          const f = String(b.folio || ""), id = String(b.id || "");
+          if (!FOLIO.test(f) || !/^[a-z0-9]{4,12}$/.test(id)) return json(req, { ok: false, error: "Archivo inválido" }, 400);
+          let cap = null; try { cap = JSON.parse(await env.CBD.get("cap:" + f)); } catch (e) {}
+          if (!cap || !puedeVer(yo, cap)) return json(req, { ok: false, error: "Esa captura es de otra persona" }, 403);
+          await env.CBD.delete("arch:" + f + ":" + id);
+          return json(req, { ok: true });
         }
         if (url.pathname === "/captura" || url.pathname === "/enviar") {
           const f = String(b.folio || "");
