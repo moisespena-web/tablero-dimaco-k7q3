@@ -346,4 +346,7 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
    entregasMes:{diasHab:23,diasPasados:5,meses:[{cu:1888,al:1160,meta:25000}]},rows:[{mo:'MO-619',deadline:'2026-12-01'},{mo:'MO-624',deadline:'2026-12-03'}].concat(new Array(12).fill({mo:'x',deadline:'2026-12-20'}))}};}
 cargarRacks();cargar();cargarVW();setInterval(cargarVW,60000);cargarAyer();cargarRes();setInterval(cargarRes,120000);setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=(S.hoja===2?180:30)){S.cuenta=0;irHoja(1);}   /* ESTHOJA10DIC: la hoja Estaciones dura 3 min y se queda mientras la uses */},1000);
 (function(){var h=parseInt(Q.get('hoja')||'',10);if(h>=2&&h<=HOJAS.length)S.hoja=h-1;})();
+/* SOLO15DIC (Moisés, 15-dic-2026): ?solo=1 = una sola hoja fija, sin rotar ni botones. Así la TV "MO en proceso Racks"
+   muestra ESTA misma hoja (D2UC = hoja 4, Antolin VW38 = hoja 5) y las dos TV se ven siempre igual. */
+if(Q.get('solo')==='1'){irHoja=function(){};var _st=document.createElement('style');_st.textContent='.hoja,.pctl{display:none!important}';document.head.appendChild(_st);render();}
 </script></body></html>

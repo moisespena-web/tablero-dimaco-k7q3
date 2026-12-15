@@ -535,6 +535,7 @@ padding:20px 34px;box-shadow:0 0 70px rgba(229,72,77,.95);animation:alimpP 1s st
 .vz .n{font-size:15px;color:#9FB0C2}.vz .n b{color:#fff;font-size:20px}
 .pvis .wel{position:absolute;right:0;top:0;background:#C2552B;color:#fff;padding:6px 16px;border-radius:8px;font-size:22px;font-weight:800}
 .pvis .vt{position:relative;font-size:30px;font-weight:800;color:#E8EEF5;line-height:1.1}.pvis .vt small{display:block;font-size:19px;font-weight:400;color:#9FB0C2}
+.pvis{padding:0!important}.pvis .hvivo{flex:1;width:100%;min-height:0}
 </style></head><body>
 <script src="../piezas-racks.js"></script>
   <div id="stage">
@@ -976,6 +977,17 @@ function vwPagina(){var P=window.PIEZAS||{},cnt=VWSUM||BOMC[VW.clave]||{},R=VW.r
   '<div class="p" style="flex:1"><div class="pt">Cotas de la base <span>· hoja 6 del plano</span></div>'+img('2639LP01D','big')+
   '<div class="kp"><div>Juegos completos<b>'+nf(J)+'</b>de '+nf(R)+'</div><div style="display:flex;gap:1.6vw"><div style="flex:none;background:none;padding:0;margin:0">Armados<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>de '+nf(R)+'</div><div style="flex:none;background:none;padding:0;margin:0;color:#ffd166">Por soldar<b style="color:#ffd166">'+nf(Math.max(0,(cnt['LP|Armado']||0)-(cnt['LP|Soldadura']||0)))+'</b></div></div><div>Soldados<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>de '+nf(R)+'</div></div></div></div>'+
   '<div class="p"><div class="pt">Items de la base · Habilitado (Mario) <span>· en vivo del piso</span></div><div class="gr">'+cards+'</div></div></div>';}
+/* SOLO15DIC: hojas de proyecto = la misma hoja de DIMACO en vivo (ver herramientas/racks/compartida.py) */
+var HVIVO={};   /* un iframe fijo por hoja dentro de #stage, encima del hueco de la hoja: no se recarga con cada render */
+function hojaVivo(n){return '<div class="hvivo" data-n="'+n+'"></div>';}
+function hvivoPon(){var st=document.getElementById('stage');if(!st)return;var sr=st.getBoundingClientRect(),k=sr.width/(st.offsetWidth||1920)||1,vis={};
+ [].forEach.call(document.querySelectorAll('div.hvivo[data-n]'),function(d){var r=d.getBoundingClientRect();if(r.width<10||r.height<10)return;var n=d.getAttribute('data-n'),f=HVIVO[n];
+  if(!f){f=HVIVO[n]=document.createElement('iframe');f.src='../oficina/index.html?hoja='+n+'&solo=1';f.title='DIMACO en vivo · hoja '+n;
+   f.style.cssText='position:absolute;border:0;border-radius:12px;background:#0A1018;z-index:5';st.appendChild(f);}
+  f.style.left=((r.left-sr.left)/k)+'px';f.style.top=((r.top-sr.top)/k)+'px';f.style.width=(r.width/k)+'px';f.style.height=(r.height/k)+'px';f.style.display='block';vis[n]=1;});
+ Object.keys(HVIVO).forEach(function(n){if(!vis[n])HVIVO[n].style.display='none';});}
+setInterval(hvivoPon,300);
+visPagina=function(){return hojaVivo(4);};vwPagina=function(){return hojaVivo(5);};
 function render(D){try{bomAplica(D);}catch(e){}try{setOps(D);LEYT=leyCli(D);}catch(e){}try{renderMat(D);}catch(e){}try{render0(D);}catch(e){}try{checarLimp();}catch(e){}}
 /* ---------- 15-oct-2026 (Moisés): página de producción ORDEN DE ATAQUE ---------- */
 function rkSO(r){return String(r.so||"").split(" · ")[0];}
