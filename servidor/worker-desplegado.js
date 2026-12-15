@@ -192,13 +192,13 @@ export default {
       s.cnt[kk] = nuevo;
       s.log.unshift({ id, it, paso, n, est: est.nombre, t: new Date().toISOString() }); s.log = s.log.slice(0, 1000);
       await env.TV.put(key, JSON.stringify(s));
-      // BOMKAT15DIC (Moisés, 15-dic-2026): "estación, Katana y tablero siempre conectados". Cada captura por pieza recalcula
-      // los juegos completos (racks) y los escribe en la MO de Katana: notas "Corte: N/total", "Doblez: N/total"... y la
-      // operación queda COMPLETED cuando se completan todos los racks. Va en segundo plano para no frenar al teléfono.
-      if (BOMKAT[p] && env.KATANA_API_KEY) {
-        const tarea = bomKatana(katana(env.KATANA_API_KEY), BOMKAT[p], s.cnt).catch(e => console.log('BOMKAT', p, e && e.message));
-        if (ctx && ctx.waitUntil) ctx.waitUntil(tarea); else await tarea;
-      }
+      // PISOKAT12DIC: el conteo también va a Katana (bloque "Piso por pieza").
+      // BOMKAT15DIC (Moisés, 15-dic-2026): después, los juegos completos (racks) van a las líneas "Corte: N/total", "Doblez: N/total"
+      // de la MO y la operación queda COMPLETED al completar todos los racks. En serie para que no se pisen las notas.
+      if (ctx && (COMP_MO[p] || BOMKAT[p])) ctx.waitUntil((async () => {
+        if (COMP_MO[p]) await compAKatana(env, p);
+        if (BOMKAT[p] && env.KATANA_API_KEY) await bomKatana(katana(env.KATANA_API_KEY), BOMKAT[p], s.cnt).catch(e => console.log('BOMKAT', p, e && e.message));
+      })());
       return json({ ok: true, cnt: s.cnt });
     }
     // SYNC10DIC (Moisés, 10-dic-2026): el teléfono dice qué items tiene corriendo de verdad; se quitan del tablero los que ya no
@@ -265,11 +265,54 @@ export default {
   },
 };
 
+/* ---------------- PISOKAT12DIC (Moy, 12-dic-2026): conteos por pieza también en Katana ----------------
+   Lo que la pantalla BOM sube por item y paso (POST /comp, KV comp:<llave>) se copia a las notas de la MO madre en Katana,
+   para que el Planeador MRP vea el avance real de piso. Va en un bloque aparte al final de las notas:
+     Piso por pieza (12/12/2026)
+     Piso item 1: Sierra 250 · Plasma 200
+   No toca las líneas de estación ("Corte: Mario 0/417 …"). Si nada cambió, no escribe. */
+const COMP_MO = { '2636LP': '2636 / 1', '2639LP1': '2639 / LP / 1' };
+const PISO_PASOS = ['Sierra', 'Plasma', 'Cizalla', 'Láser', 'Router', 'Doblez', 'Armado', 'Soldadura'];
+async function compAKatana(env, p) {
+  const orden = COMP_MO[p];
+  if (!orden || !env.KATANA_API_KEY || !env.TV) return;
+  try {
+    const k = katana(env.KATANA_API_KEY);
+    const lista = await k.getCache('/manufacturing_orders?order_no=' + encodeURIComponent(orden) + '&limit=5', 6 * 3600e3);
+    const hit = ((lista && lista.data) || []).find(m => String(m.order_no || '').trim() === orden && !m.deleted_at);
+    if (!hit) return;
+    const s = (await env.TV.get('comp:' + p, 'json')) || { cnt: {} };   // lo más nuevo del KV, justo antes de escribir
+    const mo = await k.get('/manufacturing_orders/' + hit.id);
+    if (!mo || mo.status === 'DONE' || mo.deleted_at) return;
+    const antes = String(mo.additional_info || ''), nuevas = escribirPiso(antes, s.cnt);
+    if (nuevas !== antes) await k.patch('/manufacturing_orders/' + mo.id, { additional_info: nuevas });
+  } catch (e) { console.error('PISOKAT12DIC ' + p + ' · ' + String(e && e.message || e)); }
+}
+function escribirPiso(notas, cnt) {
+  const porItem = {};
+  for (const [kk, n] of Object.entries(cnt || {})) {
+    const [it, paso] = kk.split('|');
+    if (!it || !paso || !(n > 0)) continue;
+    (porItem[it] = porItem[it] || []).push([paso, Math.round(n)]);
+  }
+  const pos = x => { const i = PISO_PASOS.indexOf(x); return i < 0 ? 99 : i; };
+  const items = Object.keys(porItem).sort((a, b) => (parseInt(a, 10) || 1e6) - (parseInt(b, 10) || 1e6) || a.localeCompare(b));
+  const resto = String(notas || '').split('\n').filter(l => !/^Piso (por pieza|item )/.test(l.trim()));
+  while (resto.length && resto[resto.length - 1].trim() === '') resto.pop();
+  if (!items.length) return resto.join('\n');
+  const viejo = String(notas || '').split('\n').find(l => /^Piso por pieza/.test(l.trim()));
+  const cuerpo = items.map(it => 'Piso item ' + it + ': ' + porItem[it].sort((a, b) => pos(a[0]) - pos(b[0])).map(x => x[0] + ' ' + x[1]).join(' · '));
+  const igual = String(notas || '').split('\n').filter(l => /^Piso item /.test(l.trim())).join('\n') === cuerpo.join('\n');
+  const enc = igual && viejo ? viejo.trim() : 'Piso por pieza (' + fechaMX(new Date()) + ')';   // la fecha solo cambia cuando cambian los conteos
+  return resto.concat(resto.length ? [''] : [], [enc], cuerpo).join('\n');
+}
+
 /* ---------------- TVVIVO: cron cada 15 min ---------------- */
 async function cron(event, env, ctx) {
   ctx.waitUntil((async () => {
     const h = horaMX(new Date());
     if (h.dia === 0 || h.h < 6 || h.h > 20) return;   // L-S 6:00-20:59
+    for (const p of Object.keys(COMP_MO)) await compAKatana(env, p);   // PISOKAT12DIC: repaso cada 15 min (si nada cambió, no escribe)
     const t = await tablero(env);
     if (t) await tableroVivo(env, t, true);
   })());
