@@ -28,7 +28,7 @@ function vwPagina(){var P=window.PIEZAS||{},cnt=BOMC[VW.clave]||{},R=VW.racks,b=
  return '<div class="vt">VW38 INTERCOMPANY · BASE LOW PROFILE<small>Antolin Tlaxcala · SO 2639 · MO '+VW.mo+' · lote de '+nf(R)+' bases · solo PTR 2" y soleras (el metal va después)</small></div>'+
   '<div class="vz"><div class="izq"><div class="p" style="flex:1.1"><div class="pt">Base low profile VW38 <span>· isométrico (hoja 5)</span></div>'+img('2639LP01','big')+'</div>'+
   '<div class="p" style="flex:1"><div class="pt">Cotas de la base <span>· hoja 6 del plano</span></div>'+img('2639LP01D','big')+
-  '<div class="kp"><div>Juegos completos<b>'+nf(J)+'</b>de '+nf(R)+'</div><div>Armados<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>de '+nf(R)+'</div><div>Soldados<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>de '+nf(R)+'</div></div></div></div>'+
+  '<div class="kp"><div>Juegos completos<b>'+nf(J)+'</b>de '+nf(R)+'</div><div style="display:flex;gap:1.6vw"><div style="flex:none;background:none;padding:0;margin:0">Armados<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>de '+nf(R)+'</div><div style="flex:none;background:none;padding:0;margin:0;color:#ffd166">Por soldar<b style="color:#ffd166">'+nf(Math.max(0,(cnt['LP|Armado']||0)-(cnt['LP|Soldadura']||0)))+'</b></div></div><div>Soldados<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>de '+nf(R)+'</div></div></div></div>'+
   '<div class="p"><div class="pt">Items de la base · Habilitado (Mario) <span>· en vivo del piso</span></div><div class="gr">'+cards+'</div></div></div>';}
 '''
 rep('function render(D){try{bomAplica(D);}', JS + 'function render(D){try{bomAplica(D);}')
