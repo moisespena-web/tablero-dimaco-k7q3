@@ -1,5 +1,5 @@
 """Paso 6 de la página de Racks (lo corre grupo.py después de bom_vivo.py).
-VISITA8DIC (Moisés, 8-dic-2026): visita del cliente de USA (OpMobility). Hoja nueva en la rotación del TV Racks, en inglés:
+VISITA8DIC (Moisés, 8-dic-2026): visita del cliente de USA (OpMobility). Hoja nueva en la rotación del TV Racks (15-dic-2026: pasada a español, pedido de Moisés):
  - izquierda: isométrico del rack D2UC-2 (2636OP01) y dibujo del low profile (2636LP01) con juegos / armados / soldados;
  - derecha: los 9 componentes del low profile que procesa Habilitado (Mario), cada uno con su dibujo y su avance de la
    pantalla BOM (BOMC de bom_vivo.py); en azul el que se está trabajando ahora (GET /ahora del worker dimaco-estaciones).
@@ -28,12 +28,12 @@ CSS = '''.vz{flex:1;display:grid;grid-template-columns:760px 1fr;gap:16px;min-he
 
 JS = r'''/* VISITA8DIC: hoja para la visita del cliente (ver herramientas/racks/visita_d2uc.py) */
 var VIS={clave:'2636LP',racks:417,items:[
- ['1','HSS 8" x 3"','88" · windows both sides',1,['Sierra','Plasma'],'2636HS01'],['1B','HSS 8" x 3"','88" · windows 1 side',1,['Sierra','Plasma'],'2636HS01'],
+ ['1','HSS 8" x 3"','88" · ventanas ambos lados',1,['Sierra','Plasma'],'2636HS01'],['1B','HSS 8" x 3"','88" · ventanas 1 lado',1,['Sierra','Plasma'],'2636HS01'],
  ['2','HSS 8" x 3"','16"',2,['Sierra'],'2636HS01'],['3','HSS 8" x 3"','32"',2,['Sierra'],'2636HS01'],
- ['8','Square tube 2" x 2"','27 7/8"',8,['Sierra'],'2636PT22'],['12','Rect. tube 3" x 2"','31 13/16"',2,['Sierra'],'2636PT32'],
- ['20','Channel 10 ga','84"',1,['Láser','Doblez'],'2636LS20'],['21','Channel 10 ga','92"',2,['Láser','Doblez'],'2636LS21'],
- ['22','Channel 10 ga','28"',2,['Cizalla','Doblez'],'2636LS20']]};
-var VISEN={'Sierra':'Saw','Plasma':'Plasma','Láser':'Laser','Doblez':'Bending','Cizalla':'Shear'},VISNOW={};
+ ['8','PTR 2" x 2"','27 7/8"',8,['Sierra'],'2636PT22'],['12','PTR 3" x 2"','31 13/16"',2,['Sierra'],'2636PT32'],
+ ['20','Canal cal. 10','84"',1,['Láser','Doblez'],'2636LS20'],['21','Canal cal. 10','92"',2,['Láser','Doblez'],'2636LS21'],
+ ['22','Canal cal. 10','28"',2,['Cizalla','Doblez'],'2636LS20']]};
+var VISEN={},VISNOW={};
 function visAhora(){var x=new XMLHttpRequest();x.open('GET',BOMW+'/ahora?_='+Date.now());x.timeout=30000;
  x.onload=function(){try{var j=JSON.parse(x.responseText);if(!j||!j.ok)return;var n={};
   (j.trabajos||[]).forEach(function(t){if(t.estado==='trabajando'&&t.item&&t.compKey===VIS.clave)n[t.item]=1;});VISNOW=n;}catch(e){}};x.send();}
@@ -44,13 +44,13 @@ function visPagina(){var P=window.PIEZAS||{},cnt=BOMC[VIS.clave]||{},R=VIS.racks
  var img=function(k,c){return P[k]?'<img class="'+c+'" src="'+P[k]+'">':'<div class="'+c+'"></div>';};
  var cards=VIS.items.map(function(x){var t=x[3]*R,l=cnt[x[0]+'|'+x[4][x[4].length-1]]||0,pct=Math.min(100,Math.floor(l*100/t)),now=!!VISNOW[x[0]];
   return '<div class="c'+(now?' now':'')+'">'+img(x[5],'')+'<div class="h"><b>Item '+x[0]+'</b> '+esc(x[1])+' · '+esc(x[2])+'</div>'+
-   '<div class="r">'+x[4].map(function(s){return VISEN[s]||s;}).join(' → ')+(now?' · <span class="live">● IN PROCESS NOW</span>':'')+'</div>'+
-   '<div class="vbar"><i style="width:'+Math.max(2,pct)+'%"></i></div><div class="n"><b>'+nf(l)+'</b> of '+nf(t)+' pcs ('+pct+'%)</div></div>';}).join('');
- return '<div class="vt">D2UC-2 · RACK A TO B · IP LOWER<small>OpMobility USA · SO 2636 · '+nf(R)+' racks · Made at DIMACO, Silao, Gto.</small><span class="wel">WELCOME OPMOBILITY</span></div>'+
-  '<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">Rack D2UC-2 <span>· isometric view</span></div>'+img('2636OP01','big')+'</div>'+
-  '<div class="p" style="flex:1"><div class="pt">Low profile (floor) <span>· sub-assembly 01</span></div>'+img('2636LP01','big')+
-  '<div class="kp"><div>Complete kits<b>'+nf(J)+'</b>of '+nf(R)+'</div><div style="display:flex;gap:1.6vw"><div style="flex:none;background:none;padding:0;margin:0">Assembled<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>of '+nf(R)+'</div><div style="flex:none;background:none;padding:0;margin:0;color:#ffd166">To weld<b style="color:#ffd166">'+nf(Math.max(0,(cnt['LP|Armado']||0)-(cnt['LP|Soldadura']||0)))+'</b></div></div><div>Welded<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>of '+nf(R)+'</div></div></div></div>'+
-  '<div class="p"><div class="pt">Components in process · Fabrication (Mario) <span>· live from the shop floor</span></div><div class="gr">'+cards+'</div></div></div>';}
+   '<div class="r">'+x[4].map(function(s){return VISEN[s]||s;}).join(' → ')+(now?' · <span class="live">● EN PROCESO AHORA</span>':'')+'</div>'+
+   '<div class="vbar"><i style="width:'+Math.max(2,pct)+'%"></i></div><div class="n"><b>'+nf(l)+'</b> de '+nf(t)+' pz ('+pct+'%)</div></div>';}).join('');
+ return '<div class="vt">D2UC-2 · RACK A TO B · IP LOWER<small>OpMobility USA · SO 2636 · '+nf(R)+' racks · Hecho en DIMACO, Silao, Gto.</small><span class="wel">BIENVENIDOS OPMOBILITY</span></div>'+
+  '<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">Rack D2UC-2 <span>· vista isométrica</span></div>'+img('2636OP01','big')+'</div>'+
+  '<div class="p" style="flex:1"><div class="pt">Low profile (piso) <span>· subensamble 01</span></div>'+img('2636LP01','big')+
+  '<div class="kp"><div>Juegos completos<b>'+nf(J)+'</b>de '+nf(R)+'</div><div style="display:flex;gap:1.6vw"><div style="flex:none;background:none;padding:0;margin:0">Armados<b>'+nf(Math.min(R,cnt['LP|Armado']||0))+'</b>de '+nf(R)+'</div><div style="flex:none;background:none;padding:0;margin:0;color:#ffd166">Por soldar<b style="color:#ffd166">'+nf(Math.max(0,(cnt['LP|Armado']||0)-(cnt['LP|Soldadura']||0)))+'</b></div></div><div>Soldados<b>'+nf(Math.min(R,cnt['LP|Soldadura']||0))+'</b>de '+nf(R)+'</div></div></div></div>'+
+  '<div class="p"><div class="pt">Componentes en proceso · Habilitado (Mario) <span>· en vivo desde piso</span></div><div class="gr">'+cards+'</div></div></div>';}
 function render(D){'''
 
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
@@ -60,5 +60,5 @@ rep('if(CAL)bloques.push(["CALIDAD RACKS",null,"cal"]);', 'bloques.push(["VISITA
 rep('''if(b[2]==="cal"){var hc="";''', '''if(b[2]==="vis"){var hv="";try{hv=visPagina();}catch(e){}return '<div class="page prk pvis'+(i===pagina?" on":"")+'">'+hv+'</div>';}
       if(b[2]==="cal"){var hc="";''')
 rep('<div id="stage">', '<script src="../piezas-racks.js"></script>\n  <div id="stage">')
-s = s.replace('<span class="build">r2026-12-08</span>', '<span class="build">r2026-12-08b</span>')
+s = s.replace('<span class="build">r2026-12-08</span>', '<span class="build">r2026-12-15</span>')
 open(p, 'w').write(s); print('visita_d2uc ok')
