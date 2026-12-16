@@ -371,6 +371,20 @@ var A={};
 var MQ={d:null,abierto:false,msg:''};
 function leerMaq(){fetch(SRV_URL.replace(/\/$/,'')+'/maq?m=sierra2',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){MQ.d=j;if(!S.modal)render();}}).catch(function(){});}
 setTimeout(leerMaq,1500);setInterval(leerMaq,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')leerMaq();});
+/* CORTES16DIC (Moy/Mario): cortes de la Sierra 2 por item (hoy, OT lleva, faltan) y capturas de hoy */
+function vMaqItems(a,dia){var hoy={},log=(dia.log||[]).filter(function(l){return l.p===a.p;}),hr=function(t){return new Date(t).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'}).replace(/\s?[ap]\.?\s?m\.?/i,'');};
+ log.forEach(function(l){Object.keys(l.sumas||{}).forEach(function(it){hoy[it]=(hoy[it]||0)+l.sumas[it];});});
+ var noms={};log.forEach(function(l){noms[l.n||l.op]=1;});var quien=Object.keys(noms);quien=quien.length===1?quien[0].split(' ')[0]:(a.op?a.op.n.split(' ')[0]:'la máquina');
+ var th='font-size:11px;opacity:.65;font-weight:600;text-align:right;padding:3px 4px',td='padding:7px 4px;border-top:1px solid rgba(255,255,255,.08);text-align:right';
+ var h='<div style="margin-top:10px;font-weight:700;font-size:14px">Cortes de '+E(quien)+' por item</div><table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:4px"><tr><th style="'+th+';text-align:left">Item</th><th style="'+th+'">Medida</th><th style="'+th+'">Hoy</th><th style="'+th+'">OT lleva</th><th style="'+th+'">Faltan</th></tr>';
+ a.cortes.forEach(function(c){(c.items||[]).forEach(function(x){var n=hoy[x.it]||0,f=(a.plan||0)*x.q-(x.hechas||0);
+  h+='<tr><td style="'+td+';text-align:left"><span style="display:inline-block;min-width:30px;text-align:center;background:#5B9BE0;color:#0B1420;font-weight:800;border-radius:7px;padding:2px 6px">'+E(x.it)+'</span></td><td style="'+td+'">'+c.med+'"</td><td style="'+td+';font-size:18px;font-weight:800;color:#5CE0A8'+(n?'':';opacity:.35')+'">'+n+'</td><td style="'+td+'">'+(x.hechas||0)+'</td><td style="'+td+(f<=0?';color:#5CE0A8;font-weight:700">✓':'">'+f)+'</td></tr>';});});
+ h+='</table>';
+ if(log.length){h+='<div style="margin-top:12px;font-weight:700;font-size:14px">Capturas de hoy</div><div style="font-size:13px;margin-top:4px">';
+  log.forEach(function(l){var arr=Object.keys(l.arr||{}).filter(function(k){return +l.arr[k]>0;}).sort(function(x,y){return y-x;}).map(function(k){return l.arr[k]+'×'+k+'"';}).join(' + '),su=Object.keys(l.sumas||{}).map(function(k){return k+' +'+l.sumas[k];}).join(' · ');
+   h+='<div style="display:flex;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)"><b style="min-width:44px">'+hr(l.t)+'</b><span>'+E(String(l.n||l.op||'').split(' ')[0])+' · '+l.tramos+' tramo'+(l.tramos==1?'':'s')+' de '+arr+' → <b>'+E(su)+'</b></span></div>';});
+  h+='</div>';}
+ return h;}
 function vMaq(){var d=MQ.d;if(!d)return '';var a=d.asig,dia=d.dia||{},ex=Object.keys(dia.extra||{}).map(function(k){return dia.extra[k]+' de '+k+'"';}).join(', ');
  var row=function(l,v,c){return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="opacity:.75">'+l+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';};
  var h='<div style="background:#14202E;border:1px solid #2A3B52;border-radius:14px;padding:12px;margin:10px 0">';
@@ -378,12 +392,10 @@ function vMaq(){var d=MQ.d;if(!d)return '';var a=d.asig,dia=d.dia||{},ex=Object.
  if(a){var ult=dia.ult?new Date(dia.ult):null,viejo=ult&&Date.now()-ult.getTime()>3600000;
   h+=row('Proyecto',E(a.proy)+' · '+E(a.desc));
   h+=row('Operador asignado',a.op?E(a.op.n):'cualquiera');
-  h+=row('Última captura por',dia.op?E(dia.op):'—');
   h+=row('Tramos HSS hoy',dia.tramos||0);
-  h+=row('Piezas hoy',dia.pz||0);
-  h+=row('Extra (ya completo)',ex||'0',ex?'#FFB020':'');
+  if(ex)h+=row('Extra (ya completo)',ex,'#FFB020');
   h+=row('Última captura',ult?ult.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+(viejo?' · hace más de 1 h':''):'—',viejo?'#FF8A8E':'');
-  h+='<div style="font-size:12px;opacity:.8;margin-top:6px">'+a.cortes.map(function(c){return c.med+'" '+(c.faltan<=0?'✓ completo':'faltan '+c.faltan);}).join(' · ')+'</div>';}
+  h+=vMaqItems(a,dia);}
  else h+='<div style="color:#FFC45C;font-size:14px;margin:4px 0">Sin OT asignada: el operador no puede capturar.</div>';
  if(MQ.abierto){var opt=function(on,acc,v,html){return '<button '+act(acc,v)+' style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border-radius:10px;border:2px solid '+(on?'#25C083':'#2A3B52')+';background:'+(on?'#0C3024':'#1B2A3C')+';color:#fff;font-size:14px">'+(on?'● ':'○ ')+html+'</button>';};
   h+='<div style="margin-top:8px;font-weight:700">OT</div>';
