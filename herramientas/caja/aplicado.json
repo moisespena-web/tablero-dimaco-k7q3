@@ -144,6 +144,31 @@
    "col": "salidas",
    "id": "P261207-675N",
    "correo": "1a256b918f115610"
+  },
+  "P261215-Z3GN": {
+   "col": "entradas",
+   "id": "P261215-Z3GN",
+   "correo": "1a27be6a79c922cc"
+  },
+  "P261215-U66N": {
+   "col": "salidas",
+   "id": "P261215-U66N",
+   "correo": "1a27be6a79c922cc"
+  },
+  "P261215-GZPK": {
+   "col": "salidas",
+   "id": "P261215-GZPK",
+   "correo": "1a27be6a79c922cc"
+  },
+  "P261215-ZAVJ": {
+   "col": "salidas",
+   "id": "P261215-ZAVJ",
+   "correo": "1a27be6a79c922cc"
+  },
+  "P261215-CHKW": {
+   "col": "salidas",
+   "id": "P261215-CHKW",
+   "correo": "1a27be6a79c922cc"
   }
  },
  "cancelados": []
