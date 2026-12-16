@@ -96,12 +96,13 @@ function render(){var h='',app=document.getElementById('app');
  h+=vTop();
  if(!D.asig){h+='<div class="al"><b>Esta máquina no tiene OT asignada</b>Pide a Mario que asigne la OT a la '+E(D.nombre)+' desde su estación de Habilitado.</div><button class="go" onclick="location.reload()">Ya la asignó · revisar</button>';app.innerHTML=h;return;}
  h+=vHd();
+ if(OP&&D.asig.op&&OP.k!==D.asig.op.k){OP=null;guardar();}
  if(!OP){
   if(S.pant==='num'){var o=(D.ops||[]).filter(function(x){return x.k===S.sel;})[0]||{n:''};
    h+='<button class="back" onclick="A.volver()">‹ Otro nombre</button><div class="t">'+E(o.n)+', teclea tu número de empleado</div><div class="dsp">'+(S.num.replace(/./g,'•')||'&nbsp;')+'</div><div class="msg">'+E(S.msg)+'</div><div class="pad">';
    ['1','2','3','4','5','6','7','8','9','<','0','ok'].forEach(function(k){h+=k==='ok'?'<button style="background:#2f8f5b" onclick="A.entrar()">✓</button>':'<button onclick="A.tecla(\''+k+'\')">'+(k==='<'?'⌫':k)+'</button>';});
    h+='</div>';}
-  else{h+='<div class="t">¿Quién eres?</div><div class="nombres">'+(D.ops||[]).map(function(x){return '<button onclick="A.elegir(\''+E(x.k)+'\')">👷 '+E(x.n)+'</button>';}).join('')+'</div>'+(!(D.ops||[]).length?'<div class="warn">No hay operadores dados de alta en esta máquina.</div>':'');}
+  else{var lista=D.asig.op?[D.asig.op]:(D.ops||[]);h+='<div class="t">¿Quién eres?</div><div class="nombres">'+lista.map(function(x){return '<button onclick="A.elegir(\''+E(x.k)+'\')">👷 '+E(x.n)+(D.asig.op?' <small style="color:#7ee2a8;font-size:13px">asignado por Mario</small>':'')+'</button>';}).join('')+'</div>'+(!lista.length?'<div class="warn">No hay operadores dados de alta en esta máquina.</div>':'');}
   app.innerHTML=h;return;}
  h+=vPend();
  if(S.pant==='hecho'){var u=S.ultimo;

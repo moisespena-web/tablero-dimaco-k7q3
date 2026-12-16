@@ -241,8 +241,9 @@ function render(){
 }
 function fila(x,k,p,txt,ok,cls){
  var tiene=window.PIEZAS&&x.dib&&PIEZAS[x.dib],r=p?crSt(x,p):null,run=!!(r&&r.status==='prog'),pau=!!(r&&r.status==='pausa');
- var b='';
- if(p){
+ var b='',lk=p&&EST==='habilitado'&&MQL[x.it+'|'+p];
+ if(lk&&!run&&!pau){b='<div class="btn dis" title="Lo captura la máquina">🔒</div>';txt+=' · <b style="color:#8a6cff">🔒 lo captura '+E(lk)+'</b>';}
+ else if(p){
   b+=(ok&&!run&&!pau)?'':'<div class="btn '+(run?'pz':'st')+'" onclick="crToggle('+k+',\''+p+'\')">'+(run?'⏸':'▶')+'</div>';
   b+=(run||pau)?'<div class="btn fn" onclick="crFin('+k+',\''+p+'\')">■</div>':(ok?'<div class="btn dis">✓</div>':'<div class="btn" onclick="abrir('+k+',\''+p+'\')">+</div>');
  }
@@ -298,6 +299,9 @@ function cargar(){
  if(EST==='armado1')fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVE+'Q')+'&d='+hoyMX(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.items){var q={};j.items.forEach(function(i){q[i.it+'|'+i.paso]=(q[i.it+'|'+i.paso]||0)+i.pz;});PEND.forEach(function(e){if(e.p===LLAVE+'Q')q[e.item+'|'+e.paso]=(q[e.item+'|'+e.paso]||0)+e.n;});S.qhoy=q;render();}}).catch(function(){});
  enviar();
 }
+/* MAQ16DIC (Moisés, 16-dic-2026): si la Sierra 2 tiene esta OT, el paso Sierra de sus items queda con candado en Habilitado (lo captura el operador de la máquina) */
+var MQL={};function leerMQ(){if(EST!=='habilitado')return;fetch(WORKER+'/maq?m=sierra2',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){var m={};if(j&&j.ok&&j.asig&&j.asig.p===LLAVE){var q=j.nombre+(j.asig.op?' ('+j.asig.op.n+')':'');j.asig.cortes.forEach(function(c){c.items.forEach(function(x){m[x.it+'|Sierra']=q;});});}MQL=m;render();}).catch(function(){});}
+leerMQ();setInterval(leerMQ,60000);
 render();cargar();setInterval(cargar,30000);crCargar();setInterval(crCargar,120000);cargarT();setInterval(cargarT,60000);
 </script>
 <script>/* VER8DIC: en solo ver, los cronómetros de cada item salen de lo que el piso trabaja ahora (GET /ahora) */

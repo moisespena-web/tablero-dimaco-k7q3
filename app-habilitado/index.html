@@ -377,22 +377,27 @@ function vMaq(){var d=MQ.d;if(!d)return '';var a=d.asig,dia=d.dia||{},ex=Object.
  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:16px">🪚 '+E(d.nombre)+(a?' · OT '+E(a.ot):'')+'</b><span style="font-size:11px;opacity:.7">MÁQUINAS · QR</span></div>';
  if(a){var ult=dia.ult?new Date(dia.ult):null,viejo=ult&&Date.now()-ult.getTime()>3600000;
   h+=row('Proyecto',E(a.proy)+' · '+E(a.desc));
-  h+=row('Operador ahora',dia.op?E(dia.op):'—');
+  h+=row('Operador asignado',a.op?E(a.op.n):'cualquiera');
+  h+=row('Última captura por',dia.op?E(dia.op):'—');
   h+=row('Tramos HSS hoy',dia.tramos||0);
   h+=row('Piezas hoy',dia.pz||0);
   h+=row('Extra (ya completo)',ex||'0',ex?'#FFB020':'');
   h+=row('Última captura',ult?ult.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+(viejo?' · hace más de 1 h':''):'—',viejo?'#FF8A8E':'');
   h+='<div style="font-size:12px;opacity:.8;margin-top:6px">'+a.cortes.map(function(c){return c.med+'" '+(c.faltan<=0?'✓ completo':'faltan '+c.faltan);}).join(' · ')+'</div>';}
  else h+='<div style="color:#FFC45C;font-size:14px;margin:4px 0">Sin OT asignada: el operador no puede capturar.</div>';
- if(MQ.abierto){h+='<div style="margin-top:8px;font-weight:700">¿Qué OT trabaja la '+E(d.nombre)+'?</div>';
-  d.ots.forEach(function(o){var sel=a&&a.p===o.p;h+='<button '+act('maqAsig',o.p)+' style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border-radius:10px;border:2px solid '+(sel?'#25C083':'#2A3B52')+';background:'+(sel?'#0C3024':'#1B2A3C')+';color:#fff;font-size:14px"><b>OT '+E(o.ot)+'</b> · '+E(o.proy)+'<br><span style="opacity:.75">'+E(o.cli)+' · '+E(o.desc)+'</span></button>';});
-  h+='<button '+act('maqAsig','')+' style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border-radius:10px;border:2px solid #2A3B52;background:#1B2A3C;color:#fff;font-size:14px"><b>Sin OT</b> · la máquina no captura</button>';}
+ if(MQ.abierto){var opt=function(on,acc,v,html){return '<button '+act(acc,v)+' style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border-radius:10px;border:2px solid '+(on?'#25C083':'#2A3B52')+';background:'+(on?'#0C3024':'#1B2A3C')+';color:#fff;font-size:14px">'+(on?'● ':'○ ')+html+'</button>';};
+  h+='<div style="margin-top:8px;font-weight:700">OT</div>';
+  d.ots.forEach(function(o){h+=opt(MQ.selP===o.p,'maqSelP',o.p,'<b>OT '+E(o.ot)+'</b> · '+E(o.proy)+' · '+E(o.cli));});
+  h+=opt(MQ.selP==='','maqSelP','','<b>Sin OT</b> · la máquina no captura');
+  if(MQ.selP){h+='<div style="margin-top:10px;font-weight:700">Operador</div>';(d.ops||[]).forEach(function(o){h+=opt(MQ.selOp===o.k,'maqSelOp',o.k,E(o.n));});}
+  h+='<button '+act('maqAsig')+' style="display:block;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0;background:#25C083;color:#fff;font-weight:800;font-size:15px">Asignar a '+E(d.nombre)+'</button>';}
  if(MQ.msg)h+='<div style="color:#FF8A8E;margin-top:6px;font-size:13px">'+E(MQ.msg)+'</div>';
  if(!VER)h+='<button '+act('maqAbrir')+' style="display:block;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0;background:'+(MQ.abierto?'#33445A':'#25C083')+';color:#fff;font-weight:800;font-size:15px">'+(MQ.abierto?'Cancelar':(a?'Cambiar OT':'Asignar OT'))+'</button>';
  return h+'</div>';}
-A.maqAbrir=function(){MQ.abierto=!MQ.abierto;MQ.msg='';};
-A.maqAsig=function(p){if(VER)return;if(!CONX){MQ.msg='Conecta la estación a Katana primero.';return;}MQ.msg='Guardando…';
- fetch(SRV_URL.replace(/\/$/,'')+'/maq/asignar',{method:'POST',headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:JSON.stringify({m:'sierra2',p:p||null}),cache:'no-store'})
+A.maqAbrir=function(){MQ.abierto=!MQ.abierto;MQ.msg='';var a=MQ.d&&MQ.d.asig;MQ.selP=a?a.p:'';MQ.selOp=a&&a.op?a.op.k:'';};
+A.maqSelP=function(v){MQ.selP=v||'';};A.maqSelOp=function(v){MQ.selOp=v||'';};
+A.maqAsig=function(){var p=MQ.selP;if(VER)return;if(p&&!MQ.selOp){MQ.msg='Elige al operador';return;}if(!CONX){MQ.msg='Conecta la estación a Katana primero.';return;}MQ.msg='Guardando…';
+ fetch(SRV_URL.replace(/\/$/,'')+'/maq/asignar',{method:'POST',headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:JSON.stringify({m:'sierra2',p:p||null,op:MQ.selOp||''}),cache:'no-store'})
  .then(function(r){return r.json();}).then(function(j){if(j.ok){MQ.d=j;MQ.abierto=false;MQ.msg='';}else MQ.msg=j.error||'No se pudo';}).catch(function(){MQ.msg='Sin conexión, intenta otra vez';}).then(render);};
 function upd(fn){fn(cur().st);}
 A.abrir=function(v){S.pantalla='detalle';S.sel=+v;};

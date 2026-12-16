@@ -123,6 +123,8 @@ export default {
         if (!MAQ[m]) return json({ ok: false, error: 'Máquina no válida' }, 400);
         const v = await maqOperador(env, m, b.op, b.num);
         if (!v.ok) return json(v, v.status || 403);
+        const aa = await env.TV.get('maq:a:' + m, 'json');
+        if (aa && aa.op && aa.op !== v.op.k) return json({ ok: false, error: 'Mario asignó la ' + MAQ[m].nombre + ' a otro operador' }, 403);
         if (ruta === '/maq/login') return json({ ok: true, op: v.op.k, nombre: v.op.n });
         const r = await maqCaptura(env, m, v.op, b);
         return json(r, r.ok ? 200 : (r.status || 400));
@@ -134,7 +136,9 @@ export default {
         if (!MAQ[m]) return json({ ok: false, error: 'Máquina no válida' }, 400);
         const p = b.p ? String(b.p) : '';
         if (p && !MAQ[m].ots[p]) return json({ ok: false, error: 'Esa OT no se corta en esta máquina' }, 400);
-        if (p) await env.TV.put('maq:a:' + m, JSON.stringify({ p, t: new Date().toISOString(), por: 'Mario' }));
+        const opk = b.op ? String(b.op).slice(0, 10) : '';   // MAQ16DIC v3: Mario también elige al operador
+        if (opk && !(await maqOps(env, m)).some(o => o.k === opk)) return json({ ok: false, error: 'Operador no válido' }, 400);
+        if (p) await env.TV.put('maq:a:' + m, JSON.stringify({ p, op: opk, t: new Date().toISOString(), por: 'Mario' }));
         else await env.TV.delete('maq:a:' + m);
         return json(await maqEstado(env, m));
       }
@@ -351,7 +355,8 @@ async function maqEstado(env, m) {
       for (const [it, q] of c.items) juegos = Math.min(juegos, Math.floor((s.cnt[it + '|' + M.paso] || 0) / q));
       return { med: c.med, nom: c.nom, items: c.items.map(([it, q]) => ({ it, q, hechas: s.cnt[it + '|' + M.paso] || 0 })), nec, hechas, faltan: Math.max(0, nec - hechas) };
     });
-    out.asig = { p: a.p, t: a.t, por: a.por, ot: o.ot, proy: o.proy, cli: o.cli, desc: o.desc, plan: o.plan, juegos: isFinite(juegos) ? juegos : 0, cortes };
+    const ao = a.op ? ops.find(x => x.k === a.op) : null;
+    out.asig = { p: a.p, t: a.t, por: a.por, op: ao ? { k: ao.k, n: ao.n } : null, ot: o.ot, proy: o.proy, cli: o.cli, desc: o.desc, plan: o.plan, juegos: isFinite(juegos) ? juegos : 0, cortes };
   }
   return out;
 }
