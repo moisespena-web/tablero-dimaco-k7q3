@@ -108,6 +108,39 @@ export default {
       return json({ ok: true, cnt: s.cnt, log: (s.log || []).slice(0, 40) });
     }
 
+    // --- MAQ16DIC (Moisés, 16-dic-2026): QR pegado en la máquina (piloto Sierra 2). El operador escanea, elige su nombre,
+    // teclea su número de empleado (se valida aquí; los números viven en el KV "maq:ops", no en la página) y sube los tramos cortados.
+    if (ruta === '/maq' || ruta.startsWith('/maq/')) {
+      if (!env.TV) return json({ ok: false, error: 'sin KV' }, 500);
+      const mq = String((req.method === 'GET' ? url.searchParams.get('m') : '') || '').replace(/[^a-z0-9]/g, '');
+      if (req.method === 'GET' && ruta === '/maq') {
+        if (!MAQ[mq]) return json({ ok: false, error: 'Máquina no válida' }, 400);
+        return json(await maqEstado(env, mq));
+      }
+      if (req.method === 'POST' && (ruta === '/maq/login' || ruta === '/maq/captura')) {
+        let b = {}; try { b = await req.json(); } catch (e) { return json({ ok: false, error: 'JSON inválido' }, 400); }
+        const m = String(b.m || '').replace(/[^a-z0-9]/g, '');
+        if (!MAQ[m]) return json({ ok: false, error: 'Máquina no válida' }, 400);
+        const v = await maqOperador(env, m, b.op, b.num);
+        if (!v.ok) return json(v, v.status || 403);
+        if (ruta === '/maq/login') return json({ ok: true, op: v.op.k, nombre: v.op.n });
+        const r = await maqCaptura(env, m, v.op, b);
+        return json(r, r.ok ? 200 : (r.status || 400));
+      }
+      if (req.method === 'POST' && ruta === '/maq/asignar') {   // solo la estación de Habilitado (Mario)
+        if (!iguales(req.headers.get('X-Tablet') || '', env.CODIGO_HABILITADO || '')) return json({ ok: false, error: 'Solo la estación de Habilitado asigna OT' }, 401);
+        let b = {}; try { b = await req.json(); } catch (e) { return json({ ok: false, error: 'JSON inválido' }, 400); }
+        const m = String(b.m || '').replace(/[^a-z0-9]/g, '');
+        if (!MAQ[m]) return json({ ok: false, error: 'Máquina no válida' }, 400);
+        const p = b.p ? String(b.p) : '';
+        if (p && !MAQ[m].ots[p]) return json({ ok: false, error: 'Esa OT no se corta en esta máquina' }, 400);
+        if (p) await env.TV.put('maq:a:' + m, JSON.stringify({ p, t: new Date().toISOString(), por: 'Mario' }));
+        else await env.TV.delete('maq:a:' + m);
+        return json(await maqEstado(env, m));
+      }
+      return json({ ok: false, error: 'Ruta no encontrada' }, 404);
+    }
+
     // --- RESUMEN10DIC (Moy, 10-dic-2026): hoja 5 del tablero de su oficina, lo que hizo cada colaborador en el día (solo lectura) ---
     if (req.method === 'GET' && ruta === '/resumen') {
       if (!env.TV) return json({ ok: false, error: 'sin KV' }, 500);
@@ -270,6 +303,105 @@ export default {
     }
   },
 };
+
+/* ---------------- MAQ16DIC (Moisés, 16-dic-2026): estaciones por máquina con QR (piloto Sierra 2) ----------------
+   Mario asigna la OT a la máquina desde Habilitado; el operador ve OT, proyecto y lo que falta por medida, arma su tramo
+   (medidas fijas, alerta si no cabe) y sube. Las piezas se suman al BOM (comp:<p>, paso Sierra) como si las capturara Habilitado.
+   KV: maq:ops = { sierra2: [{k, n, num}] } (números de empleado, NO van en la página) · maq:a:<m> = OT asignada ·
+   maq:d:<m>:AAAA-MM-DD = tramos/piezas/extra del día · maq:f:<m>:<op> = intentos fallidos (candado 15 min). */
+const MAQ = {
+  sierra2: { nombre: 'Sierra 2', material: 'HSS 8" x 3" (0.125")', largo: 480, corte: 0.125, paso: 'Sierra',
+    ots: {
+      '2636LP': { ot: '2636 / 1', proy: 'D2UC', cli: 'OpMobility', desc: 'Front Lower Fascia', plan: 417,
+        cortes: [
+          { med: 88, nom: 'Larguero', items: [['1', 1], ['1B', 1]] },
+          { med: 32, nom: 'Travesaño', items: [['3', 2]] },
+          { med: 16, nom: 'Corto', items: [['2', 2]] },
+        ] },
+    } },
+};
+async function maqOps(env, m) { const o = (await env.TV.get('maq:ops', 'json')) || {}; return Array.isArray(o[m]) ? o[m] : []; }
+async function maqOperador(env, m, op, num) {
+  const ops = await maqOps(env, m), k = String(op || '').slice(0, 10), x = ops.find(o => o.k === k);
+  if (!x) return { ok: false, error: 'Operador no autorizado en esta máquina', status: 403 };
+  const fk = 'maq:f:' + m + ':' + k, f = Number(await env.TV.get(fk)) || 0;
+  if (f >= 5) return { ok: false, error: 'Demasiados intentos. Espera 15 minutos o avisa a Mario.', status: 429 };
+  if (!iguales(String(num || '').replace(/\D/g, ''), String(x.num))) {
+    await env.TV.put(fk, String(f + 1), { expirationTtl: 900 });
+    return { ok: false, error: 'Número de empleado incorrecto', status: 403 };
+  }
+  if (f) await env.TV.delete(fk);
+  return { ok: true, op: x };
+}
+function maqHechas(cnt, paso, c) { return c.items.reduce((s, [it]) => s + (cnt[it + '|' + paso] || 0), 0); }
+async function maqEstado(env, m) {
+  const M = MAQ[m], hoy = horaMX(new Date()).iso;
+  const [ops, a, d] = await Promise.all([maqOps(env, m), env.TV.get('maq:a:' + m, 'json'), env.TV.get('maq:d:' + m + ':' + hoy, 'json')]);
+  const out = { ok: true, m, nombre: M.nombre, material: M.material, largo: M.largo, corte: M.corte, hoy,
+    ops: ops.map(o => ({ k: o.k, n: o.n })),
+    ots: Object.entries(M.ots).map(([p, o]) => ({ p, ot: o.ot, proy: o.proy, cli: o.cli, desc: o.desc })),
+    asig: null, dia: d || { tramos: 0, pz: 0, extra: {}, porOp: {}, log: [] } };
+  if (a && M.ots[a.p]) {
+    const o = M.ots[a.p], s = (await env.TV.get('comp:' + a.p, 'json')) || { cnt: {} }, cnt = s.cnt || {};
+    // ATOM15DIC: sumar capturas que aún no estén en el conteo
+    try { const evs = await compEventos(env, a.p); compMezclar(s, evs); } catch (e) {}
+    let juegos = Infinity;
+    const cortes = o.cortes.map(c => {
+      const nec = o.plan * c.items.reduce((t, [, q]) => t + q, 0), hechas = maqHechas(s.cnt, M.paso, c);
+      for (const [it, q] of c.items) juegos = Math.min(juegos, Math.floor((s.cnt[it + '|' + M.paso] || 0) / q));
+      return { med: c.med, nom: c.nom, items: c.items.map(([it, q]) => ({ it, q, hechas: s.cnt[it + '|' + M.paso] || 0 })), nec, hechas, faltan: Math.max(0, nec - hechas) };
+    });
+    out.asig = { p: a.p, t: a.t, por: a.por, ot: o.ot, proy: o.proy, cli: o.cli, desc: o.desc, plan: o.plan, juegos: isFinite(juegos) ? juegos : 0, cortes };
+  }
+  return out;
+}
+async function maqCaptura(env, m, op, b) {
+  const M = MAQ[m], a = await env.TV.get('maq:a:' + m, 'json');
+  if (!a || !M.ots[a.p]) return { ok: false, error: 'Pide a Mario que asigne la OT a la ' + M.nombre, status: 409 };
+  const o = M.ots[a.p], T = Math.round(Number(b.tramos)), arr = b.arr || {}, id = String(b.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if (!id) return { ok: false, error: 'Falta id' };
+  if (!(T >= 1 && T <= 20)) return { ok: false, error: 'Tramos inválidos' };
+  let largo = 0, nPz = 0;
+  for (const c of o.cortes) { const x = Math.round(Number(arr[c.med]) || 0); if (x < 0 || x > 60) return { ok: false, error: 'Cantidad inválida' }; largo += x * c.med; nPz += x; }
+  if (!nPz) return { ok: false, error: 'No hay piezas' };
+  largo += nPz * M.corte;
+  if (largo > M.largo + 1e-9) return { ok: false, error: 'Ese arreglo no cabe en el tramo (' + largo + '" de ' + M.largo + '")' };
+  const hoy = horaMX(new Date()).iso, dk = 'maq:d:' + m + ':' + hoy;
+  const d = (await env.TV.get(dk, 'json')) || { tramos: 0, pz: 0, extra: {}, porOp: {}, log: [] };
+  if ((d.log || []).some(x => x.id === id)) return { ok: true, repetido: true, estado: await maqEstado(env, m) };
+  const s = (await env.TV.get('comp:' + a.p, 'json')) || { cnt: {}, log: [] };
+  try { compMezclar(s, await compEventos(env, a.p)); } catch (e) {}
+  const cnt = Object.assign({}, s.cnt), sumas = {}, extra = {};
+  for (const c of o.cortes) {
+    let n = Math.round(Number(arr[c.med]) || 0) * T; if (!n) continue;
+    const nec = o.plan * c.items.reduce((t, [, q]) => t + q, 0), antes = maqHechas(cnt, M.paso, c);
+    const ex = Math.max(0, Math.min(n, antes + n - nec)); if (ex) extra[c.med] = ex;
+    while (n-- > 0) {   // reparte cada pieza al item que va más atrás (88": items 1 y 1B)
+      let best = null, bv = Infinity;
+      for (const [it, q] of c.items) { const v = (cnt[it + '|' + M.paso] || 0) / q; if (v < bv) { bv = v; best = it; } }
+      cnt[best + '|' + M.paso] = (cnt[best + '|' + M.paso] || 0) + 1; sumas[best] = (sumas[best] || 0) + 1;
+    }
+  }
+  const t = new Date().toISOString();
+  for (const [it, n] of Object.entries(sumas)) {
+    const ev = { id: 'MQ-' + id + '-' + it, it, paso: M.paso, n, est: 'Habilitado', t, op: op.k, maq: m };
+    await env.TV.put('ev:' + a.p + ':' + ev.id, '1', { metadata: ev, expirationTtl: 3 * 86400 });
+  }
+  const s2 = (await env.TV.get('comp:' + a.p, 'json')) || { cnt: {}, log: [] };
+  compMezclar(s2, await compEventos(env, a.p).catch(() => []));
+  await env.TV.put('comp:' + a.p, JSON.stringify(s2));
+  if (CTX && (COMP_MO[a.p] || BOMKAT[a.p])) CTX.waitUntil((async () => {
+    if (COMP_MO[a.p]) await compAKatana(env, a.p);
+    if (BOMKAT[a.p] && env.KATANA_API_KEY) await bomKatana(katana(env.KATANA_API_KEY), BOMKAT[a.p], s2.cnt).catch(e => console.log('BOMKAT', a.p, e && e.message));
+  })());
+  d.tramos += T; d.pz += Object.values(sumas).reduce((x, y) => x + y, 0);
+  d.extra = d.extra || {}; for (const [k, v] of Object.entries(extra)) d.extra[k] = (d.extra[k] || 0) + v;
+  d.porOp = d.porOp || {}; const po = d.porOp[op.k] = d.porOp[op.k] || { n: op.n, tramos: 0, pz: 0 }; po.tramos += T; po.pz += Object.values(sumas).reduce((x, y) => x + y, 0);
+  d.ult = t; d.op = op.n;
+  d.log = [{ id, t, op: op.k, n: op.n, p: a.p, tramos: T, arr, sumas, extra }].concat(d.log || []).slice(0, 300);
+  await env.TV.put(dk, JSON.stringify(d), { expirationTtl: 400 * 86400 });
+  return { ok: true, sumas, extra, estado: await maqEstado(env, m) };
+}
 
 /* ---------------- PISOKAT12DIC (Moy, 12-dic-2026): conteos por pieza también en Katana ----------------
    Lo que la pantalla BOM sube por item y paso (POST /comp, KV comp:<llave>) se copia a las notas de la MO madre en Katana,

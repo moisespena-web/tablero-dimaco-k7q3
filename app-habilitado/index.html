@@ -361,12 +361,39 @@ function textoResumen(){var k=S.resDia||diaKey(Date.now()),rows=S.tramos.filter(
  L.push('');L.push('Lapsos:');rows.forEach(function(r){L.push(hm(r.ini)+'–'+hm(r.fin)+' '+r.mo+' · '+durTxt(r.trab)+(r.pausa?' · pausa '+durTxt(r.pausa)+' ('+r.motivos.join(', ')+')':'')+' · '+r.pz+' pz'+(r.motivo?' · '+r.motivo:''));});
  if(!rows.length)L.push('Sin lapsos terminados.');return L.join('\n');}
 function render(){var y=window.scrollY,prev=S._pant;
- document.getElementById('app').innerHTML=vHeader()+vAviso()+vFalta()+vParada()+(S.pantalla==='lista'?vKpis()+vLista():vDetalle())+vModal();
+ document.getElementById('app').innerHTML=vHeader()+vAviso()+vFalta()+vParada()+(S.pantalla==='lista'?vKpis()+vMaq()+vLista():vDetalle())+vModal();
  if(prev!==S.pantalla+'|'+S.sel){window.scrollTo(0,0);}else{window.scrollTo(0,y);}S._pant=S.pantalla+'|'+S.sel;
  document.body.style.overflow=S.modal?'hidden':'';}
 
 /* ================================ ACCIONES ================================ */
 var A={};
+/* MAQ16DIC (Moisés, 16-dic-2026): "Máquinas". Mario asigna qué OT trabaja la Sierra 2 (QR pegado en la máquina) y ve lo que van cortando ahí. */
+var MQ={d:null,abierto:false,msg:''};
+function leerMaq(){fetch(SRV_URL.replace(/\/$/,'')+'/maq?m=sierra2',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){MQ.d=j;if(!S.modal)render();}}).catch(function(){});}
+setTimeout(leerMaq,1500);setInterval(leerMaq,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')leerMaq();});
+function vMaq(){var d=MQ.d;if(!d)return '';var a=d.asig,dia=d.dia||{},ex=Object.keys(dia.extra||{}).map(function(k){return dia.extra[k]+' de '+k+'"';}).join(', ');
+ var row=function(l,v,c){return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="opacity:.75">'+l+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';};
+ var h='<div style="background:#14202E;border:1px solid #2A3B52;border-radius:14px;padding:12px;margin:10px 0">';
+ h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:16px">🪚 '+E(d.nombre)+(a?' · OT '+E(a.ot):'')+'</b><span style="font-size:11px;opacity:.7">MÁQUINAS · QR</span></div>';
+ if(a){var ult=dia.ult?new Date(dia.ult):null,viejo=ult&&Date.now()-ult.getTime()>3600000;
+  h+=row('Proyecto',E(a.proy)+' · '+E(a.desc));
+  h+=row('Operador ahora',dia.op?E(dia.op):'—');
+  h+=row('Tramos HSS hoy',dia.tramos||0);
+  h+=row('Piezas hoy',dia.pz||0);
+  h+=row('Extra (ya completo)',ex||'0',ex?'#FFB020':'');
+  h+=row('Última captura',ult?ult.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+(viejo?' · hace más de 1 h':''):'—',viejo?'#FF8A8E':'');
+  h+='<div style="font-size:12px;opacity:.8;margin-top:6px">'+a.cortes.map(function(c){return c.med+'" '+(c.faltan<=0?'✓ completo':'faltan '+c.faltan);}).join(' · ')+'</div>';}
+ else h+='<div style="color:#FFC45C;font-size:14px;margin:4px 0">Sin OT asignada: el operador no puede capturar.</div>';
+ if(MQ.abierto){h+='<div style="margin-top:8px;font-weight:700">¿Qué OT trabaja la '+E(d.nombre)+'?</div>';
+  d.ots.forEach(function(o){var sel=a&&a.p===o.p;h+='<button '+act('maqAsig',o.p)+' style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border-radius:10px;border:2px solid '+(sel?'#25C083':'#2A3B52')+';background:'+(sel?'#0C3024':'#1B2A3C')+';color:#fff;font-size:14px"><b>OT '+E(o.ot)+'</b> · '+E(o.proy)+'<br><span style="opacity:.75">'+E(o.cli)+' · '+E(o.desc)+'</span></button>';});
+  h+='<button '+act('maqAsig','')+' style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px;border-radius:10px;border:2px solid #2A3B52;background:#1B2A3C;color:#fff;font-size:14px"><b>Sin OT</b> · la máquina no captura</button>';}
+ if(MQ.msg)h+='<div style="color:#FF8A8E;margin-top:6px;font-size:13px">'+E(MQ.msg)+'</div>';
+ if(!VER)h+='<button '+act('maqAbrir')+' style="display:block;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0;background:'+(MQ.abierto?'#33445A':'#25C083')+';color:#fff;font-weight:800;font-size:15px">'+(MQ.abierto?'Cancelar':(a?'Cambiar OT':'Asignar OT'))+'</button>';
+ return h+'</div>';}
+A.maqAbrir=function(){MQ.abierto=!MQ.abierto;MQ.msg='';};
+A.maqAsig=function(p){if(VER)return;if(!CONX){MQ.msg='Conecta la estación a Katana primero.';return;}MQ.msg='Guardando…';
+ fetch(SRV_URL.replace(/\/$/,'')+'/maq/asignar',{method:'POST',headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:JSON.stringify({m:'sierra2',p:p||null}),cache:'no-store'})
+ .then(function(r){return r.json();}).then(function(j){if(j.ok){MQ.d=j;MQ.abierto=false;MQ.msg='';}else MQ.msg=j.error||'No se pudo';}).catch(function(){MQ.msg='Sin conexión, intenta otra vez';}).then(render);};
 function upd(fn){fn(cur().st);}
 A.abrir=function(v){S.pantalla='detalle';S.sel=+v;};
 A.volver=function(){S.pantalla='lista';};
