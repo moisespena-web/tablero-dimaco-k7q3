@@ -98,6 +98,8 @@ export default {
       const p = String(url.searchParams.get('p') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
       if (!p) return json({ ok: false, error: 'falta p' }, 400);
       const s = (await env.TV.get('comp:' + p, 'json')) || { cnt: {}, log: [] };
+      // LEECOMP16DIC (Moy): al leer también suma capturas sueltas (ev:) que una escritura simultánea haya pisado, y repara la llave (máx. cada 30 s por llave)
+      if (Date.now() - (COMPEV_T[p] || 0) > 30000) { COMPEV_T[p] = Date.now(); try { if (compMezclar(s, await compEventos(env, p))) await env.TV.put('comp:' + p, JSON.stringify(s)); } catch (e) {} }
       const d = String(url.searchParams.get('d') || '');   // DIA8DIC (Moisés, 8-dic-2026): ?d=AAAA-MM-DD suma piezas y segundos por item y paso de ese día (hora de México) para el reporte Actividades del día
       if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
         const sT = (await env.TV.get('comp:' + p + 'T', 'json')) || { log: [] }, dia = {};
@@ -420,6 +422,7 @@ async function compEventos(env, p) {
   do { const r = await env.TV.list({ prefix: 'ev:' + p + ':', cursor }); for (const k of r.keys) if (k.metadata && k.metadata.id) out.push(k.metadata); cursor = r.list_complete ? null : r.cursor; } while (cursor);
   return out;
 }
+const COMPEV_T = {};   /* LEECOMP16DIC */
 function compMezclar(s, evs) {
   s.cnt = s.cnt || {}; s.log = s.log || [];
   const ya = new Set(s.log.map(x => x && x.id).filter(Boolean)); let m = 0;
