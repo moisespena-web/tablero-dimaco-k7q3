@@ -559,7 +559,7 @@ padding:20px 34px;box-shadow:0 0 70px rgba(229,72,77,.95);animation:alimpP 1s st
   <div class="msg"></div>
   <span class="pctl"><button id="btnPrev" title="Página anterior">◀</button><button id="btnPausa" title="Pausar">⏸</button><button id="btnNext" title="Página siguiente">▶</button></span>
   <span id="sndIco">🔇</span>
-  <div id="stamp"></div><span class="build">r2026-12-15</span><div class="bar"><i id="pb"></i></div>
+  <div id="stamp"></div><span class="build">r2026-12-16</span><div class="bar"><i id="pb"></i></div>
  </footer>
  <div id="alimp" hidden></div>
  <div id="toasts"></div>
@@ -897,9 +897,9 @@ var BOMV=[{sku:'2636LP01',clave:'2636LP',racks:417,items:[
  {it:'1',q:1,ruta:['Sierra','Plasma']},{it:'1B',q:1,ruta:['Sierra','Plasma']},{it:'2',q:2,ruta:['Sierra']},{it:'3',q:2,ruta:['Sierra']},
  {it:'8',q:8,ruta:['Sierra']},{it:'12',q:2,ruta:['Sierra']},{it:'20',q:1,ruta:['Láser','Doblez']},{it:'21',q:2,ruta:['Láser','Doblez']},
  {it:'22',q:2,ruta:['Cizalla','Doblez']}],arma:['LP','Armado']},
-{sku:'2639LP01',clave:'2639LP2',racks:11,items:[
+{sku:'2639LP01',clave:'2639LP3',racks:11,items:[
  {it:'3',q:5,ruta:['Sierra']},{it:'4',q:2,ruta:['Sierra']},{it:'5',q:15,ruta:['Sierra']},{it:'6',q:16,ruta:['Sierra']},
- {it:'22',q:2,ruta:['Cizalla']},{it:'23',q:4,ruta:['Sierra','Doblez']}],arma:['LP','Armado']}];   /* VW38LP10DIC: base VW38 lote 2 (MO 2639 / LP / 2) */
+ {it:'22',q:2,ruta:['Cizalla']},{it:'23',q:4,ruta:['Sierra','Doblez']}],arma:['LP','Armado']}];   /* VW38LP10DIC: base VW38 lote vigente (LOTE16DIC: lote 3, MO 2639 / LP / 3) */
 var BOMW='https://dimaco-estaciones.moises-pena.workers.dev',BOMC={},BOMPRIMERA=true;
 function bomJuegos(b,cnt,paso){var m=Infinity,hay=false;b.items.forEach(function(x){var i=-1;
    x.ruta.forEach(function(r,k){if(paso==='Doblez'?r==='Doblez':r!=='Doblez')i=k;});if(i<0)return;hay=true;
@@ -948,8 +948,8 @@ function visPagina(){var P=window.PIEZAS||{},cnt=BOMC[VIS.clave]||{},R=VIS.racks
   '<div class="p"><div class="pt">Componentes en proceso · Habilitado (Mario) <span>· en vivo desde piso</span></div><div class="gr">'+cards+'</div></div></div>';}
 /* VW38LP10DIC: hoja de la base VW38 (ver herramientas/racks/visita_vw38.py) */
 /* OC15DIC (Moisés, 15-dic-2026): los totales son los de la OC (SO 2639 · PO042107 = 113 racks) y el avance suma todos los lotes. */
-var VWLOTES=[['Lote 1','2639LP1',11],['Lote 2','2639LP2',11]],VWSUM=null,VWTXT='';
-var VW={clave:'2639LP2',racks:113,mo:'2639 / LP / 2',items:[
+var VWLOTES=[['Lote 1','2639LP1',11],['Lote 2','2639LP2',11],['Lote 3','2639LP3',11]],VWSUM=null,VWTXT='';
+var VW={clave:'2639LP3',racks:113,mo:'2639 / LP / 3',items:[
  ['3','PTR 2" x 2" verde','92"',5,['Sierra'],'2639LP01D'],['4','PTR 2" x 2" verde','53"',2,['Sierra'],'2639LP01D'],
  ['5','PTR 2" x 2" verde','11 3/4"',15,['Sierra'],'2639LP01D'],['6','PTR 2" x 2" verde','2 1/2"',16,['Sierra'],'2639LP01D'],
  ['22','Solera 3/16" x 2"','11 3/4"',2,['Cizalla'],'2639LP01D'],['23','Solera 1/2" x 2"','49 13/16" · 2 dobleces 45°',4,['Sierra','Doblez'],'2639SL23']]},VWNOW={};

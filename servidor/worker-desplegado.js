@@ -240,9 +240,9 @@ export default {
       // PISOKAT12DIC: el conteo también va a Katana (bloque "Piso por pieza").
       // BOMKAT15DIC (Moisés, 15-dic-2026): después, los juegos completos (racks) van a las líneas "Corte: N/total", "Doblez: N/total"
       // de la MO y la operación queda COMPLETED al completar todos los racks. En serie para que no se pisen las notas.
-      if (ctx && (COMP_MO[p] || BOMKAT[p])) ctx.waitUntil((async () => {
+      if (ctx && (COMP_MO[p] || bomCfg(p))) ctx.waitUntil((async () => {
         if (COMP_MO[p]) await compAKatana(env, p);
-        if (BOMKAT[p] && env.KATANA_API_KEY) await bomKatana(katana(env.KATANA_API_KEY), BOMKAT[p], s.cnt).catch(e => console.log('BOMKAT', p, e && e.message));
+        if (bomCfg(p) && env.KATANA_API_KEY) await bomKatana(katana(env.KATANA_API_KEY), bomCfg(p), s.cnt).catch(e => console.log('BOMKAT', p, e && e.message));
       })());
       return json({ ok: true, cnt: s.cnt });
     }
@@ -405,9 +405,9 @@ async function maqCaptura(env, m, op, b) {
   const s2 = (await env.TV.get('comp:' + a.p, 'json')) || { cnt: {}, log: [] };
   maqRepara(s2, { log: [{ id, t, p: a.p, sumas }].concat(d.log || []) }, M.paso);   // LISTA16DIC: sin listar llaves ev:
   await env.TV.put('comp:' + a.p, JSON.stringify(s2));
-  if (CTX && (COMP_MO[a.p] || BOMKAT[a.p])) CTX.waitUntil((async () => {
+  if (CTX && (COMP_MO[a.p] || bomCfg(a.p))) CTX.waitUntil((async () => {
     if (COMP_MO[a.p]) await compAKatana(env, a.p);
-    if (BOMKAT[a.p] && env.KATANA_API_KEY) await bomKatana(katana(env.KATANA_API_KEY), BOMKAT[a.p], s2.cnt).catch(e => console.log('BOMKAT', a.p, e && e.message));
+    if (bomCfg(a.p) && env.KATANA_API_KEY) await bomKatana(katana(env.KATANA_API_KEY), bomCfg(a.p), s2.cnt).catch(e => console.log('BOMKAT', a.p, e && e.message));
   })());
   d.tramos += T; d.pz += Object.values(sumas).reduce((x, y) => x + y, 0);
   d.extra = d.extra || {}; for (const [k, v] of Object.entries(extra)) d.extra[k] = (d.extra[k] || 0) + v;
@@ -554,6 +554,8 @@ const BOMKAT = {
     { it: '3', q: 5, ruta: ['Sierra'] }, { it: '4', q: 2, ruta: ['Sierra'] }, { it: '5', q: 15, ruta: ['Sierra'] }, { it: '6', q: 16, ruta: ['Sierra'] },
     { it: '22', q: 2, ruta: ['Cizalla'] }, { it: '23', q: 4, ruta: ['Sierra', 'Doblez'] }] },
 };
+/* LOTE16DIC (Moy): cada lote nuevo de la VW38 (MO 2639 / LP / N, 11 racks) usa la misma receta que el lote 2 */
+function bomCfg(p) { const x = /^2639LP(\d+)$/.exec(p || ''); if (BOMKAT[p]) return BOMKAT[p]; if (x && +x[1] >= 3) return Object.assign({}, BOMKAT['2639LP2'], { mo: '2639 / LP / ' + x[1] }); return null; }
 // juegos completos de una etapa: Corte = último paso de corte de cada item (Sierra/Plasma/Cizalla/Láser); Doblez = items con doblez
 function bomJuegosK(cfg, cnt, etapa) {
   let m = Infinity, hay = false;

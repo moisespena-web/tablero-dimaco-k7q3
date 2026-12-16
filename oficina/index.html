@@ -230,7 +230,7 @@ function ayerTxt(keys){var A=S.ayer,D=S.tv;
  var dia=new Date(A.fecha+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric'});return '<div class="ayer">Ayer · '+E(dia)+'<b>'+f(n)+' pz</b></div>';}
 // DIBUJOS8DIC (Moisés): hoja 3 = la hoja de la visita del TV Racks (VISITA8DIC), en español: isométrico, low profile y los 9 componentes de Habilitado con su dibujo y avance real de la pantalla BOM.
 var VISI=[['1','HSS 8" x 3"','88" · ventanas 2 caras'],['1B','HSS 8" x 3"','88" · ventanas 1 cara'],['2','HSS 8" x 3"','16"'],['3','HSS 8" x 3"','32"'],['8','PTR 2" x 2" verde','27 7/8"'],['12','PTR 3" x 2" blanco','31 13/16"'],['20','Canal cal 10','84"'],['21','Canal cal 10','92"'],['22','Canal cal 10','28"']];
-var BOMVW={so:'2639',clave:'2639LP2',racks:113,   /* OC15DIC (Moisés): el total es el de la OC PO042107 = 113 racks, no la suma de lotes */
+var BOMVW={so:'2639',clave:'2639LP3',racks:113,   /* OC15DIC (Moisés): el total es el de la OC PO042107 = 113 racks, no la suma de lotes */
  tit:'VW38 · BASE LOW PROFILE · LOTES 1 Y 2',sub:'Antolin Tlaxcala · SO 2639 · Lote 1 y lote 2',
  iso:'2639LP01',isoT:'Base low profile VW38 <span>· vista isométrica (hoja 5)</span>',lp:'2639LP01D',lpT:'Cotas de la base <span>· hoja 6 del plano</span>',items:[
  {it:'3',q:5,ruta:['Sierra'],nm:'PTR 2x2 92"'},{it:'4',q:2,ruta:['Sierra'],nm:'PTR 2x2 53"'},{it:'5',q:15,ruta:['Sierra'],nm:'PTR 2x2 11 3/4"'},{it:'6',q:16,ruta:['Sierra'],nm:'PTR 2x2 2 1/2"'},
@@ -239,7 +239,7 @@ var VISIVW=[['3','PTR 2" x 2" verde','92"'],['4','PTR 2" x 2" verde','53"'],['5'
 var DIBVW={'3':'2639LP01D','4':'2639LP01D','5':'2639LP01D','6':'2639LP01D','22':'2639LP01D','23':'2639SL23'};
 function renderVW38(){var b=BOM,v=VISI,d=DIB,cn=S.cnt;BOM=BOMVW;VISI=VISIVW;DIB=DIBVW;S.cnt=S.cntVW||{};try{renderD2UC();}finally{BOM=b;VISI=v;DIB=d;S.cnt=cn;}}
 /* LOTES15DIC (Moy, 15-dic-2026): la hoja VW38 suma lote 1 (2639LP1, MO 2639 / LP / 1) y lote 2 (2639LP2) = 22 racks; arriba dice cuántos juegos lleva cada lote. "Trabajando ahora" sigue con la llave del lote 2. */
-var LOTESVW=[['Lote 1','2639LP1',11],['Lote 2','2639LP2',11]];
+var LOTESVW=[['Lote 1','2639LP1',11],['Lote 2','2639LP2',11],['Lote 3','2639LP3',11]];   /* LOTE16DIC */
 function cargarVW(){if(DEMO)return;Promise.all(LOTESVW.map(function(l){return fetch(WORKER+'/comp?p='+l[1],{cache:'no-store'}).then(function(r){return r.json();});})).then(function(js){if(!js.every(function(j){return j&&j.ok;}))return;var sum={},txt=[];
  js.forEach(function(j,i){var c=j.cnt||{},m=Infinity;Object.keys(c).forEach(function(k){sum[k]=(sum[k]||0)+c[k];});BOMVW.items.forEach(function(x){m=Math.min(m,Math.floor((c[x.it+'|'+x.ruta[x.ruta.length-1]]||0)/x.q));});var jg=Math.max(0,Math.min(m===Infinity?0:m,LOTESVW[i][2]));
   txt.push(LOTESVW[i][0]+(jg>=LOTESVW[i][2]?' ✓ terminado ('+jg+')':(jg>0?' '+jg+' de '+LOTESVW[i][2]:' por arrancar (0)')));});

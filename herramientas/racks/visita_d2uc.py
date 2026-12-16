@@ -60,5 +60,5 @@ rep('if(CAL)bloques.push(["CALIDAD RACKS",null,"cal"]);', 'bloques.push(["VISITA
 rep('''if(b[2]==="cal"){var hc="";''', '''if(b[2]==="vis"){var hv="";try{hv=visPagina();}catch(e){}return '<div class="page prk pvis'+(i===pagina?" on":"")+'">'+hv+'</div>';}
       if(b[2]==="cal"){var hc="";''')
 rep('<div id="stage">', '<script src="../piezas-racks.js"></script>\n  <div id="stage">')
-s = s.replace('<span class="build">r2026-12-08</span>', '<span class="build">r2026-12-15</span>')
+s = s.replace('<span class="build">r2026-12-08</span>', '<span class="build">r2026-12-16</span>')
 open(p, 'w').write(s); print('visita_d2uc ok')

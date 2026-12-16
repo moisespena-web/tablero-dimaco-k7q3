@@ -306,7 +306,7 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
   '<button type="button" class="big" '+act('pausa')+(noPausa?' disabled':'')+' style="'+bigBtn('#F2A93B','#07121B',!noPausa)+'">❚❚<br>PAUSA</button>'+
   '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>');}
 function esBOM(m){return m.sku==='2636OP01'||m.sku==='2639LP01';}   // VW38LP10DIC: base VW38 (OT 2639) también va por BOM
-function bomP(){var m=cur();return '&p='+(m&&m.sku==='2639LP01'?'2639LP':'2636LP');}
+function bomP(){var m=cur(),l=/^2639 \/ LP \/ (\d+)$/.exec((m&&m.mo)||'');return '&p='+(m&&m.sku==='2639LP01'?'2639LP'+(l?'&l='+l[1]:''):'2636LP');}   /* LOTE16DIC: el BOM abre el lote de la MO */
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
 function vModal(){if(!S.modal)return '';var m=cur()||armar({mo:'',paso:'Láser',piezas:0,ent:'',deadline:'',ruta:[],hechas:0}),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();

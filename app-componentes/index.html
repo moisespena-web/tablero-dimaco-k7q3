@@ -57,6 +57,8 @@ var PRUEBA=Q.get('prueba')==='1';
 /* VW38LP10DIC (Moisés, 10-dic-2026): la misma pantalla BOM para la base low profile VW38 (OT 2639, MO por lote de 11). ?p=2639LP; sin p = D2UC */
 var PROY=(Q.get('p')||'').toUpperCase()==='2639LP'?'2639LP':'2636LP',VW=PROY==='2639LP';        // 3-dic-2026: Moisés lo pasó a real; ?prueba=1 usa la llave de prueba
 var RACKS=417;
+/* LOTE16DIC (Moy): el lote de la VW38 sale de la MO que abre la estación (?l=3 = MO 2639 / LP / 3); sin l, el lote vigente */
+var LOTEVW=parseInt(Q.get('l'),10)||3;
 var P={clave:'2636LP',titulo:'2636 / 1 / 1 · Low Profile D2UC',racks:RACKS};
 var DEPTO={Sierra:'habilitado',Plasma:'habilitado',Cizalla:'habilitado',Doblez:'habilitado','Láser':'laser',Router:'laser',Armado:'armado1',Soldadura:'armado1'};
 var NOMEST={habilitado:'Habilitado',laser:'Láser y Router',armado1:'Armado 1'};
@@ -83,7 +85,7 @@ var ITEMS=[
 function lp(x){return !x.sub;}   // items del low profile (subensamble 01): son los que cuentan para el juego
 var OTROS=[['03 · Laterales','items 4, 5, 6, 7, 9, 10 y 11'],['04 · Barras de ganchos','items 19, 13 y 26'],['05 · Piezas chicas y topes','items 14 a 18, 23 a 25 y 28 a 30']];
 if(VW){   // VW38LP10DIC: solo PTR 2" y soleras (items 3,4,5,6,22,23) y el armado/soldadura de la base; lámina y metal desplegado van después. Plano [VW380-VW382] GRUPO ANTOLIN (PROTO), hojas 5 a 7
- RACKS=11;P={clave:'2639LP2',titulo:'2639 / LP / 2 · Base VW38 · lote 2',racks:RACKS,mo:'2639 / LP / 2',sku:'2639LP01'};
+ RACKS=11;P={clave:'2639LP'+LOTEVW,titulo:'2639 / LP / '+LOTEVW+' · Base VW38 · lote '+LOTEVW,racks:RACKS,mo:'2639 / LP / '+LOTEVW,sku:'2639LP01'};
  ITEMS=[
   {it:'3', nm:'PTR 2" x 2" (cal 11) verde',med:'92"',q:5,ruta:['Sierra'],dib:'2639LP01D'},
   {it:'4', nm:'PTR 2" x 2" (cal 11) verde',med:'53"',q:2,ruta:['Sierra'],dib:'2639LP01D'},
@@ -199,13 +201,13 @@ function secItems(filtro,vacio){var h='';
  if(!pasos.length)h+='<div class="otro">'+vacio+'</div>';
  return h;}
 function render(){
- var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote 2':'MO madre 2636 / 1 · D2UC')+' · '+f(P.racks)+' racks</small></div>'+
+ var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote '+LOTEVW:'MO madre 2636 / 1 · D2UC')+' · '+f(P.racks)+' racks</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
- h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base lote 2']].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
+ h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base lote '+LOTEVW]].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(o[0]==='2639LP'?'&l='+LOTEVW:'')+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
  if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  /* LOTE15DIC (Moisés): que se lea de qué lote son los conteos; el lote 1 (racks 1 al 11) ya se terminó */
- if(VW)h+='<div class="res" style="border:2px solid #3ecf6e"><div class="t" style="color:#3ecf6e">✓ Lote 1 (racks 1 al 11) terminado</div><div class="s">Aquí abajo cuentas el <b>lote 2 · racks 12 al 22</b> (MO 2639 / LP / 2), que empieza en 0.</div></div>';
+ if(VW&&LOTEVW>1){var lts=[];for(var li=1;li<LOTEVW;li++)lts.push(li);h+='<div class="res" style="border:2px solid #3ecf6e"><div class="t" style="color:#3ecf6e">✓ Lote'+(lts.length>1?'s ':' ')+(lts.length>1?lts.slice(0,-1).join(', ')+' y '+lts[lts.length-1]:lts[0])+' (racks 1 al '+((LOTEVW-1)*11)+') terminado'+(lts.length>1?'s':'')+'</div><div class="s">Aquí abajo cuentas el <b>lote '+LOTEVW+' · racks '+((LOTEVW-1)*11+1)+' al '+(LOTEVW*11)+'</b> (MO '+P.mo+'), que empieza en 0.</div></div>';}
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
  /* ANTICIPA15DIC (Moisés): avisar a Habilitado antes de que Armado se quede sin juegos (amarillo 5 o menos, rojo con sonido 2 o menos) */
  if(EST==='habilitado'){var ARx=c('LP','Armado'),mg=Math.max(0,J-ARx),niv=(ARx>0&&J<P.racks&&mg<=5)?(mg<=2?'rojo':'amarillo'):'';
@@ -216,12 +218,12 @@ function render(){
    '<div class="s">Habilitados '+f(J)+' · Armados '+f(ARx)+(fr?' · frena el item '+E(fr.it)+' por '+E(frPaso(fr)):'')+'</div></div>';}
  /* ARMSOL7DIC (Moisés): en Armado 1 que se lea claro que los juegos completos vienen HABILITADOS (piezas de Habilitado y Láser), no armados */
  if(EST==='armado1'){var AR=c('LP','Armado'),SO=c('LP','Soldadura'),tile=function(t,n,col,sub){return '<div style="flex:1;background:var(--c1);border-radius:9px;padding:8px 6px;text-align:center"><div style="font-size:11.5px;color:var(--tx2);font-weight:bold;letter-spacing:.4px">'+t+'</div><div style="font-size:30px;font-weight:bold;color:'+col+'">'+f(n)+'</div><div style="font-size:11px;color:var(--tx2)">'+sub+'</div></div>';};
-  h+='<div class="res"><div class="t">'+(VW?'Lote 2 (racks 12 al 22)':'Low profile')+' · '+f(P.racks)+' racks</div><div style="display:flex;gap:7px;margin-top:8px">'+
+  h+='<div class="res"><div class="t">'+(VW?'Lote '+LOTEVW+' (racks '+((LOTEVW-1)*11+1)+' al '+(LOTEVW*11)+')':'Low profile')+' · '+f(P.racks)+' racks</div><div style="display:flex;gap:7px;margin-top:8px">'+
    tile('HABILITADOS',J,'#5b8def','juegos completos que llegaron de Habilitado y Láser')+tile('ARMADOS',AR,'#ffd166','por armar: '+f(Math.max(0,J-AR)))+tile('SOLDADOS',SO,'#3ecf6e','por soldar: '+f(Math.max(0,AR-SO)))+'</div>'+
    '<div class="s" style="margin-top:7px">Hoy · armaron: '+PERS.Armado.map(function(q){return '<b>'+E(q[1])+'</b> '+f(S.qhoy[q[0]+'|Armado']||0);}).join(', ')+' &nbsp;|&nbsp; soldaron: '+PERS.Soldadura.map(function(q){return '<b>'+E(q[1])+'</b> '+f(S.qhoy[q[0]+'|Soldadura']||0);}).join(', ')+'</div>'+
    '<div class="s" style="margin-top:7px">Piezas habilitadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div></div>';}
- else h+='<div class="res"><div class="t">'+(VW?'Lote 2 · juegos completos':'Juegos completos de low profile')+'</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
-  '<div class="s">Piezas terminadas'+(VW?' del lote 2':'')+': '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
+ else h+='<div class="res"><div class="t">'+(VW?'Lote '+LOTEVW+' · juegos completos':'Juegos completos de low profile')+'</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
+  '<div class="s">Piezas terminadas'+(VW?' del lote '+LOTEVW:'')+': '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
   '</div>';
  if(EST==='armado1'){h+='<div class="sub">Armado y Soldadura · low profile<span>'+f(c('LP','Soldadura'))+' soldados de '+f(P.racks)+'</span></div>';   // ARMSOL7DIC
   h+=secItems(function(x){return x.sub==='AR';},'');}
