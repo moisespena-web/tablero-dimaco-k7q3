@@ -189,8 +189,14 @@ export default {
       if (id && s.log.some(x => x.id === id)) return json({ ok: true, repetido: true, cnt: s.cnt });
       const kk = it + '|' + paso, nuevo = (s.cnt[kk] || 0) + n;
       if (nuevo < 0) return json({ ok: false, error: 'No puede quedar en negativo' }, 400);
-      s.cnt[kk] = nuevo;
-      s.log.unshift({ id, it, paso, n, est: est.nombre, t: new Date().toISOString() }); s.log = s.log.slice(0, 1000);
+      // ATOM15DIC (Moisés, 15-dic-2026): cada captura se guarda primero como llave propia (ev:<p>:<id>, 3 días) y después se
+      // suman al conteo todas las que falten. Si una lectura vieja del KV pisó una captura, la siguiente la vuelve a sumar.
+      const idE = id || (Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+      const ev = { id: idE, it, paso, n, est: est.nombre, t: new Date().toISOString() };
+      await env.TV.put('ev:' + p + ':' + idE, '1', { metadata: ev, expirationTtl: 3 * 86400 });
+      const evs = await compEventos(env, p).catch(() => []);
+      if (!evs.some(e => e.id === idE)) evs.push(ev);
+      compMezclar(s, evs);
       await env.TV.put(key, JSON.stringify(s));
       // PISOKAT12DIC: el conteo también va a Katana (bloque "Piso por pieza").
       // BOMKAT15DIC (Moisés, 15-dic-2026): después, los juegos completos (racks) van a las líneas "Corte: N/total", "Doblez: N/total"
@@ -271,6 +277,23 @@ export default {
      Piso por pieza (12/12/2026)
      Piso item 1: Sierra 250 · Plasma 200
    No toca las líneas de estación ("Corte: Mario 0/417 …"). Si nada cambió, no escribe. */
+/* ATOM15DIC: capturas del BOM como llaves propias en el KV (no se pierden aunque lleguen varias seguidas). */
+async function compEventos(env, p) {
+  const out = []; let cursor;
+  do { const r = await env.TV.list({ prefix: 'ev:' + p + ':', cursor }); for (const k of r.keys) if (k.metadata && k.metadata.id) out.push(k.metadata); cursor = r.list_complete ? null : r.cursor; } while (cursor);
+  return out;
+}
+function compMezclar(s, evs) {
+  s.cnt = s.cnt || {}; s.log = s.log || [];
+  const ya = new Set(s.log.map(x => x && x.id).filter(Boolean)); let m = 0;
+  for (const e of evs.slice().sort((a, b) => String(a.t).localeCompare(String(b.t)))) {
+    if (ya.has(e.id)) continue;
+    const kk = e.it + '|' + e.paso; s.cnt[kk] = (s.cnt[kk] || 0) + (Number(e.n) || 0);
+    s.log.push({ id: e.id, it: e.it, paso: e.paso, n: e.n, est: e.est, t: e.t }); ya.add(e.id); m++;
+  }
+  if (m) { s.log.sort((a, b) => String(b.t || '').localeCompare(String(a.t || ''))); s.log = s.log.slice(0, 1000); }
+  return m;
+}
 const COMP_MO = { '2636LP': '2636 / 1', '2639LP1': '2639 / LP / 1' };
 const PISO_PASOS = ['Sierra', 'Plasma', 'Cizalla', 'Láser', 'Router', 'Doblez', 'Armado', 'Soldadura'];
 async function compAKatana(env, p) {
