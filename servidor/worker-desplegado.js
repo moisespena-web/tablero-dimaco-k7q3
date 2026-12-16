@@ -98,8 +98,8 @@ export default {
       const p = String(url.searchParams.get('p') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
       if (!p) return json({ ok: false, error: 'falta p' }, 400);
       const s = (await env.TV.get('comp:' + p, 'json')) || { cnt: {}, log: [] };
-      // LEECOMP16DIC (Moy): al leer también suma capturas sueltas (ev:) que una escritura simultánea haya pisado, y repara la llave (máx. cada 30 s por llave)
-      if (Date.now() - (COMPEV_T[p] || 0) > 30000) { COMPEV_T[p] = Date.now(); try { if (compMezclar(s, await compEventos(env, p))) await env.TV.put('comp:' + p, JSON.stringify(s)); } catch (e) {} }
+      // LISTA16DIC: GET /comp ya no lista llaves ev: (el plan gratis de KV solo da 1000 listados al día). La Sierra 2 se repara desde su bitácora del día.
+      if (MAQ_P[p]) { try { const d = await env.TV.get('maq:d:' + MAQ_P[p] + ':' + horaMX(new Date()).iso, 'json'); if (maqRepara(s, d, 'Sierra')) await env.TV.put('comp:' + p, JSON.stringify(s)); } catch (e) {} }
       const d = String(url.searchParams.get('d') || '');   // DIA8DIC (Moisés, 8-dic-2026): ?d=AAAA-MM-DD suma piezas y segundos por item y paso de ese día (hora de México) para el reporte Actividades del día
       if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
         const sT = (await env.TV.get('comp:' + p + 'T', 'json')) || { log: [] }, dia = {};
@@ -339,6 +339,14 @@ async function maqOperador(env, m, op, num) {
   if (f) await env.TV.delete(fk);
   return { ok: true, op: x };
 }
+/* LISTA16DIC (16-dic-2026): el KV gratis solo permite 1000 listados al día y se agotaron (las capturas de la Sierra 2 dejaron de sumarse).
+   Las piezas de la máquina se suman al conteo comp:<p> desde la bitácora del día maq:d (ids MQ-<id>-<item>), sin env.TV.list. */
+const MAQ_P = { '2636LP': 'sierra2' };
+function maqRepara(s, d, paso) {
+  const evs = [];
+  for (const l of (d && d.log) || []) for (const [it, n] of Object.entries(l.sumas || {})) evs.push({ id: 'MQ-' + l.id + '-' + it, it, paso, n, est: 'Habilitado', t: l.t });
+  return compMezclar(s, evs);
+}
 function maqHechas(cnt, paso, c) { return c.items.reduce((s, [it]) => s + (cnt[it + '|' + paso] || 0), 0); }
 async function maqEstado(env, m) {
   const M = MAQ[m], hoy = horaMX(new Date()).iso;
@@ -349,8 +357,8 @@ async function maqEstado(env, m) {
     asig: null, dia: d || { tramos: 0, pz: 0, extra: {}, porOp: {}, log: [] } };
   if (a && M.ots[a.p]) {
     const o = M.ots[a.p], s = (await env.TV.get('comp:' + a.p, 'json')) || { cnt: {} }, cnt = s.cnt || {};
-    // ATOM15DIC: sumar capturas que aún no estén en el conteo
-    try { const evs = await compEventos(env, a.p); compMezclar(s, evs); } catch (e) {}
+    // LISTA16DIC: sumar capturas de la máquina que aún no estén en el conteo, desde la bitácora del día (sin listar llaves)
+    try { if (maqRepara(s, d, M.paso)) await env.TV.put('comp:' + a.p, JSON.stringify(s)); } catch (e) {}
     let juegos = Infinity;
     const cortes = o.cortes.map(c => {
       const nec = o.plan * c.items.reduce((t, [, q]) => t + q, 0), hechas = maqHechas(s.cnt, M.paso, c);
@@ -377,7 +385,7 @@ async function maqCaptura(env, m, op, b) {
   const d = (await env.TV.get(dk, 'json')) || { tramos: 0, pz: 0, extra: {}, porOp: {}, log: [] };
   if ((d.log || []).some(x => x.id === id)) return { ok: true, repetido: true, estado: await maqEstado(env, m) };
   const s = (await env.TV.get('comp:' + a.p, 'json')) || { cnt: {}, log: [] };
-  try { compMezclar(s, await compEventos(env, a.p)); } catch (e) {}
+  maqRepara(s, d, M.paso);
   const cnt = Object.assign({}, s.cnt), sumas = {}, extra = {};
   for (const c of o.cortes) {
     let n = Math.round(Number(arr[c.med]) || 0) * T; if (!n) continue;
@@ -395,7 +403,7 @@ async function maqCaptura(env, m, op, b) {
     await env.TV.put('ev:' + a.p + ':' + ev.id, '1', { metadata: ev, expirationTtl: 3 * 86400 });
   }
   const s2 = (await env.TV.get('comp:' + a.p, 'json')) || { cnt: {}, log: [] };
-  compMezclar(s2, await compEventos(env, a.p).catch(() => []));
+  maqRepara(s2, { log: [{ id, t, p: a.p, sumas }].concat(d.log || []) }, M.paso);   // LISTA16DIC: sin listar llaves ev:
   await env.TV.put('comp:' + a.p, JSON.stringify(s2));
   if (CTX && (COMP_MO[a.p] || BOMKAT[a.p])) CTX.waitUntil((async () => {
     if (COMP_MO[a.p]) await compAKatana(env, a.p);
@@ -422,7 +430,6 @@ async function compEventos(env, p) {
   do { const r = await env.TV.list({ prefix: 'ev:' + p + ':', cursor }); for (const k of r.keys) if (k.metadata && k.metadata.id) out.push(k.metadata); cursor = r.list_complete ? null : r.cursor; } while (cursor);
   return out;
 }
-const COMPEV_T = {};   /* LEECOMP16DIC */
 function compMezclar(s, evs) {
   s.cnt = s.cnt || {}; s.log = s.log || [];
   const ya = new Set(s.log.map(x => x && x.id).filter(Boolean)); let m = 0;
