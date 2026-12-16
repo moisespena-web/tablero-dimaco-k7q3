@@ -6,7 +6,8 @@
 *{box-sizing:border-box}html,body{margin:0;background:#0f1722;color:#fff;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{padding:12px 14px 40px;max-width:520px;margin:0 auto}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-.top{display:flex;justify-content:space-between;font-size:13px;color:#8fa2ba;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8fa2ba;margin-bottom:10px;gap:10px}
+.lg0{display:flex;align-items:center;gap:10px}.lg0 img,.lg0 .lt{height:40px;background:#fff;border-radius:8px;padding:2px 6px;flex:none}.lg0 .lt{color:#B3261E;font-weight:800;font-size:15px;padding:11px 8px}.lg0 b{color:#fff;font-size:16px;display:block}
 .hd{background:#1d3352;border:2px solid #7fd1ff;border-radius:14px;padding:11px;margin-bottom:10px}
 .hd .o{font-size:24px;font-weight:900;color:#7fd1ff}.hd .p{font-size:13px;color:#cfe0f2}
 .op{display:flex;justify-content:space-between;align-items:center;background:#1b2a3c;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:10px}.op b{color:#7fd1ff}
@@ -87,12 +88,14 @@ window.A={
   PEND.push({m:M,op:OP.k,num:OP.num,tramos:S.T,arr:JSON.parse(JSON.stringify(S.arr)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});guardar();
   S.pant='hecho';render();enviarPend();}
 };
-function vTop(){return '<div class="top"><span>'+E(D?D.nombre.toUpperCase():'MÁQUINA')+(OP?' · '+E(OP.n):'')+'</span><span>'+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'</span></div>';}
+/* LOGO16DIC (Moisés): logo DIMACO como en las demás estaciones (se toma de la página principal) */
+var LOGO=null;fetch('../',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/id="logo"\s+src="(data:image\/[^"]+)"/)||t.match(/src="(data:image\/png;base64,[^"]+)"/);if(m){LOGO=m[1];render();}}).catch(function(){});
+function vTop(){return '<div class="top"><span class="lg0">'+(LOGO?'<img src="'+LOGO+'" alt="DIMACO">':'<span class="lt">DIMACO</span>')+'<span><b>'+E(D?D.nombre:'Máquina')+'</b>'+(OP?E(OP.n):'Estación por máquina')+'</span></span><span>'+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'</span></div>';}
 function vHd(){var a=D.asig;return '<div class="hd"><div class="o">OT '+E(a.ot)+'</div><div class="p">'+E(a.proy)+' · '+E(a.cli)+' · '+E(a.desc)+' · '+E(D.material)+'</div></div>';}
 function itemsTxt(c){return 'item'+(c.items.length>1?'s ':' ')+c.items.map(function(x){return x.it;}).join(' y ');}
 function vPend(){return PEND.length?'<div class="pend">⏳ '+PEND.length+' captura(s) por enviar…</div>':'';}
 function render(){var h='',app=document.getElementById('app');
- if(!D){app.innerHTML='<div class="top"><span>DIMACO</span></div><div class="t">'+(ERR?E(ERR):'Cargando…')+'</div>'+(ERR?'<button class="go" onclick="location.reload()">Reintentar</button>':'');return;}
+ if(!D){app.innerHTML=vTop()+'<div class="t">'+(ERR?E(ERR):'Cargando…')+'</div>'+(ERR?'<button class="go" onclick="location.reload()">Reintentar</button>':'');return;}
  h+=vTop();
  if(!D.asig){h+='<div class="al"><b>Esta máquina no tiene OT asignada</b>Pide a Mario que asigne la OT a la '+E(D.nombre)+' desde su estación de Habilitado.</div><button class="go" onclick="location.reload()">Ya la asignó · revisar</button>';app.innerHTML=h;return;}
  h+=vHd();
