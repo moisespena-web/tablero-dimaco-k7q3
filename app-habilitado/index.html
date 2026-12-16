@@ -392,7 +392,7 @@ function vMaq(){var d=MQ.d;if(!d)return '';var a=d.asig,dia=d.dia||{},ex=Object.
   if(MQ.selP){h+='<div style="margin-top:10px;font-weight:700">Operador</div>';(d.ops||[]).forEach(function(o){h+=opt(MQ.selOp===o.k,'maqSelOp',o.k,E(o.n));});}
   h+='<button '+act('maqAsig')+' style="display:block;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0;background:#25C083;color:#fff;font-weight:800;font-size:15px">Asignar a '+E(d.nombre)+'</button>';}
  if(MQ.msg)h+='<div style="color:#FF8A8E;margin-top:6px;font-size:13px">'+E(MQ.msg)+'</div>';
- if(!VER)h+='<button '+act('maqAbrir')+' style="display:block;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0;background:'+(MQ.abierto?'#33445A':'#25C083')+';color:#fff;font-weight:800;font-size:15px">'+(MQ.abierto?'Cancelar':(a?'Cambiar OT':'Asignar OT'))+'</button>';
+ if(!VER)h+='<button '+act('maqAbrir')+' style="display:block;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:0;background:'+(MQ.abierto?'#33445A':'#25C083')+';color:#fff;font-weight:800;font-size:15px">'+(MQ.abierto?'Cancelar':(a?'Cambiar OT u operador':'Asignar OT y operador'))+'</button>';
  return h+'</div>';}
 A.maqAbrir=function(){MQ.abierto=!MQ.abierto;MQ.msg='';var a=MQ.d&&MQ.d.asig;MQ.selP=a?a.p:'';MQ.selOp=a&&a.op?a.op.k:'';};
 A.maqSelP=function(v){MQ.selP=v||'';};A.maqSelOp=function(v){MQ.selOp=v||'';};
