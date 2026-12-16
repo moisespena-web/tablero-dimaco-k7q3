@@ -314,7 +314,7 @@ export default {
    KV: maq:ops = { sierra2: [{k, n, num}] } (números de empleado, NO van en la página) · maq:a:<m> = OT asignada ·
    maq:d:<m>:AAAA-MM-DD = tramos/piezas/extra del día · maq:f:<m>:<op> = intentos fallidos (candado 15 min). */
 const MAQ = {
-  sierra2: { nombre: 'Sierra 2', material: 'HSS 8" x 3" (0.125")', largo: 480, corte: 0.125, paso: 'Sierra',
+  sierra2: { nombre: 'Sierra 2', material: 'HSS 8" x 3" (0.125")', largo: 480, corte: 0.0625, holgura: 0.0625, paso: 'Sierra',   // HOLG16DIC (Moisés): cada pieza se corta 1/16" menos (holgura para soldar); disco de sierra cinta 1/16"
     ots: {
       '2636LP': { ot: '2636 / 1', proy: 'D2UC', cli: 'OpMobility', desc: 'Front Lower Fascia', plan: 417,
         cortes: [
@@ -341,7 +341,7 @@ function maqHechas(cnt, paso, c) { return c.items.reduce((s, [it]) => s + (cnt[i
 async function maqEstado(env, m) {
   const M = MAQ[m], hoy = horaMX(new Date()).iso;
   const [ops, a, d] = await Promise.all([maqOps(env, m), env.TV.get('maq:a:' + m, 'json'), env.TV.get('maq:d:' + m + ':' + hoy, 'json')]);
-  const out = { ok: true, m, nombre: M.nombre, material: M.material, largo: M.largo, corte: M.corte, hoy,
+  const out = { ok: true, m, nombre: M.nombre, material: M.material, largo: M.largo, corte: M.corte, holgura: M.holgura || 0, hoy,
     ops: ops.map(o => ({ k: o.k, n: o.n })),
     ots: Object.entries(M.ots).map(([p, o]) => ({ p, ot: o.ot, proy: o.proy, cli: o.cli, desc: o.desc })),
     asig: null, dia: d || { tramos: 0, pz: 0, extra: {}, porOp: {}, log: [] } };
@@ -367,10 +367,10 @@ async function maqCaptura(env, m, op, b) {
   if (!id) return { ok: false, error: 'Falta id' };
   if (!(T >= 1 && T <= 20)) return { ok: false, error: 'Tramos inválidos' };
   let largo = 0, nPz = 0;
-  for (const c of o.cortes) { const x = Math.round(Number(arr[c.med]) || 0); if (x < 0 || x > 60) return { ok: false, error: 'Cantidad inválida' }; largo += x * c.med; nPz += x; }
+  for (const c of o.cortes) { const x = Math.round(Number(arr[c.med]) || 0); if (x < 0 || x > 60) return { ok: false, error: 'Cantidad inválida' }; largo += x * (c.med - (M.holgura || 0)); nPz += x; }
   if (!nPz) return { ok: false, error: 'No hay piezas' };
   largo += nPz * M.corte;
-  if (largo > M.largo + 1e-9) return { ok: false, error: 'Ese arreglo no cabe en el tramo (' + largo + '" de ' + M.largo + '")' };
+  if (largo > M.largo + 1e-6) return { ok: false, error: 'Ese arreglo no cabe en el tramo (' + largo + '" de ' + M.largo + '")' };
   const hoy = horaMX(new Date()).iso, dk = 'maq:d:' + m + ':' + hoy;
   const d = (await env.TV.get(dk, 'json')) || { tramos: 0, pz: 0, extra: {}, porOp: {}, log: [] };
   if ((d.log || []).some(x => x.id === id)) return { ok: true, repetido: true, estado: await maqEstado(env, m) };

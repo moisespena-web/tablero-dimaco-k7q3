@@ -57,17 +57,17 @@ if(OP&&(!OP.t||Date.now()-OP.t>TURNO))OP=null;
 var PEND=[];try{PEND=JSON.parse(localStorage.getItem(KPE)||'[]');}catch(e){}
 function guardar(){try{localStorage.setItem(KOP,JSON.stringify(OP));localStorage.setItem(KPE,JSON.stringify(PEND));}catch(e){}}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function fr(x){var w=Math.floor(x+1e-9),f=Math.round((x-w)*8);if(f===8){w++;f=0;}if(!f)return w+'"';var n=f,d=8;while(n%2===0){n/=2;d/=2;}return (w?w+' ':'')+n+'/'+d+'"';}
+function fr(x){var w=Math.floor(x+1e-9),f=Math.round((x-w)*16);if(f===16){w++;f=0;}if(!f)return w+'"';var n=f,d=16;while(n%2===0){n/=2;d/=2;}return (w?w+' ':'')+n+'/'+d+'"';}
 function hm(iso){if(!iso)return '—';var d=new Date(iso);return d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});}
 function cortes(){return D&&D.asig?D.asig.cortes:[];}
 function cargar(){return fetch(SRV+'/maq?m='+M,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j.ok){D=j;ERR='';}else ERR=j.error||'Error';}).catch(function(){ERR='Sin conexión';}).then(render);}
 function post(ruta,b){return fetch(SRV+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store'}).then(function(r){return r.json();});}
-function usado(arr){var L=0,n=0;cortes().forEach(function(c){var x=arr[c.med]||0;L+=x*c.med;n+=x;});return {L:L+n*D.corte,n:n};}
+function usado(arr){var L=0,n=0;cortes().forEach(function(c){var x=arr[c.med]||0;L+=x*(c.med-(D.holgura||0));n+=x;});return {L:L+n*D.corte,n:n};}
 /* Sugerido: el arreglo que deja más parejos los juegos (sube la medida que va más atrás), luego el que menos desperdicia. */
 function sugerido(){var cs=cortes();if(!cs.length)return null;var T=S.T,best=null,bs=-Infinity;
  function rec(i,arr,L,n){if(i===cs.length){if(!n)return;var mj=Infinity,us=0,ex=0;cs.forEach(function(c){var Q=c.items.reduce(function(t,x){return t+x.q;},0),x=(arr[c.med]||0)*T,u=Math.min(x,c.faltan);us+=u*c.med;ex+=(x-u)*c.med;if(c.faltan>0)mj=Math.min(mj,(c.hechas+u)/Q);});
    if(!isFinite(mj))mj=0;var sc=mj*1e6+us*10-ex*1000-(D.largo-L);if(sc>bs){bs=sc;best=JSON.parse(JSON.stringify(arr));}return;}
-  var c=cs[i];for(var x=0;;x++){var L2=L+x*(c.med+D.corte);if(L2>D.largo+1e-9)break;arr[c.med]=x;rec(i+1,arr,L2,n+x);}arr[c.med]=0;}
+  var c=cs[i];for(var x=0;;x++){var L2=L+x*(c.med-(D.holgura||0)+D.corte);if(L2>D.largo+1e-6)break;arr[c.med]=x;rec(i+1,arr,L2,n+x);}arr[c.med]=0;}
  rec(0,{},0,0);return best;}
 function enviarPend(){if(!PEND.length||S.enviando)return Promise.resolve();S.enviando=true;var b=PEND[0];
  return post('/maq/captura',b).then(function(j){if(j.ok){PEND.shift();if(j.estado)D=j.estado;S.ultimo={ok:true,sumas:j.sumas,extra:j.extra,b:b};}else{if(/no cabe|inválid|asigne|autorizado|incorrecto/i.test(j.error||'')){PEND.shift();S.ultimo={ok:false,error:j.error};if(/incorrecto|autorizado/i.test(j.error||'')){OP=null;}}else S.ultimo={ok:false,error:j.error,pend:true};}})
@@ -84,7 +84,7 @@ window.A={
  tj:function(d){S.T=Math.max(1,Math.min(20,S.T+d));render();},
  mas:function(med,d){S.arr[med]=Math.max(0,(S.arr[med]||0)+d);render();},
  usarSug:function(){var s=sugerido();if(s)S.arr=s;render();},
- subir:function(){var u=usado(S.arr);if(!u.n||u.L>D.largo+1e-9)return;
+ subir:function(){var u=usado(S.arr);if(!u.n||u.L>D.largo+1e-6)return;
   PEND.push({m:M,op:OP.k,num:OP.num,tramos:S.T,arr:JSON.parse(JSON.stringify(S.arr)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});guardar();
   S.pant='hecho';render();enviarPend();}
 };
@@ -115,13 +115,13 @@ function render(){var h='',app=document.getElementById('app');
   else h+='<div class="'+(u.pend?'warn':'al')+'">'+E(u.error)+'</div>';
   h+='<button class="go" onclick="A.tramo()">Otro tramo</button><button class="go" style="background:#2f4560" onclick="A.volver()">Ver avance</button>';app.innerHTML=h;return;}
  if(S.pant==='tramo'){
-  var cs=cortes(),u2=usado(S.arr),pasa=u2.L>D.largo+1e-9,resta=D.largo-u2.L,sg=sugerido();
+  var cs=cortes(),u2=usado(S.arr),pasa=u2.L>D.largo+1e-6,resta=D.largo-u2.L,sg=sugerido();
   h+='<button class="back" onclick="A.volver()">‹ Avance</button>';
   h+='<div class="m tj"><div class="nm"><b>Tramos juntos</b><small>los que montas en la sierra</small></div><div class="q"><button onclick="A.tj(-1)">−</button><i>'+S.T+'</i><button onclick="A.tj(1)">+</button></div></div>';
   if(sg){var st=cs.filter(function(c){return sg[c.med];}).map(function(c){return sg[c.med]+' de '+c.med+'"';}).join(' + ');var us=usado(sg);
    h+='<div class="sug">★ Sugerido para esta OT: <b>'+st+'</b><br>Sobran '+fr(D.largo-us.L)+' por tramo. Empareja lo que va atrás.<button onclick="A.usarSug()">Usar sugerido</button></div>';}
   h+='<div class="t">¿Qué sale de cada tramo?</div><div class="bar">';
-  var acc=0;cs.forEach(function(c,i){for(var k=0;k<(S.arr[c.med]||0);k++){acc+=c.med+D.corte;h+='<div class="c'+i+(acc>D.largo+1e-9?' ex':'')+'" style="width:'+(100*c.med/D.largo).toFixed(2)+'%">'+(c.med>=24?c.med:'')+'</div>';}});
+  var acc=0;cs.forEach(function(c,i){for(var k=0;k<(S.arr[c.med]||0);k++){acc+=c.med-(D.holgura||0)+D.corte;h+='<div class="c'+i+(acc>D.largo+1e-6?' ex':'')+'" style="width:'+(100*c.med/D.largo).toFixed(2)+'%">'+(c.med>=24?c.med:'')+'</div>';}});
   h+='</div><div class="lg"><span>Usado '+fr(u2.L)+' de '+D.largo+'"</span>'+(pasa?'<b class="red">Te pasas '+fr(-resta)+'</b>':'<b class="g">'+(u2.n?'Te quedan ':'')+fr(resta)+'</b>')+'</div>';
   var xtra=[];
   cs.forEach(function(c,i){var x=S.arr[c.med]||0,comp=c.faltan<=0,ex=x*S.T>c.faltan&&x>0;if(ex)xtra.push(c);
@@ -129,7 +129,7 @@ function render(){var h='',app=document.getElementById('app');
   if(pasa)h+='<div class="al"><b>⚠️ Ese arreglo no cabe en el HSS</b>Suma '+fr(u2.L)+' y el tramo mide '+D.largo+'". Quita piezas.</div>';
   xtra.forEach(function(c){h+='<div class="warn">⚠️ <b>'+E(c.nom)+' de '+c.med+'"</b> '+(c.faltan<=0?'ya está completo para esta OT':'solo le faltan '+c.faltan)+'. Lo que sobre se guarda como EXTRA y Mario lo ve.</div>';});
   var tot=u2.n*S.T;
-  h+='<button class="go" '+(!u2.n||pasa?'disabled':'')+' onclick="A.subir()">Ya corté · subir '+(tot?tot+' pz':'')+'</button><div class="lock">🔒 Medidas fijas del plano · '+fr(D.corte)+' por corte</div>';
+  h+='<button class="go" '+(!u2.n||pasa?'disabled':'')+' onclick="A.subir()">Ya corté · subir '+(tot?tot+' pz':'')+'</button><div class="lock">🔒 Medidas fijas del plano · cada pieza se corta '+fr(D.holgura||0)+' menos · disco '+fr(D.corte)+'</div>';
   app.innerHTML=h;return;}
  /* inicio */
  var a=D.asig,po=(D.dia.porOp||{})[OP.k]||{tramos:0,pz:0};
