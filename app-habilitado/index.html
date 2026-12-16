@@ -154,12 +154,14 @@ function leerHoy(){var ks={'2636LP':1};S.mos.forEach(function(m){var d=bomDef(m)
  Promise.all(ps.map(function(p){return Promise.all([fetch(SRV_URL+'/comp?p='+p+'&d='+d+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}),fetch(SRV_URL+'/comp?p='+p+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})]).then(function(a){
   ((a[1]&&a[1].log)||[]).forEach(function(x){var k=p+'|'+x.it+'|'+x.paso,t=Date.parse(x.t);if(x.est==='Habilitado'&&(!ult[k]||t>ult[k]))ult[k]=t;});
   ((a[0]&&a[0].items)||[]).forEach(function(x){if(x.est==='Habilitado'&&x.pz)rows.push({p:p,pr:p.slice(0,4),it:x.it,paso:x.paso,pz:+x.pz,ult:ult[p+'|'+x.it+'|'+x.paso]||0});});}).catch(function(){});})).then(function(){
+  /* JUNTOS16DIC (Moy): en Sierra el 1 y 1B son el mismo corte (88"): un solo renglón, 2 pz por juego */
+  var jn=null;rows=rows.filter(function(r){if(r.pr==='2636'&&r.paso==='Sierra'&&(r.it==='1'||r.it==='1B')){if(!jn){jn={p:r.p,pr:r.pr,it:'1·1B',its:['1','1B'],paso:'Sierra',pz:0,ult:0};}jn.pz+=r.pz;jn.ult=Math.max(jn.ult,r.ult);return false;}return true;});if(jn)rows.push(jn);
   var ORD=['Sierra','Cizalla','Plasma','Doblez'];rows.sort(function(a,b){return a.pr.localeCompare(b.pr)||ORD.indexOf(a.paso)-ORD.indexOf(b.paso)||(parseInt(a.it)||0)-(parseInt(b.it)||0);});
   HOY={rows:rows,t:Date.now()};if(!S.modal&&S.pantalla==='lista')render();});}
 /* MEJORA15DIC (Moisés): juegos equivalentes, hora de la última captura (rojo si pasa 1 h sin capturar con ▶ en marcha) y el item que frena a Armado en rojo */
-var QPR={'2636':{'1':1,'1B':1,'2':2,'3':2,'8':8,'12':2,'20':1,'21':2,'22':2,'27':1},'2639':{'3':5,'4':2,'5':15,'6':16,'22':2,'23':4}};
-function bomEnMarcha(r){try{var st=JSON.parse(localStorage.getItem('dimaco_crono_habilitado'+(r.pr==='2639'?'_2639LP':''))||'{}')[r.it+'|'+r.paso];return !!(st&&st.status==='prog');}catch(e){return false;}}
-function frenaArm(r){var f=null;S.mos.forEach(function(m){var d=bomDef(m),a=BOMA[m.mo];if(d&&a&&d.p===r.p&&a.J<(m.plan||0))f=a.fr;});return f===r.it;}
+var QPR={'2636':{'1·1B':2,'1':1,'1B':1,'2':2,'3':2,'8':8,'12':2,'20':1,'21':2,'22':2,'27':1},'2639':{'3':5,'4':2,'5':15,'6':16,'22':2,'23':4}};
+function bomEnMarcha(r){try{var o=JSON.parse(localStorage.getItem('dimaco_crono_habilitado'+(r.pr==='2639'?'_2639LP':''))||'{}');return (r.its||[r.it]).some(function(it){var st=o[it+'|'+r.paso];return !!(st&&st.status==='prog');});}catch(e){return false;}}
+function frenaArm(r){var f=null;S.mos.forEach(function(m){var d=bomDef(m),a=BOMA[m.mo];if(d&&a&&d.p===r.p&&a.J<(m.plan||0))f=a.fr;});return r.its?r.its.indexOf(f)>=0:f===r.it;}
 function hm2(t){return new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Mexico_City'});}
 setTimeout(leerHoy,1200);setInterval(leerHoy,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')leerHoy();});
 function vHoy(){var tot=HOY.rows.reduce(function(a,r){return a+r.pz;},0),PC={Sierra:'#3E8FD8',Cizalla:'#2FBF71',Plasma:'#E0A33A',Doblez:'#A66BFF'};
@@ -377,11 +379,11 @@ function vMaqItems(a,dia){var hoy={},log=(dia.log||[]).filter(function(l){return
  var noms={};log.forEach(function(l){noms[l.n||l.op]=1;});var quien=Object.keys(noms);quien=quien.length===1?quien[0].split(' ')[0]:(a.op?a.op.n.split(' ')[0]:'la máquina');
  var th='font-size:11px;opacity:.65;font-weight:600;text-align:right;padding:3px 4px',td='padding:7px 4px;border-top:1px solid rgba(255,255,255,.08);text-align:right';
  var h='<div style="margin-top:10px;font-weight:700;font-size:14px">Cortes de '+E(quien)+' por item</div><table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:4px"><tr><th style="'+th+';text-align:left">Item</th><th style="'+th+'">Medida</th><th style="'+th+'">Hoy</th><th style="'+th+'">OT lleva</th><th style="'+th+'">Faltan</th></tr>';
- a.cortes.forEach(function(c){(c.items||[]).forEach(function(x){var n=hoy[x.it]||0,f=(a.plan||0)*x.q-(x.hechas||0);
-  h+='<tr><td style="'+td+';text-align:left"><span style="display:inline-block;min-width:30px;text-align:center;background:#5B9BE0;color:#0B1420;font-weight:800;border-radius:7px;padding:2px 6px">'+E(x.it)+'</span></td><td style="'+td+'">'+c.med+'"</td><td style="'+td+';font-size:18px;font-weight:800;color:#5CE0A8'+(n?'':';opacity:.35')+'">'+n+'</td><td style="'+td+'">'+(x.hechas||0)+'</td><td style="'+td+(f<=0?';color:#5CE0A8;font-weight:700">✓':'">'+f)+'</td></tr>';});});
+ a.cortes.forEach(function(c){var its=c.items||[],n=0,ll=0,q=0;its.forEach(function(x){n+=hoy[x.it]||0;ll+=x.hechas||0;q+=x.q;});var f=(a.plan||0)*q-ll;
+  h+='<tr><td style="'+td+';text-align:left"><span style="display:inline-block;min-width:30px;text-align:center;background:#5B9BE0;color:#0B1420;font-weight:800;border-radius:7px;padding:2px 6px">'+E(its.map(function(x){return x.it;}).join('·'))+'</span></td><td style="'+td+'">'+c.med+'"</td><td style="'+td+';font-size:18px;font-weight:800;color:#5CE0A8'+(n?'':';opacity:.35')+'">'+n+'</td><td style="'+td+'">'+ll+'</td><td style="'+td+(f<=0?';color:#5CE0A8;font-weight:700">✓':'">'+f)+'</td></tr>';});
  h+='</table>';
  if(log.length){h+='<div style="margin-top:12px;font-weight:700;font-size:14px">Capturas de hoy</div><div style="font-size:13px;margin-top:4px">';
-  log.forEach(function(l){var arr=Object.keys(l.arr||{}).filter(function(k){return +l.arr[k]>0;}).sort(function(x,y){return y-x;}).map(function(k){return l.arr[k]+'×'+k+'"';}).join(' + '),su=Object.keys(l.sumas||{}).map(function(k){return k+' +'+l.sumas[k];}).join(' · ');
+  log.forEach(function(l){var arr=Object.keys(l.arr||{}).filter(function(k){return +l.arr[k]>0;}).sort(function(x,y){return y-x;}).map(function(k){return l.arr[k]+'×'+k+'"';}).join(' + '),su=a.cortes.map(function(c){var t=0;(c.items||[]).forEach(function(x){t+=(l.sumas||{})[x.it]||0;});return t?(c.items||[]).map(function(x){return x.it;}).join('·')+' +'+t:'';}).filter(Boolean).join(' · ');
    h+='<div style="display:flex;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)"><b style="min-width:44px">'+hr(l.t)+'</b><span>'+E(String(l.n||l.op||'').split(' ')[0])+' · '+l.tramos+' tramo'+(l.tramos==1?'':'s')+' de '+arr+' → <b>'+E(su)+'</b></span></div>';});
   h+='</div>';}
  return h;}
