@@ -147,6 +147,23 @@ function leerBOM(){var ps={};S.mos.forEach(function(m){var d=bomDef(m);if(d)ps[m
  Object.keys(ps).forEach(function(mo){var d=ps[mo];fetch(SRV_URL+'/comp?p='+d.p+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){var c=(j&&j.cnt)||{},J=Infinity;
   var fr='';d.it.forEach(function(x){var j=Math.floor((+c[x[0]+'|'+x[2]]||0)/x[1]);if(j<J){J=j;fr=x[0];}});BOMJ[mo]=J===Infinity?0:J;BOMA[mo]={J:BOMJ[mo],AR:+c['LP|Armado']||0,fr:fr};avisoArmado();S.mos.forEach(pendEnt);if(!S.modal)render();}).catch(function(){});});}
 setTimeout(leerBOM,1500);setInterval(leerBOM,60000);
+/* HOY15DIC (Moisés): contador en vivo de piezas habilitadas HOY por proyecto, item y proceso (sale de GET /comp?d=hoy) */
+var HOY={rows:[],t:0};
+function hoyMX(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});}
+function leerHoy(){var ks={'2636LP':1};S.mos.forEach(function(m){var d=bomDef(m);if(d)ks[d.p]=1;});var d=hoyMX(),rows=[],ps=Object.keys(ks);
+ Promise.all(ps.map(function(p){return fetch(SRV_URL+'/comp?p='+p+'&d='+d+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+  ((j&&j.items)||[]).forEach(function(x){if(x.est==='Habilitado'&&x.pz)rows.push({pr:p.slice(0,4),it:x.it,paso:x.paso,pz:+x.pz});});}).catch(function(){});})).then(function(){
+  var ORD=['Sierra','Cizalla','Plasma','Doblez'];rows.sort(function(a,b){return a.pr.localeCompare(b.pr)||ORD.indexOf(a.paso)-ORD.indexOf(b.paso)||(parseInt(a.it)||0)-(parseInt(b.it)||0);});
+  HOY={rows:rows,t:Date.now()};if(!S.modal&&S.pantalla==='lista')render();});}
+setTimeout(leerHoy,1200);setInterval(leerHoy,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')leerHoy();});
+function vHoy(){var tot=HOY.rows.reduce(function(a,r){return a+r.pz;},0),PC={Sierra:'#3E8FD8',Cizalla:'#2FBF71',Plasma:'#E0A33A',Doblez:'#A66BFF'};
+ var h='<div class="kpi" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="lbl">PIEZAS HABILITADAS HOY</div><div class="kv">'+tot.toLocaleString('en-US')+' <span class="ks">pz</span></div></div>';
+ if(!HOY.rows.length)h+='<div class="ks" style="margin-top:6px">'+(HOY.t?'Todavía no hay piezas capturadas hoy.':'Cargando…')+'</div>';
+ HOY.rows.forEach(function(r){var c=PC[r.paso]||'#8892A0';
+  h+='<div style="display:flex;align-items:center;gap:9px;margin-top:7px;font-size:16px"><span class="mono" style="font-weight:700;color:var(--tx2);min-width:42px">'+E(r.pr)+'</span>'+
+   '<span class="mono" style="background:'+c+';color:#0B0F14;font-weight:800;border-radius:7px;padding:2px 9px;min-width:34px;text-align:center">'+E(r.it)+'</span>'+
+   '<span style="flex:1">'+E(r.paso)+'</span><b style="font-size:20px">'+r.pz.toLocaleString('en-US')+'</b><span class="ks">pz</span></div>';});
+ return h+'</div>';}
 function pendEnt(m){if(m.plan==null)m.plan=m.piezas;m.entr=Math.min(m.plan,entrDe(m));m.bomJ=Math.min(Math.max(0,m.plan-m.entr),BOMJ[m.mo]||0);m.piezas=Math.max(0,m.plan-m.entr-m.bomJ);return m;}
 function leerTV(){fetch('../datos.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
  ((d&&d.datos&&d.datos.rows)||[]).forEach(function(r){if(r.mo&&r.piezas!=null)TVPZ[r.mo]=+r.piezas;});
@@ -218,10 +235,10 @@ function vKpis(){var pend=S.mos.filter(function(m){return m.st.status!=='done';}
   var c=h<0?['#3A1216','#E5484D','#FF8A8E']:(h<2*3600000?['#33250A','#F2A93B','#FFC45C']:['#0C3024','#25C083','#7FE3BC']);var d=new Date(e+'T12:00:00');
   return '<span class="chip" style="background:'+c[0]+';border:1px solid '+c[1]+';color:'+c[2]+'">'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+' · '+(h<0?'faltan '+durTxt(-h):'sobran '+durTxt(h))+'</span>';}).join('');
  var hc=hol<0?['#2A1418','#E5484D']:(hol<2*3600000?['#33250A','#F2A93B']:['#0C3024','#25C083']);
- return '<div class="kpis"><div class="kpi"><div class="lbl">PIEZAS PENDIENTES</div><div class="kv">'+pz.toLocaleString('en-US')+' <span class="ks">pz · '+pend.length+' MOs</span></div></div>'+
+ /* HOY15DIC: sin PIEZAS PENDIENTES ni HOLGURA (Moisés); en su lugar el contador del día */
+ return '<div class="kpis">'+vHoy()+
  '<div class="kpi"><div class="lbl">TIEMPO ESTIMADO</div><div class="kv">'+durTxt(est)+'</div></div>'+
- '<div class="kpi" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline"><div class="lbl">DISPONIBLE'+(ult?' AL '+fechaCorta(ult).toUpperCase():'')+'</div><div class="kv">'+durTxt(disp)+'</div></div>'+
- '<div class="kpi" style="grid-column:1/-1;border-color:'+hc[1]+';background:'+hc[0]+'"><div class="lbl">HOLGURA POR ENTREGA (antes de las 14:00)</div>'+chips+'</div></div>';}
+ '<div class="kpi"><div class="lbl">DISPONIBLE'+(ult?' AL '+fechaCorta(ult).toUpperCase():'')+'</div><div class="kv">'+durTxt(disp)+'</div></div></div>';}
 /* grupos = cliente (customer de la orden de venta), del que vence primero al último */
 function grupos(){var g={};S.mos.forEach(function(m){if(!(m.cliente in g)||m.ent<g[m.cliente])g[m.cliente]=m.ent;});return Object.keys(g).sort(function(a,b){return g[a]<g[b]?-1:g[a]>g[b]?1:0;});}
 function vLista(){
