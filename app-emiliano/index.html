@@ -81,6 +81,7 @@ svg{display:block;width:100%;height:auto}
   <div class="logos"><img src="logo-dimaco.png" alt="DIMACO"><img src="logo-mg.png" alt="Marca Guanajuato Internacional"></div>
   <div><h1>Mi registro</h1><p>Emiliano · peso y medicamento</p></div>
  </div>
+ <div class="card" id="ini" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);font-weight:700">Inicio de tratamiento</div><div style="font-size:16px;font-weight:800">15 de diciembre de 2026</div></div><div id="ndia" style="background:var(--ac-s);color:var(--ac);font-weight:800;border-radius:10px;padding:8px 12px;white-space:nowrap"></div></div>
  <div class="tabs">
   <button data-t="hoy">Hoy</button><button data-t="receta">Receta</button><button data-t="hist">Historial</button>
  </div>
@@ -88,7 +89,7 @@ svg{display:block;width:100%;height:auto}
  <p class="nota">Tu registro se guarda solo en este teléfono.<br>Moisés lo ve cuando tú se lo envías desde Historial.<br><span id="ver"></span></p>
 </div>
 <script>
-var VER='2 · 16-dic-2026',KEY='dimaco_emiliano_v1',INICIO='2026-12-15';
+var VER='3 · 16-dic-2026',KEY='dimaco_emiliano_v1',INICIO='2026-12-15';
 var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DS=['dom','lun','mar','mié','jue','vie','sáb'];
 var D={recetas:{},dias:{}};
 try{var g=JSON.parse(localStorage.getItem(KEY)||'null');if(g&&g.recetas&&g.dias)D=g;}catch(e){}
@@ -156,7 +157,7 @@ function reporte(){var m=mkey(hoyK()),q=datosMes(m),ps=q.pesos,r=receta(m),L=[];
  q.dias.forEach(function(x){L.push(DS[fdate(x.k).getDay()]+' '+x.d+': '+(x.si?(x.x.peso!=null?kg(x.x.peso)+' kg':'sin peso')+(x.t.tot?' · med '+x.t.he+'/'+x.t.tot:'')+(tarde(x.k)?' · capturado tarde':''):'sin registro'));});
  return L.join('\n');}
 
-function render(){var b=document.querySelectorAll('.tabs button');for(var i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-t')===S.tab?'on':'';
+function render(){document.getElementById('ndia').textContent='Día '+diaTrat();var b=document.querySelectorAll('.tabs button');for(var i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-t')===S.tab?'on':'';
  document.getElementById('v').innerHTML=S.tab==='hoy'?vHoy():S.tab==='receta'?vReceta():vHist();}
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
  if(t.hasAttribute('data-t')){S.tab=t.getAttribute('data-t');S.msg='';S.borra='';if(S.tab==='hoy')S.dia=hoyK();render();window.scrollTo(0,0);return;}
