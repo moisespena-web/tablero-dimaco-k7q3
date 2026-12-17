@@ -59,7 +59,9 @@ var PROY=(Q.get('p')||'').toUpperCase()==='2639LP'?'2639LP':'2636LP',VW=PROY==='
 var RACKS=417;
 /* LOTE16DIC (Moy): el lote de la VW38 sale de la MO que abre la estación (?l=3 = MO 2639 / LP / 3); sin l, el lote vigente */
 var LOTEVW=parseInt(Q.get('l'),10)||3;
-var P={clave:'2636LP',titulo:'2636 / 1 / 1 · Low Profile D2UC',racks:RACKS};
+/* META300 (Moy, 16-dic-2026): meta de corte y armado = 300 racks sin mover la MO (sigue en 417). Se emparejan los pasos a 300 antes de comprar más material. */
+var META=300,RACKS_MO=RACKS;
+var P={clave:'2636LP',titulo:'2636 / 1 / 1 · Low Profile D2UC',racks:META};
 var DEPTO={Sierra:'habilitado',Plasma:'habilitado',Cizalla:'habilitado',Doblez:'habilitado','Láser':'laser',Router:'laser',Armado:'armado1',Soldadura:'armado1'};
 var NOMEST={habilitado:'Habilitado',laser:'Láser y Router',armado1:'Armado 1'};
 // Subensamble 01 · Low profile (plano P1 DME-OT26, hoja 2; rutas confirmadas por Moisés 2-dic-2026)
@@ -201,7 +203,7 @@ function secItems(filtro,vacio){var h='';
  if(!pasos.length)h+='<div class="otro">'+vacio+'</div>';
  return h;}
 function render(){
- var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote '+LOTEVW:'MO madre 2636 / 1 · D2UC')+' · '+f(P.racks)+' racks</small></div>'+
+ var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote '+LOTEVW:'MO madre 2636 / 1 · D2UC')+' · '+(VW?f(P.racks)+' racks':'<b>meta '+f(P.racks)+' racks</b> (MO '+f(RACKS_MO)+')')+'</small></div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
  h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base lote '+LOTEVW]].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(o[0]==='2639LP'?'&l='+LOTEVW:'')+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
  if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
