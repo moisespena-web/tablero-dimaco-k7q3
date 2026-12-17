@@ -134,12 +134,23 @@ function render(){var h='',app=document.getElementById('app');
  /* inicio */
  var a=D.asig,po=(D.dia.porOp||{})[OP.k]||{tramos:0,pz:0};
  h+='<div class="op"><span>Turno: <b>'+E(OP.n)+'</b> desde '+hm(new Date(OP.t).toISOString())+'</span><button class="sb" onclick="A.salir()">Cambiar operador</button></div>';
+ /* GRACIAS16DIC (Moy): mensaje de reconocimiento al operador (solo lo ve él) */
+ var GR={UBA:'Ubaldo, gracias por tu disposición y empeño, y por el buen manejo de esta estación en tu teléfono. ¡Sigue así!'};
+ if(GR[OP.k])h+='<div style="background:linear-gradient(135deg,#3b2a06,#1d3b2a);border:2px solid #f5c542;border-radius:14px;padding:12px 14px;margin:8px 0;color:#fff5d6;font-size:16px;line-height:1.35"><div style="font-size:12px;letter-spacing:1px;color:#f5c542;font-weight:800;margin-bottom:4px">⭐ MENSAJE DE MOISÉS</div>'+E(GR[OP.k])+'</div>';
  var minJ=Infinity,atras=null;cortes().forEach(function(c){var j=c.items.reduce(function(m,x){return Math.min(m,Math.floor(x.hechas/x.q));},Infinity);if(j<minJ){minJ=j;atras=c.med;}});
  cortes().forEach(function(c,i){var st=c.faltan<=0?'<span class="r g">✓ completo · no cortes</span>':'<span class="r '+(c.med===atras?'red':'y')+'">faltan '+c.faltan+(c.med===atras?' · va atrás':'')+'</span>';
   h+='<div class="it"><span style="display:flex;align-items:center"><span class="chip c'+i+'">'+c.med+'"</span><span>'+E(c.nom)+'<small>'+itemsTxt(c)+'</small></span></span>'+st+'</div>';});
  h+='<div class="kpd"><div>Hoy tú<b>'+po.tramos+'</b>tramos</div><div>Hoy tú<b>'+po.pz+'</b>piezas</div><div>OT<b>'+a.juegos+'</b>de '+a.plan+' juegos</div></div>';
  h+='<button class="go" onclick="A.tramo()">Armar tramo →</button>';
  app.innerHTML=h;}
+/* GRACIAS16DIC: fanfarria y confeti una vez al día cuando entra el operador con mensaje (el teléfono solo deja sonar tras un toque) */
+function fanfarria(){try{var C=new (window.AudioContext||window.webkitAudioContext)(),t=C.currentTime+0.05;
+ [[523,0,.18],[523,.2,.12],[523,.34,.12],[659,.48,.35],[523,.86,.18],[659,1.06,.18],[784,1.26,.7]].forEach(function(n){var o=C.createOscillator(),g=C.createGain();o.type='sawtooth';o.frequency.value=n[0];
+  g.gain.setValueAtTime(0,t+n[1]);g.gain.linearRampToValueAtTime(.18,t+n[1]+.03);g.gain.setValueAtTime(.18,t+n[1]+n[2]-.05);g.gain.linearRampToValueAtTime(0,t+n[1]+n[2]);o.connect(g);g.connect(C.destination);o.start(t+n[1]);o.stop(t+n[1]+n[2]+.05);});}catch(e){}}
+function confeti(){var cs=['#f5c542','#2f8f5b','#5b8def','#ff6b6b','#fff'];for(var i=0;i<70;i++){var d=document.createElement('div');d.style.cssText='position:fixed;top:-12px;left:'+(Math.random()*100)+'vw;width:8px;height:12px;background:'+cs[i%5]+';z-index:99;border-radius:2px;transition:transform 2.6s ease-in,opacity 2.6s;transform:rotate(0)';document.body.appendChild(d);
+ (function(d){setTimeout(function(){d.style.transform='translate('+(Math.random()*120-60)+'px,'+(innerHeight+40)+'px) rotate('+(Math.random()*720)+'deg)';d.style.opacity='0.2';},30);setTimeout(function(){d.remove();},2800);})(d);}}
+function festeja(){var GRK={UBA:1};if(!OP||!GRK[OP.k]||S.pant!=='inicio')return false;var k='dimaco_maq_fanf_'+OP.k,hoy=new Date().toDateString();try{if(localStorage.getItem(k)===hoy)return true;localStorage.setItem(k,hoy);}catch(e){}confeti();fanfarria();return true;}
+document.addEventListener('pointerdown',function f1(){if(festeja())document.removeEventListener('pointerdown',f1);});
 render();cargar().then(enviarPend);
 setInterval(function(){if(S.pant!=='tramo')cargar();enviarPend();},60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){cargar();enviarPend();}});
