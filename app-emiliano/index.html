@@ -88,11 +88,11 @@ svg{display:block;width:100%;height:auto}
  <p class="nota">Tu registro se guarda solo en este teléfono.<br>Moisés lo ve cuando tú se lo envías desde Historial.<br><span id="ver"></span></p>
 </div>
 <script>
-var VER='1 · 16-dic-2026',KEY='dimaco_emiliano_v1';
+var VER='2 · 16-dic-2026',KEY='dimaco_emiliano_v1',INICIO='2026-12-15';
 var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DS=['dom','lun','mar','mié','jue','vie','sáb'];
 var D={recetas:{},dias:{}};
 try{var g=JSON.parse(localStorage.getItem(KEY)||'null');if(g&&g.recetas&&g.dias)D=g;}catch(e){}
-var S={tab:'hoy',dia:fkey(new Date()),msg:'',borra:''};
+var S={tab:'hoy',dia:fkey(new Date()),msg:'',borra:'',edita:''};
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(D));return true;}catch(e){return false;}}
 function p2(n){return (n<10?'0':'')+n;}
 function fkey(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
@@ -110,9 +110,14 @@ function nTomas(k){var r=receta(mkey(k)),x=D.dias[k],tot=0,he=0;r.forEach(functi
 function tiene(k){var x=D.dias[k];if(!x)return false;return x.peso!=null||nTomas(k).he>0||Object.keys(x.tomas||{}).some(function(i){return (x.tomas[i]||[]).some(Boolean);});}
 function tarde(k){var x=D.dias[k];return !!(x&&x.cap&&fkey(new Date(x.cap))!==k);}
 function kg(n){return (Math.round(n*10)/10).toFixed(1);}
+function din(n){return '$'+(Math.round((+n||0)*100)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function num(v){var n=parseFloat(String(v).replace(/[$,\s]/g,''));return n>=0?Math.round(n*100)/100:null;}
+function gasto(m){var t=0;receta(m).forEach(function(x){t+=+x.costo||0;});return t;}
+function gastoTot(){var t=0;Object.keys(D.recetas).forEach(function(m){t+=gasto(m);});return t;}
+function diaTrat(){return Math.round((fdate(hoyK())-fdate(INICIO))/864e5)+1;}
 
 function vHoy(){var k=S.dia,x=D.dias[k]||{peso:null,tomas:{}},r=receta(mkey(k)),h='';
- h+='<div class="dia"><button data-a="ant">◀</button><div>'+(k===hoyK()?'Hoy · ':'')+nomDia(k)+(k!==hoyK()?'<small>Estás capturando un día anterior</small>':'')+'</div><button data-a="sig"'+(k>=hoyK()?' disabled':'')+'>▶</button></div>';
+ h+='<div class="dia"><button data-a="ant"'+(k<=INICIO?' disabled':'')+'>◀</button><div>'+(k===hoyK()?'Hoy · ':'')+nomDia(k)+(k!==hoyK()?'<small>Estás capturando un día anterior</small>':'')+'</div><button data-a="sig"'+(k>=hoyK()?' disabled':'')+'>▶</button></div>';
  h+='<div class="card"><h2>Mi peso</h2><div class="sub">Pésate en la mañana, antes de desayunar.</div><div class="peso"><input id="peso" inputmode="decimal" placeholder="0.0" value="'+(x.peso!=null?kg(x.peso):'')+'"><span>kg</span><button class="btn" data-a="peso">Guardar</button></div>'+(S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+'</div>';
  h+='<div class="card"><h2>Mi medicamento</h2>';
  if(!r.length)h+='<div class="vacio">Todavía no capturas la receta de '+nomMes(mkey(k))+'.</div><button class="btn w sec" data-a="irreceta">Capturar receta</button>';
@@ -125,10 +130,12 @@ function vHoy(){var k=S.dia,x=D.dias[k]||{peso:null,tomas:{}},r=receta(mkey(k)),
 function vReceta(){var m=mkey(hoyK()),r=receta(m),ant=receta(mesAnt(m)),h='';
  h+='<div class="card"><h2>Receta de '+nomMes(m)+'</h2><div class="sub">Lo que te recetó el doctor este mes.</div>';
  if(!r.length){h+='<div class="vacio">Sin medicamentos capturados.</div>';if(ant.length)h+='<button class="btn w sec" data-a="copia" style="margin-bottom:6px">Copiar la receta de '+nomMes(mesAnt(m))+'</button>';}
- r.forEach(function(x){h+='<div class="row"><div class="c"><b>'+esc(x.nombre)+'</b><span>'+esc(x.dosis||'')+' · '+x.veces+(x.veces>1?' veces':' vez')+' al día</span></div><button class="x" data-a="quita" data-id="'+x.id+'">'+(S.borra===x.id?'¿Seguro? Quitar':'Quitar')+'</button></div>';});
- h+='</div><div class="card"><h2>Agregar medicamento</h2><div class="fld"><label>Nombre</label><input id="mn" autocomplete="off" placeholder="Como viene en la receta"></div><div class="fld"><label>Dosis o indicación</label><input id="md" autocomplete="off" placeholder="Ej. 1 tableta con el desayuno"></div><div class="fld"><label>Veces al día</label><select id="mv"><option>1</option><option>2</option><option>3</option><option>4</option></select></div><button class="btn w" data-a="agrega">Agregar</button>'+(S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+'</div>';return h;}
+ r.forEach(function(x){h+='<div class="row"><div class="c"><b>'+esc(x.nombre)+'</b><span>'+esc(x.dosis||'')+' · '+x.veces+(x.veces>1?' veces':' vez')+' al día</span><span><b style="display:inline;color:var(--tx)">'+(x.costo!=null?din(x.costo)+' MXN':'Sin costo')+'</b></span></div><button class="x" style="color:var(--ac)" data-a="edita" data-id="'+x.id+'">Costo</button><button class="x" data-a="quita" data-id="'+x.id+'">'+(S.borra===x.id?'¿Seguro? Quitar':'Quitar')+'</button></div>';
+  if(S.edita===x.id)h+='<div class="peso" style="margin:0 0 12px"><input id="ec" inputmode="decimal" placeholder="0.00" style="height:50px;font-size:20px" value="'+(x.costo!=null?x.costo:'')+'"><span>MXN</span><button class="btn" style="min-height:50px" data-a="gcosto" data-id="'+x.id+'">Guardar</button></div>';});
+ if(r.length)h+='<div class="row"><div class="c"><b>Gasto del mes</b></div><b>'+din(gasto(m))+' MXN</b></div>';
+ h+='</div><div class="card"><h2>Agregar medicamento</h2><div class="fld"><label>Nombre</label><input id="mn" autocomplete="off" placeholder="Como viene en la receta"></div><div class="fld"><label>Dosis o indicación</label><input id="md" autocomplete="off" placeholder="Ej. 1 tableta con el desayuno"></div><div class="fld"><label>Costo de la medicina (pesos)</label><input id="mc" inputmode="decimal" autocomplete="off" placeholder="Lo que pagaste este mes, ej. 850"></div><div class="fld"><label>Veces al día</label><select id="mv"><option>1</option><option>2</option><option>3</option><option>4</option></select></div><button class="btn w" data-a="agrega">Agregar</button>'+(S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+'</div>';return h;}
 
-function datosMes(m){var hoy=hoyK(),a=m.split('-'),ult=(m===mkey(hoy))?fdate(hoy).getDate():new Date(+a[0],+a[1],0).getDate(),dias=[],con=0,pesos=[],ini=Object.keys(D.dias).filter(tiene).sort()[0]||hoy,d0=ini>m+'-01'?(mkey(ini)===m?fdate(ini).getDate():ult+1):1;
+function datosMes(m){var hoy=hoyK(),a=m.split('-'),ult=(m===mkey(hoy))?fdate(hoy).getDate():new Date(+a[0],+a[1],0).getDate(),dias=[],con=0,pesos=[],ini=INICIO,d0=ini>m+'-01'?(mkey(ini)===m?fdate(ini).getDate():ult+1):1;
  for(var d=d0;d<=ult;d++){var k=m+'-'+p2(d),x=D.dias[k],t=nTomas(k),si=tiene(k);if(si)con++;if(x&&x.peso!=null)pesos.push({d:d,p:x.peso});dias.push({k:k,d:d,x:x,t:t,si:si});}
  return {dias:dias,con:con,tot:dias.length,pesos:pesos,ult:ult};}
 function grafica(ps,tot){if(ps.length<2)return '';var W=320,H=110,mn=Math.min.apply(null,ps.map(function(p){return p.p;})),mx=Math.max.apply(null,ps.map(function(p){return p.p;}));if(mx-mn<1){mx+=.5;mn-=.5;}
@@ -137,15 +144,15 @@ function grafica(ps,tot){if(ps.length<2)return '';var W=320,H=110,mn=Math.min.ap
  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Peso del mes"><polyline points="'+pts+'" fill="none" stroke="#1f5fa8" stroke-width="2"/>'+c+'<text x="12" y="'+(H-4)+'" font-size="10" fill="#80909a">día 1</text><text x="'+(W-12)+'" y="'+(H-4)+'" font-size="10" fill="#80909a" text-anchor="end">día '+tot+'</text><text x="'+(W-12)+'" y="10" font-size="10" fill="#80909a" text-anchor="end">'+kg(mn)+' a '+kg(mx)+' kg</text></svg>';}
 function vHist(){var m=mkey(hoyK()),q=datosMes(m),ps=q.pesos,h='';
  var dif=ps.length>1?ps[ps.length-1].p-ps[0].p:null;
- h+='<div class="card"><h2>'+nomMes(m).replace(/^./,function(c){return c.toUpperCase();})+'</h2><div class="sub">Así vas este mes.</div><div class="kp"><div><div class="k">Días registrados</div><div class="v">'+q.con+' <small>de '+q.tot+'</small></div></div><div><div class="k">Peso</div><div class="v">'+(ps.length?kg(ps[ps.length-1].p)+' <small>kg'+(dif!=null?' ('+(dif>0?'+':'')+kg(dif)+')':'')+'</small>':'—')+'</div></div></div>'+grafica(ps,q.ult)+'</div>';
+ h+='<div class="card"><h2>'+nomMes(m).replace(/^./,function(c){return c.toUpperCase();})+'</h2><div class="sub">Inicio de tratamiento: '+nomDia(INICIO)+' · hoy es el día '+diaTrat()+'.</div><div class="kp"><div><div class="k">Días registrados</div><div class="v">'+q.con+' <small>de '+q.tot+'</small></div></div><div><div class="k">Peso</div><div class="v">'+(ps.length?kg(ps[ps.length-1].p)+' <small>kg'+(dif!=null?' ('+(dif>0?'+':'')+kg(dif)+')':'')+'</small>':'—')+'</div></div><div><div class="k">Gasto del mes</div><div class="v" style="font-size:20px">'+din(gasto(m))+' <small>MXN</small></div></div><div><div class="k">Gasto total</div><div class="v" style="font-size:20px">'+din(gastoTot())+' <small>MXN</small></div></div></div>'+grafica(ps,q.ult)+'</div>';
  h+='<div class="card"><h2>Enviar a Moisés</h2><div class="sub">Manda tu registro del mes. Hazlo cada semana.</div><button class="btn w wa" data-a="wa" style="margin-bottom:8px">Enviar por WhatsApp</button><button class="btn w sec" data-a="mail">Enviar por correo</button></div>';
  h+='<div class="card"><h2>Día por día</h2>';
  q.dias.slice().reverse().forEach(function(x){h+='<div class="h'+(x.si?'':' no')+'"><div class="d">'+DS[fdate(x.k).getDay()]+' '+x.d+'</div><div class="p">'+(x.si?(x.x.peso!=null?kg(x.x.peso)+' kg':'sin peso')+(tarde(x.k)?' · tarde':''):'sin registro')+'</div><div class="t '+(x.t.tot&&x.t.he===x.t.tot?'ok':(x.si&&x.t.tot?'mal':''))+'">'+(x.t.tot?x.t.he+'/'+x.t.tot:'')+'</div></div>';});
  h+='</div>';return h;}
 function reporte(){var m=mkey(hoyK()),q=datosMes(m),ps=q.pesos,r=receta(m),L=[];
- L.push('REGISTRO EMILIANO · '+nomMes(m));L.push('Días registrados: '+q.con+' de '+q.tot);
+ L.push('REGISTRO EMILIANO · '+nomMes(m));L.push('Inicio de tratamiento: '+nomDia(INICIO)+' (día '+diaTrat()+')');L.push('Días registrados: '+q.con+' de '+q.tot);
  if(ps.length)L.push('Peso: '+kg(ps[0].p)+(ps.length>1?' → '+kg(ps[ps.length-1].p)+' kg ('+((ps[ps.length-1].p-ps[0].p)>0?'+':'')+kg(ps[ps.length-1].p-ps[0].p)+')':' kg'));
- L.push('Receta: '+(r.length?r.map(function(x){return x.nombre+(x.dosis?' ('+x.dosis+')':'')+' '+x.veces+'/día';}).join('; '):'sin capturar'));L.push('');
+ L.push('Receta: '+(r.length?r.map(function(x){return x.nombre+(x.dosis?' ('+x.dosis+')':'')+' '+x.veces+'/día'+(x.costo!=null?' '+din(x.costo)+' MXN':' sin costo');}).join('; '):'sin capturar'));L.push('Gasto del mes: '+din(gasto(m))+' MXN · Gasto total del tratamiento: '+din(gastoTot())+' MXN');L.push('');
  q.dias.forEach(function(x){L.push(DS[fdate(x.k).getDay()]+' '+x.d+': '+(x.si?(x.x.peso!=null?kg(x.x.peso)+' kg':'sin peso')+(x.t.tot?' · med '+x.t.he+'/'+x.t.tot:'')+(tarde(x.k)?' · capturado tarde':''):'sin registro'));});
  return L.join('\n');}
 
@@ -154,17 +161,19 @@ function render(){var b=document.querySelectorAll('.tabs button');for(var i=0;i<
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
  if(t.hasAttribute('data-t')){S.tab=t.getAttribute('data-t');S.msg='';S.borra='';if(S.tab==='hoy')S.dia=hoyK();render();window.scrollTo(0,0);return;}
  var a=t.getAttribute('data-a'),id=t.getAttribute('data-id');if(!a)return;var pm=S.msg;S.msg='';
- if(a==='ant'){S.dia=mueve(S.dia,-1);}
+ if(a==='ant'){if(S.dia>INICIO)S.dia=mueve(S.dia,-1);}
  else if(a==='sig'){if(S.dia<hoyK())S.dia=mueve(S.dia,1);}
  else if(a==='peso'){var v=parseFloat(String(document.getElementById('peso').value).replace(',','.'));if(!(v>=30&&v<=300)){S.msg='Escribe tu peso en kilos, por ejemplo 98.5';}else{reg(S.dia).peso=Math.round(v*10)/10;S.msg=guardar()?'✓ Peso guardado: '+kg(v)+' kg':'No se pudo guardar en este teléfono';}}
  else if(a==='toma'){var x=reg(S.dia),i=+t.getAttribute('data-i');if(!x.tomas[id])x.tomas[id]=[];x.tomas[id][i]=x.tomas[id][i]?0:new Date().toISOString();if(!guardar())S.msg='No se pudo guardar en este teléfono';}
  else if(a==='irreceta'){S.tab='receta';}
- else if(a==='copia'){var m=mkey(hoyK());D.recetas[m]=receta(mesAnt(m)).map(function(x){return {id:x.id,nombre:x.nombre,dosis:x.dosis,veces:x.veces};});guardar();S.msg='✓ Receta copiada. Cambia lo que el doctor haya modificado.';}
- else if(a==='agrega'){var n=document.getElementById('mn').value.trim(),d=document.getElementById('md').value.trim(),vv=+document.getElementById('mv').value||1;if(!n){S.msg='Escribe el nombre del medicamento';}else{var mm=mkey(hoyK());if(!D.recetas[mm])D.recetas[mm]=[];D.recetas[mm].push({id:'m'+Date.now().toString(36),nombre:n,dosis:d,veces:vv});S.msg=guardar()?'✓ Agregado: '+n:'No se pudo guardar en este teléfono';}}
+ else if(a==='copia'){var m=mkey(hoyK());D.recetas[m]=receta(mesAnt(m)).map(function(x){return {id:x.id,nombre:x.nombre,dosis:x.dosis,veces:x.veces,costo:null};});guardar();S.msg='✓ Receta copiada. Cambia lo que el doctor haya modificado y pon el costo de este mes.';}
+ else if(a==='agrega'){var n=document.getElementById('mn').value.trim(),d=document.getElementById('md').value.trim(),vv=+document.getElementById('mv').value||1;if(!n){S.msg='Escribe el nombre del medicamento';}else{var mm=mkey(hoyK());if(!D.recetas[mm])D.recetas[mm]=[];D.recetas[mm].push({id:'m'+Date.now().toString(36),nombre:n,dosis:d,veces:vv,costo:num(document.getElementById('mc').value)});S.msg=guardar()?'✓ Agregado: '+n:'No se pudo guardar en este teléfono';}}
+ else if(a==='edita'){S.edita=S.edita===id?'':id;S.borra='';render();return;}
+ else if(a==='gcosto'){var c=num(document.getElementById('ec').value),m3=mkey(hoyK());receta(m3).forEach(function(x){if(x.id===id)x.costo=c;});S.edita='';if(!guardar())S.msg='No se pudo guardar en este teléfono';}
  else if(a==='quita'){if(S.borra!==id){S.borra=id;S.msg=pm;render();return;}var m2=mkey(hoyK());D.recetas[m2]=receta(m2).filter(function(x){return x.id!==id;});guardar();}
  else if(a==='wa'){location.href='https://wa.me/?text='+encodeURIComponent(reporte());return;}
  else if(a==='mail'){location.href='mailto:moises.pena@dimaco-mx.com?subject='+encodeURIComponent('Registro Emiliano · '+nomMes(mkey(hoyK())))+'&body='+encodeURIComponent(reporte());return;}
- S.borra='';render();});
+ S.borra='';S.edita='';render();});
 function checarVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===VER)return;var k='emi_reload_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.reload();}).catch(function(){});}
 document.getElementById('ver').textContent='Versión '+VER;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
