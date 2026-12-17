@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi registro">
+<meta name="theme-color" content="#f3f5f7">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<title>Mi registro</title>
+<style>
+:root{--bg:#f3f5f7;--panel:#fff;--line:#d9e0e5;--tx:#15212a;--tx2:#52616a;--tx3:#80909a;--ac:#1f5fa8;--ac-s:#e3edf8;--ok:#1a7f37;--ok-s:#e3f4e8;--bad:#b42318;--bad-s:#fdecea;--warn:#9a6700;--warn-s:#fff4d6;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+#app{max-width:560px;margin:0 auto;padding:calc(10px + var(--safe-t)) 16px calc(28px + var(--safe-b))}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.logos{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px;flex:none}
+.logos img{height:34px;width:auto;display:block}
+.hdr h1{font-size:20px;margin:0;line-height:1.1}
+.hdr p{margin:2px 0 0;font-size:12px;color:var(--tx2)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.tabs button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px;color:var(--tx2)}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 4px}
+.sub{font-size:13px;color:var(--tx2);margin-bottom:10px}
+.dia{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dia button{flex:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800}
+.dia button:disabled{opacity:.3}
+.dia div{flex:1;text-align:center;font-weight:800;font-size:17px}
+.dia small{display:block;font-weight:600;font-size:12px;color:var(--warn)}
+.peso{display:flex;gap:8px;align-items:stretch}
+.peso input{flex:1;min-width:0;height:60px;border:2px solid var(--line);border-radius:12px;font-size:28px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;background:#fff}
+.peso input:focus{outline:0;border-color:var(--ac)}
+.peso span{align-self:center;font-weight:700;color:var(--tx2)}
+.btn{min-height:56px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-size:17px;font-weight:800;padding:0 18px}
+.btn.w{width:100%}
+.btn.sec{background:#fff;color:var(--ac);border:2px solid var(--ac)}
+.btn.wa{background:#1a7f37}
+.okm{margin-top:8px;font-size:14px;font-weight:700;color:var(--ok)}
+.med{border-top:1px solid var(--line);padding:12px 0}
+.med:first-of-type{border-top:0}
+.med b{display:block;font-size:16px}
+.med span{display:block;font-size:13px;color:var(--tx2);margin-bottom:8px}
+.tomas{display:flex;gap:8px;flex-wrap:wrap}
+.tomas button{flex:1;min-width:92px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--tx2)}
+.tomas button.si{background:var(--ok-s);border-color:var(--ok);color:var(--ok)}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:13px;font-weight:700;color:var(--tx2);margin-bottom:4px}
+.fld input,.fld select{width:100%;height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:#fff}
+.row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
+.row:first-of-type{border-top:0}
+.row .c{flex:1;min-width:0}
+.row .c b{display:block;font-size:15px}
+.row .c span{display:block;font-size:13px;color:var(--tx2)}
+.row .x{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 10px;font-size:13px;font-weight:700;color:var(--bad)}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kp div{background:var(--bg);border-radius:12px;padding:10px}
+.kp .k{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);font-weight:700}
+.kp .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.kp .v small{font-size:13px;font-weight:700;color:var(--tx2)}
+.h{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-size:14px}
+.h .d{min-width:64px;font-weight:700;text-transform:capitalize}
+.h .p{flex:1;font-variant-numeric:tabular-nums}
+.h .t{font-weight:700}
+.h.no{color:var(--tx3)}
+.h .ok{color:var(--ok)}.h .mal{color:var(--bad)}
+.nota{font-size:12px;color:var(--tx3);text-align:center;line-height:1.4;margin-top:4px}
+.vacio{font-size:14px;color:var(--tx2);padding:6px 0 12px}
+svg{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="hdr">
+  <div class="logos"><img src="logo-dimaco.png" alt="DIMACO"><img src="logo-mg.png" alt="Marca Guanajuato Internacional"></div>
+  <div><h1>Mi registro</h1><p>Emiliano · peso y medicamento</p></div>
+ </div>
+ <div class="tabs">
+  <button data-t="hoy">Hoy</button><button data-t="receta">Receta</button><button data-t="hist">Historial</button>
+ </div>
+ <div id="v"></div>
+ <p class="nota">Tu registro se guarda solo en este teléfono.<br>Moisés lo ve cuando tú se lo envías desde Historial.<br><span id="ver"></span></p>
+</div>
+<script>
+var VER='1 · 16-dic-2026',KEY='dimaco_emiliano_v1';
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DS=['dom','lun','mar','mié','jue','vie','sáb'];
+var D={recetas:{},dias:{}};
+try{var g=JSON.parse(localStorage.getItem(KEY)||'null');if(g&&g.recetas&&g.dias)D=g;}catch(e){}
+var S={tab:'hoy',dia:fkey(new Date()),msg:'',borra:''};
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(D));return true;}catch(e){return false;}}
+function p2(n){return (n<10?'0':'')+n;}
+function fkey(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function fdate(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+function mkey(k){return k.slice(0,7);}
+function hoyK(){return fkey(new Date());}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function mueve(k,n){var d=fdate(k);d.setDate(d.getDate()+n);return fkey(d);}
+function nomDia(k){var d=fdate(k);return DS[d.getDay()]+' '+d.getDate()+' de '+MES[d.getMonth()];}
+function nomMes(m){var a=m.split('-');return MES[+a[1]-1]+' '+a[0];}
+function receta(m){return D.recetas[m]||[];}
+function mesAnt(m){var a=m.split('-'),d=new Date(+a[0],+a[1]-2,1);return d.getFullYear()+'-'+p2(d.getMonth()+1);}
+function reg(k){if(!D.dias[k])D.dias[k]={peso:null,tomas:{},cap:new Date().toISOString()};return D.dias[k];}
+function nTomas(k){var r=receta(mkey(k)),x=D.dias[k],tot=0,he=0;r.forEach(function(m){tot+=m.veces;var t=x&&x.tomas[m.id]||[];for(var i=0;i<m.veces;i++)if(t[i])he++;});return {tot:tot,he:he};}
+function tiene(k){var x=D.dias[k];if(!x)return false;return x.peso!=null||nTomas(k).he>0||Object.keys(x.tomas||{}).some(function(i){return (x.tomas[i]||[]).some(Boolean);});}
+function tarde(k){var x=D.dias[k];return !!(x&&x.cap&&fkey(new Date(x.cap))!==k);}
+function kg(n){return (Math.round(n*10)/10).toFixed(1);}
+
+function vHoy(){var k=S.dia,x=D.dias[k]||{peso:null,tomas:{}},r=receta(mkey(k)),h='';
+ h+='<div class="dia"><button data-a="ant">◀</button><div>'+(k===hoyK()?'Hoy · ':'')+nomDia(k)+(k!==hoyK()?'<small>Estás capturando un día anterior</small>':'')+'</div><button data-a="sig"'+(k>=hoyK()?' disabled':'')+'>▶</button></div>';
+ h+='<div class="card"><h2>Mi peso</h2><div class="sub">Pésate en la mañana, antes de desayunar.</div><div class="peso"><input id="peso" inputmode="decimal" placeholder="0.0" value="'+(x.peso!=null?kg(x.peso):'')+'"><span>kg</span><button class="btn" data-a="peso">Guardar</button></div>'+(S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+'</div>';
+ h+='<div class="card"><h2>Mi medicamento</h2>';
+ if(!r.length)h+='<div class="vacio">Todavía no capturas la receta de '+nomMes(mkey(k))+'.</div><button class="btn w sec" data-a="irreceta">Capturar receta</button>';
+ else{h+='<div class="sub">Toca cada toma cuando ya te la tomaste.</div>';
+  r.forEach(function(m){var t=x.tomas[m.id]||[];h+='<div class="med"><b>'+esc(m.nombre)+'</b><span>'+esc(m.dosis||'')+'</span><div class="tomas">';
+   for(var i=0;i<m.veces;i++)h+='<button data-a="toma" data-id="'+m.id+'" data-i="'+i+'" class="'+(t[i]?'si':'')+'">'+(t[i]?'✓ Tomado':(m.veces>1?'Toma '+(i+1):'Tomar'))+'</button>';
+   h+='</div></div>';});}
+ h+='</div>';return h;}
+
+function vReceta(){var m=mkey(hoyK()),r=receta(m),ant=receta(mesAnt(m)),h='';
+ h+='<div class="card"><h2>Receta de '+nomMes(m)+'</h2><div class="sub">Lo que te recetó el doctor este mes.</div>';
+ if(!r.length){h+='<div class="vacio">Sin medicamentos capturados.</div>';if(ant.length)h+='<button class="btn w sec" data-a="copia" style="margin-bottom:6px">Copiar la receta de '+nomMes(mesAnt(m))+'</button>';}
+ r.forEach(function(x){h+='<div class="row"><div class="c"><b>'+esc(x.nombre)+'</b><span>'+esc(x.dosis||'')+' · '+x.veces+(x.veces>1?' veces':' vez')+' al día</span></div><button class="x" data-a="quita" data-id="'+x.id+'">'+(S.borra===x.id?'¿Seguro? Quitar':'Quitar')+'</button></div>';});
+ h+='</div><div class="card"><h2>Agregar medicamento</h2><div class="fld"><label>Nombre</label><input id="mn" autocomplete="off" placeholder="Como viene en la receta"></div><div class="fld"><label>Dosis o indicación</label><input id="md" autocomplete="off" placeholder="Ej. 1 tableta con el desayuno"></div><div class="fld"><label>Veces al día</label><select id="mv"><option>1</option><option>2</option><option>3</option><option>4</option></select></div><button class="btn w" data-a="agrega">Agregar</button>'+(S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+'</div>';return h;}
+
+function datosMes(m){var hoy=hoyK(),a=m.split('-'),ult=(m===mkey(hoy))?fdate(hoy).getDate():new Date(+a[0],+a[1],0).getDate(),dias=[],con=0,pesos=[],ini=Object.keys(D.dias).filter(tiene).sort()[0]||hoy,d0=ini>m+'-01'?(mkey(ini)===m?fdate(ini).getDate():ult+1):1;
+ for(var d=d0;d<=ult;d++){var k=m+'-'+p2(d),x=D.dias[k],t=nTomas(k),si=tiene(k);if(si)con++;if(x&&x.peso!=null)pesos.push({d:d,p:x.peso});dias.push({k:k,d:d,x:x,t:t,si:si});}
+ return {dias:dias,con:con,tot:dias.length,pesos:pesos,ult:ult};}
+function grafica(ps,tot){if(ps.length<2)return '';var W=320,H=110,mn=Math.min.apply(null,ps.map(function(p){return p.p;})),mx=Math.max.apply(null,ps.map(function(p){return p.p;}));if(mx-mn<1){mx+=.5;mn-=.5;}
+ function X(d){return 12+(d-1)/Math.max(1,tot-1)*(W-24);}function Y(p){return 14+(mx-p)/(mx-mn)*(H-34);}
+ var pts=ps.map(function(p){return X(p.d).toFixed(1)+','+Y(p.p).toFixed(1);}).join(' '),c=ps.map(function(p){return '<circle cx="'+X(p.d).toFixed(1)+'" cy="'+Y(p.p).toFixed(1)+'" r="3" fill="#1f5fa8"/>';}).join('');
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Peso del mes"><polyline points="'+pts+'" fill="none" stroke="#1f5fa8" stroke-width="2"/>'+c+'<text x="12" y="'+(H-4)+'" font-size="10" fill="#80909a">día 1</text><text x="'+(W-12)+'" y="'+(H-4)+'" font-size="10" fill="#80909a" text-anchor="end">día '+tot+'</text><text x="'+(W-12)+'" y="10" font-size="10" fill="#80909a" text-anchor="end">'+kg(mn)+' a '+kg(mx)+' kg</text></svg>';}
+function vHist(){var m=mkey(hoyK()),q=datosMes(m),ps=q.pesos,h='';
+ var dif=ps.length>1?ps[ps.length-1].p-ps[0].p:null;
+ h+='<div class="card"><h2>'+nomMes(m).replace(/^./,function(c){return c.toUpperCase();})+'</h2><div class="sub">Así vas este mes.</div><div class="kp"><div><div class="k">Días registrados</div><div class="v">'+q.con+' <small>de '+q.tot+'</small></div></div><div><div class="k">Peso</div><div class="v">'+(ps.length?kg(ps[ps.length-1].p)+' <small>kg'+(dif!=null?' ('+(dif>0?'+':'')+kg(dif)+')':'')+'</small>':'—')+'</div></div></div>'+grafica(ps,q.ult)+'</div>';
+ h+='<div class="card"><h2>Enviar a Moisés</h2><div class="sub">Manda tu registro del mes. Hazlo cada semana.</div><button class="btn w wa" data-a="wa" style="margin-bottom:8px">Enviar por WhatsApp</button><button class="btn w sec" data-a="mail">Enviar por correo</button></div>';
+ h+='<div class="card"><h2>Día por día</h2>';
+ q.dias.slice().reverse().forEach(function(x){h+='<div class="h'+(x.si?'':' no')+'"><div class="d">'+DS[fdate(x.k).getDay()]+' '+x.d+'</div><div class="p">'+(x.si?(x.x.peso!=null?kg(x.x.peso)+' kg':'sin peso')+(tarde(x.k)?' · tarde':''):'sin registro')+'</div><div class="t '+(x.t.tot&&x.t.he===x.t.tot?'ok':(x.si&&x.t.tot?'mal':''))+'">'+(x.t.tot?x.t.he+'/'+x.t.tot:'')+'</div></div>';});
+ h+='</div>';return h;}
+function reporte(){var m=mkey(hoyK()),q=datosMes(m),ps=q.pesos,r=receta(m),L=[];
+ L.push('REGISTRO EMILIANO · '+nomMes(m));L.push('Días registrados: '+q.con+' de '+q.tot);
+ if(ps.length)L.push('Peso: '+kg(ps[0].p)+(ps.length>1?' → '+kg(ps[ps.length-1].p)+' kg ('+((ps[ps.length-1].p-ps[0].p)>0?'+':'')+kg(ps[ps.length-1].p-ps[0].p)+')':' kg'));
+ L.push('Receta: '+(r.length?r.map(function(x){return x.nombre+(x.dosis?' ('+x.dosis+')':'')+' '+x.veces+'/día';}).join('; '):'sin capturar'));L.push('');
+ q.dias.forEach(function(x){L.push(DS[fdate(x.k).getDay()]+' '+x.d+': '+(x.si?(x.x.peso!=null?kg(x.x.peso)+' kg':'sin peso')+(x.t.tot?' · med '+x.t.he+'/'+x.t.tot:'')+(tarde(x.k)?' · capturado tarde':''):'sin registro'));});
+ return L.join('\n');}
+
+function render(){var b=document.querySelectorAll('.tabs button');for(var i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-t')===S.tab?'on':'';
+ document.getElementById('v').innerHTML=S.tab==='hoy'?vHoy():S.tab==='receta'?vReceta():vHist();}
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+ if(t.hasAttribute('data-t')){S.tab=t.getAttribute('data-t');S.msg='';S.borra='';if(S.tab==='hoy')S.dia=hoyK();render();window.scrollTo(0,0);return;}
+ var a=t.getAttribute('data-a'),id=t.getAttribute('data-id');if(!a)return;var pm=S.msg;S.msg='';
+ if(a==='ant'){S.dia=mueve(S.dia,-1);}
+ else if(a==='sig'){if(S.dia<hoyK())S.dia=mueve(S.dia,1);}
+ else if(a==='peso'){var v=parseFloat(String(document.getElementById('peso').value).replace(',','.'));if(!(v>=30&&v<=300)){S.msg='Escribe tu peso en kilos, por ejemplo 98.5';}else{reg(S.dia).peso=Math.round(v*10)/10;S.msg=guardar()?'✓ Peso guardado: '+kg(v)+' kg':'No se pudo guardar en este teléfono';}}
+ else if(a==='toma'){var x=reg(S.dia),i=+t.getAttribute('data-i');if(!x.tomas[id])x.tomas[id]=[];x.tomas[id][i]=x.tomas[id][i]?0:new Date().toISOString();if(!guardar())S.msg='No se pudo guardar en este teléfono';}
+ else if(a==='irreceta'){S.tab='receta';}
+ else if(a==='copia'){var m=mkey(hoyK());D.recetas[m]=receta(mesAnt(m)).map(function(x){return {id:x.id,nombre:x.nombre,dosis:x.dosis,veces:x.veces};});guardar();S.msg='✓ Receta copiada. Cambia lo que el doctor haya modificado.';}
+ else if(a==='agrega'){var n=document.getElementById('mn').value.trim(),d=document.getElementById('md').value.trim(),vv=+document.getElementById('mv').value||1;if(!n){S.msg='Escribe el nombre del medicamento';}else{var mm=mkey(hoyK());if(!D.recetas[mm])D.recetas[mm]=[];D.recetas[mm].push({id:'m'+Date.now().toString(36),nombre:n,dosis:d,veces:vv});S.msg=guardar()?'✓ Agregado: '+n:'No se pudo guardar en este teléfono';}}
+ else if(a==='quita'){if(S.borra!==id){S.borra=id;S.msg=pm;render();return;}var m2=mkey(hoyK());D.recetas[m2]=receta(m2).filter(function(x){return x.id!==id;});guardar();}
+ else if(a==='wa'){location.href='https://wa.me/?text='+encodeURIComponent(reporte());return;}
+ else if(a==='mail'){location.href='mailto:moises.pena@dimaco-mx.com?subject='+encodeURIComponent('Registro Emiliano · '+nomMes(mkey(hoyK())))+'&body='+encodeURIComponent(reporte());return;}
+ S.borra='';render();});
+function checarVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===VER)return;var k='emi_reload_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.reload();}).catch(function(){});}
+document.getElementById('ver').textContent='Versión '+VER;
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+render();checarVersion();
+document.addEventListener('visibilitychange',function(){if(!document.hidden){checarVersion();if(S.tab==='hoy'&&S.dia!==hoyK()&&!document.getElementById('peso').value){S.dia=hoyK();render();}}});
+</script>
+</body>
+</html>
