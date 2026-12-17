@@ -59,6 +59,8 @@ var PROY=(Q.get('p')||'').toUpperCase()==='2639LP'?'2639LP':'2636LP',VW=PROY==='
 var RACKS=417;
 /* LOTE16DIC (Moy): el lote de la VW38 sale de la MO que abre la estación (?l=3 = MO 2639 / LP / 3); sin l, el lote vigente */
 var LOTEVW=parseInt(Q.get('l'),10)||3;
+/* LOTE17DIC (Moy): el lote 4 se adelanta en la sierra 1 mientras el 3 sigue; el aviso verde solo da por terminados los lotes antes del vigente */
+var LOTEVIG=3;
 /* META300 (Moy, 16-dic-2026): meta de corte y armado = 300 racks sin mover la MO (sigue en 417). Se emparejan los pasos a 300 antes de comprar más material. */
 var META=300,RACKS_MO=RACKS;
 var P={clave:'2636LP',titulo:'2636 / 1 / 1 · Low Profile D2UC',racks:META};
@@ -209,7 +211,7 @@ function render(){
  if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  /* LOTE15DIC (Moisés): que se lea de qué lote son los conteos; el lote 1 (racks 1 al 11) ya se terminó */
- if(VW&&LOTEVW>1){var lts=[];for(var li=1;li<LOTEVW;li++)lts.push(li);h+='<div class="res" style="border:2px solid #3ecf6e"><div class="t" style="color:#3ecf6e">✓ Lote'+(lts.length>1?'s ':' ')+(lts.length>1?lts.slice(0,-1).join(', ')+' y '+lts[lts.length-1]:lts[0])+' (racks 1 al '+((LOTEVW-1)*11)+') terminado'+(lts.length>1?'s':'')+'</div><div class="s">Aquí abajo cuentas el <b>lote '+LOTEVW+' · racks '+((LOTEVW-1)*11+1)+' al '+(LOTEVW*11)+'</b> (MO '+P.mo+'), que empieza en 0.</div></div>';}
+ if(VW&&LOTEVW>1){var lts=[];for(var li=1;li<Math.min(LOTEVW,LOTEVIG);li++)lts.push(li);if(LOTEVW>LOTEVIG)h+='<div class="res" style="border:2px solid #f5b942"><div class="t" style="color:#f5b942">Lote '+LOTEVW+' adelantado</div><div class="s">El lote '+LOTEVIG+' sigue en proceso. Aquí cuentas solo el <b>lote '+LOTEVW+' · racks '+((LOTEVW-1)*11+1)+' al '+(LOTEVW*11)+'</b> (MO '+P.mo+').</div></div>';if(lts.length)h+='<div class="res" style="border:2px solid #3ecf6e"><div class="t" style="color:#3ecf6e">✓ Lote'+(lts.length>1?'s ':' ')+(lts.length>1?lts.slice(0,-1).join(', ')+' y '+lts[lts.length-1]:lts[0])+' (racks 1 al '+((LOTEVW-1)*11)+') terminado'+(lts.length>1?'s':'')+'</div><div class="s">Aquí abajo cuentas el <b>lote '+LOTEVW+' · racks '+((LOTEVW-1)*11+1)+' al '+(LOTEVW*11)+'</b> (MO '+P.mo+'), que empieza en 0.</div></div>';}
  var J=juegos(),fr=freno(),tot=0,hec=0;ITEMS.filter(lp).forEach(function(x){tot+=total(x);hec+=Math.min(listo(x),total(x));});
  /* ANTICIPA15DIC (Moisés): avisar a Habilitado antes de que Armado se quede sin juegos (amarillo 5 o menos, rojo con sonido 2 o menos) */
  if(EST==='habilitado'){var ARx=c('LP','Armado'),mg=Math.max(0,J-ARx),niv=(ARx>0&&J<P.racks&&mg<=5)?(mg<=2?'rojo':'amarillo'):'';
