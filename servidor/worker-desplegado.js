@@ -318,7 +318,7 @@ export default {
 const MAQ = {
   sierra2: { nombre: 'Sierra 2', material: 'HSS 8" x 3" (0.125")', largo: 480, corte: 0.0625, holgura: 0.0625, paso: 'Sierra',   // HOLG16DIC (Moisés): cada pieza se corta 1/16" menos (holgura para soldar); disco de sierra cinta 1/16"
     ots: {
-      '2636LP': { ot: '2636 / 1', proy: 'D2UC', cli: 'OpMobility', desc: 'Front Lower Fascia', plan: 417,
+      '2636LP': { ot: '2636 / 1', proy: 'D2UC', cli: 'OpMobility', desc: 'Front Lower Fascia', plan: 300,   // META300 (Moy, 17-dic-2026): la Sierra 2 corta a 300 LP; la MO sigue en 417
         cortes: [
           { med: 88, nom: 'Larguero', items: [['1', 1], ['1B', 1]] },
           { med: 32, nom: 'Travesaño', items: [['3', 2]] },
