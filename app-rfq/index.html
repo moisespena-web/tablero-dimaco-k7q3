@@ -153,8 +153,8 @@ input[type=number]{font-variant-numeric:tabular-nums}
 
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-const APPVER='v50';
-const APPFECHA='2-dic-2026 21:50';
+const APPVER='v51';
+const APPFECHA='17-dic-2026 20:00';
 // Lo cancelado ya no se muestra en ninguna vista (sigue guardado en el servidor)
 function sinCanc(rs){ return (rs||[]).map(r=>({...r,lines:(r.lines||[]).map((l,i)=>({...l,_i:i})).filter(l=>l.est!=='cancelado')})).filter(r=>r.lines.length); }
 document.addEventListener('DOMContentLoaded',()=>{ const b=document.getElementById('ver'); if(b){ b.textContent='Versión '+APPVER+' · revisada '+APPFECHA+' · toca para actualizar'; b.onclick=()=>location.replace(location.pathname+'?v='+Date.now()); } });
@@ -166,7 +166,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <div id="app">
   <div class="hdr">
     <div class="logos"><img alt="DIMACO" src="logo-dimaco.png"></div>
-    <div><h1>Estación RFQ</h1><p>Insumos y materiales · DIMACO</p><button type="button" id="ver" class="lk" style="padding:2px 0;font-size:11px" title="Toca para recargar la última versión"></button></div>
+    <div><h1>Estación RFQ</h1><p>Insumos y materiales · DIMACO</p><button type="button" id="ver" class="lk" style="padding:2px 0;font-size:11px" title="Toca para recargar la última versión"></button><div id="ultact" style="font-size:11px;font-weight:700;margin-top:2px"></div></div>
     <img class="mg" alt="Marca Guanajuato Internacional" src="logo-mg.png">
   </div>
   <div id="quien"></div>
@@ -252,7 +252,7 @@ async function entrar(){
     const yo = await api('/yo'); YO = yo.yo; TAB = TAB && tabsDe(YO.id).includes(TAB) ? TAB : tabsDe(YO.id)[0];
     try{ localStorage.setItem('rfq-pin',PIN); }catch(e){}
     const [c,d] = await Promise.all([api('/catalogo'), api('/datos')]);
-    CAT = c.catalogo; BYK = Object.fromEntries(CAT.map(x=>[x.k,x])); REQS = sinCanc(d.reqs); ALTAS = d.altas||[]; PROVS = d.provs;
+    CAT = c.catalogo; BYK = Object.fromEntries(CAT.map(x=>[x.k,x])); REQS = sinCanc(d.reqs); ALTAS = d.altas||[]; PROVS = d.provs; ULT.req=Date.now(); ULT.cat=c.katT||null; pintarUlt();
     cargando=false; render(); revisarAlertas(d.alertas);
     api('/mos').then(m=>{ MOS=m; if(TAB==='pedir') render(); }).catch(()=>{ MOS={mafesa:0,mos:[],nota:'No se pudo leer Katana'}; });
   }catch(e){ cargando=false; if(YO===null) { render(); if(e.message!=='PIN incorrecto') toast(e.message.includes('fetch')?'Sin conexión con el servidor':e.message); } }
@@ -264,8 +264,21 @@ async function refrescar(){
   if(document.hidden || (a && (a.tagName==='INPUT'||a.tagName==='SELECT'))){   // sin redibujar: solo revisa si hay alertas nuevas
     if(ALERTA_PARA.includes(YO.id)) try{ const d=await api('/datos'); revisarAlertas(d.alertas); }catch(e){}
     return; }
-  try{ const d=await api('/datos'); REQS=sinCanc(d.reqs); ALTAS=d.altas||[]; PROVS=d.provs; render(); revisarAlertas(d.alertas); }catch(e){}
+  try{ const d=await api('/datos'); REQS=sinCanc(d.reqs); ALTAS=d.altas||[]; PROVS=d.provs; ULT.req=Date.now(); pintarUlt(); render(); revisarAlertas(d.alertas); }catch(e){}
 }
+/* ULTACT 17-dic-2026 (Moisés): "Actualizado HH:MM" (hora de México). Requisiciones = última lectura buena del servidor (cada 30 s);
+   Catálogo Katana = hora del caché katmat6 (solo si el Worker manda katT). Verde ≤10 min, amarillo >10, rojo >30. */
+const ULT={req:null,cat:null};
+function hmMX(t){ const d=new Date(t-6*3600000); return d.getUTCHours()+':'+('0'+d.getUTCMinutes()).slice(-2); }
+function pintarUlt(){ const el=document.getElementById('ultact'); if(!el) return;
+  if(!YO||!ULT.req){ el.textContent=''; return; }
+  const min=Math.floor((Date.now()-ULT.req)/60000);
+  let txt='Actualizado '+hmMX(ULT.req), col='#1B7A56';
+  if(min>30){ txt='✖ '+txt+' · hace '+(min<60?min+' min':Math.floor(min/60)+' h '+(min%60)+' min'); col='#D03238'; }
+  else if(min>10){ txt='⚠ '+txt+' · hace '+min+' min'; col='#B07800'; }
+  if(ULT.cat) txt+=' · Catálogo Katana '+hmMX(ULT.cat);
+  el.textContent=txt; el.style.color=col; }
+setInterval(pintarUlt, 60000);
 setInterval(refrescar, 30000);
 document.addEventListener('visibilitychange', refrescar);
 
@@ -809,7 +822,7 @@ app.addEventListener('click',async e=>{
   if(d.add){ const c=BYK[d.add]; if(!carrito.find(x=>x.k===c.k)) carrito.push(modoReq?{k:c.k,d:c.d,qty:1,modo:modoReq}:{k:c.k,d:c.d,qty:1}); busq=''; guardarCarrito(); render(); toast('Agregado'); return; }
   if(d.nuevo){ altaForm={d:busq.trim().toUpperCase()}; busq=''; render(); const x=document.getElementById('al-u'); if(x) x.focus(); return; }
   if(b.id==='al-x'){ altaForm=null; render(); return; }
-  if(d.refkat){ b.disabled=true; b.textContent='Actualizando…'; try{ const c=await api('/catalogo?fresco=1'); CAT=c.catalogo; BYK=Object.fromEntries(CAT.map(x=>[x.k,x])); toast('Catálogo actualizado con lo último de Katana'); }catch(err){ toast('No se pudo actualizar: '+(err.message||err)); } render(); return; }
+  if(d.refkat){ b.disabled=true; b.textContent='Actualizando…'; try{ const c=await api('/catalogo?fresco=1'); CAT=c.catalogo; ULT.cat=c.katT||null; pintarUlt(); BYK=Object.fromEntries(CAT.map(x=>[x.k,x])); toast('Catálogo actualizado con lo último de Katana'); }catch(err){ toast('No se pudo actualizar: '+(err.message||err)); } render(); return; }
   if(d.apalta){ accion({tipo:'aprobarAlta',id:+d.apalta}).then(r=>{ if(r) api('/catalogo').then(c=>{ CAT=c.catalogo; BYK=Object.fromEntries(CAT.map(x=>[x.k,x])); }); }); return; }
   if(d.rechalta){ accion({tipo:'rechazarAlta',id:+d.rechalta}); return; }
   if(d.del){ carrito.splice(+d.del,1); guardarCarrito(); render(); return; }

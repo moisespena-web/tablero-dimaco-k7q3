@@ -204,9 +204,13 @@ function secItems(filtro,vacio){var h='';
  });
  if(!pasos.length)h+='<div class="otro">'+vacio+'</div>';
  return h;}
+/* ULTACT 17-dic-2026 (Moisés): "Actualizado HH:MM" (hora de México) = última lectura buena del servidor/Katana. Verde ≤10 min, amarillo >10, rojo >30. */
+function ultAct(t){if(!t)return '<span style="color:#8FA3BA">Actualizando…</span>';var d=new Date(t-6*3600000),hm=d.getUTCHours()+':'+('0'+d.getUTCMinutes()).slice(-2),min=Math.floor((Date.now()-t)/60000),hace=min<60?min+' min':Math.floor(min/60)+' h '+(min%60)+' min';
+ if(min<=10)return '<span style="color:#4FE0A6;font-weight:700">Actualizado '+hm+'</span>';
+ return '<span style="color:'+(min>30?'#FF6369':'#FFC45C')+';font-weight:700">'+(min>30?'✖':'⚠')+' Actualizado '+hm+' · hace '+hace+'</span>';}
 function render(){
  var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote '+LOTEVW:'MO madre 2636 / 1 · D2UC')+' · '+(VW?f(P.racks)+' racks':'<b>meta '+f(P.racks)+' racks</b> (MO '+f(RACKS_MO)+')')+'</small></div>'+
-  '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span>':(S.hora?'al día '+S.hora:'cargando…'))+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
+  '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span><br>':'')+ultAct(S.horaT)+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
  h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base lote '+LOTEVW]].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(o[0]==='2639LP'?'&l='+LOTEVW:'')+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
  if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
@@ -300,7 +304,7 @@ function enviar(){
 }
 function cargar(){
  fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVE),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
-  if(j.ok){S.cnt=j.cnt||{};S.err='';S.hora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});try{localStorage.setItem('dimaco_comp_ult_'+LLAVE,JSON.stringify(S.cnt));}catch(e){}}
+  if(j.ok){S.cnt=j.cnt||{};S.err='';S.hora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});S.horaT=Date.now();try{localStorage.setItem('dimaco_comp_ult_'+LLAVE,JSON.stringify(S.cnt));}catch(e){}}
   else S.err='Servidor: '+(j.error||'error');render();}).catch(function(){S.err='Sin red';render();});
  if(EST==='armado1')fetch(WORKER+'/comp?p='+encodeURIComponent(LLAVE+'Q')+'&d='+hoyMX(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.items){var q={};j.items.forEach(function(i){q[i.it+'|'+i.paso]=(q[i.it+'|'+i.paso]||0)+i.pz;});PEND.forEach(function(e){if(e.p===LLAVE+'Q')q[e.item+'|'+e.paso]=(q[e.item+'|'+e.paso]||0)+e.n;});S.qhoy=q;render();}}).catch(function(){});
  enviar();

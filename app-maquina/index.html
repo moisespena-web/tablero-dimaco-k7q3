@@ -60,7 +60,7 @@ function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'
 function fr(x){var w=Math.floor(x+1e-9),f=Math.round((x-w)*16);if(f===16){w++;f=0;}if(!f)return w+'"';var n=f,d=16;while(n%2===0){n/=2;d/=2;}return (w?w+' ':'')+n+'/'+d+'"';}
 function hm(iso){if(!iso)return '—';var d=new Date(iso);return d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});}
 function cortes(){return D&&D.asig?D.asig.cortes:[];}
-function cargar(){return fetch(SRV+'/maq?m='+M,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j.ok){D=j;ERR='';}else ERR=j.error||'Error';}).catch(function(){ERR='Sin conexión';}).then(render);}
+function cargar(){return fetch(SRV+'/maq?m='+M,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j.ok){D=j;ERR='';ULTT=Date.now();}else ERR=j.error||'Error';}).catch(function(){ERR='Sin conexión';}).then(render);}
 function post(ruta,b){return fetch(SRV+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store'}).then(function(r){return r.json();});}
 function usado(arr){var L=0,n=0;cortes().forEach(function(c){var x=arr[c.med]||0;L+=x*(c.med-(D.holgura||0));n+=x;});return {L:L+n*D.corte,n:n};}
 /* Sugerido: el arreglo que deja más parejos los juegos (sube la medida que va más atrás), luego el que menos desperdicia. */
@@ -90,7 +90,12 @@ window.A={
 };
 /* LOGO16DIC (Moisés): logo DIMACO como en las demás estaciones (se toma de la página principal) */
 var LOGO=null;fetch('../',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/id="logo"\s+src="(data:image\/[^"]+)"/)||t.match(/src="(data:image\/png;base64,[^"]+)"/);if(m){LOGO=m[1];render();}}).catch(function(){});
-function vTop(){return '<div class="top"><span class="lg0">'+(LOGO?'<img src="'+LOGO+'" alt="DIMACO">':'<span class="lt">DIMACO</span>')+'<span><b>'+E(D?D.nombre:'Máquina')+'</b>'+(OP?E(OP.n):'Estación por máquina')+'</span></span><span>'+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'</span></div>';}
+/* ULTACT 17-dic-2026 (Moisés): "Actualizado HH:MM" (hora de México) = última lectura buena del servidor/Katana. Verde ≤10 min, amarillo >10, rojo >30. */
+function ultAct(t){if(!t)return '<span style="color:#8FA3BA">Actualizando…</span>';var d=new Date(t-6*3600000),hm=d.getUTCHours()+':'+('0'+d.getUTCMinutes()).slice(-2),min=Math.floor((Date.now()-t)/60000),hace=min<60?min+' min':Math.floor(min/60)+' h '+(min%60)+' min';
+ if(min<=10)return '<span style="color:#4FE0A6;font-weight:700">Actualizado '+hm+'</span>';
+ return '<span style="color:'+(min>30?'#FF6369':'#FFC45C')+';font-weight:700">'+(min>30?'✖':'⚠')+' Actualizado '+hm+' · hace '+hace+'</span>';}
+var ULTT=0;
+function vTop(){return '<div class="top"><span class="lg0">'+(LOGO?'<img src="'+LOGO+'" alt="DIMACO">':'<span class="lt">DIMACO</span>')+'<span><b>'+E(D?D.nombre:'Máquina')+'</b>'+(OP?E(OP.n):'Estación por máquina')+'</span></span><span style="text-align:right">'+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'<br><small style="font-size:11px">'+ultAct(ULTT)+'</small></span></div>';}
 function vHd(){var a=D.asig;return '<div class="hd"><div class="o">OT '+E(a.ot)+'</div><div class="p">'+E(a.proy)+' · '+E(a.cli)+' · '+E(a.desc)+' · '+E(D.material)+'</div></div>';}
 function itemsTxt(c){return 'item'+(c.items.length>1?'s ':' ')+c.items.map(function(x){return x.it;}).join(' y ');}
 function vPend(){return PEND.length?'<div class="pend">⏳ '+PEND.length+' captura(s) por enviar…</div>':'';}
