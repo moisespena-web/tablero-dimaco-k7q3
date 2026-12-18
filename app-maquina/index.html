@@ -52,6 +52,8 @@ var SRV='https://dimaco-estaciones.moises-pena.workers.dev';
 var M=(new URLSearchParams(location.search).get('m')||'sierra2').replace(/[^a-z0-9]/g,'');
 var KOP='dimaco_maq_op_'+M,KPE='dimaco_maq_pend_'+M,TURNO=12*3600000;
 var D=null,ERR='',S={pant:'inicio',sel:null,num:'',msg:'',T:1,arr:{},enviando:false,ultimo:null};
+/* TRAMOS17DIC (Moy): Tramos juntos arranca en el último número que subió el operador */
+var KT='dimaco_maq_T_'+M;function ultT(){try{var t=parseInt(localStorage.getItem(KT),10);return t>=1&&t<=20?t:1;}catch(e){return 1;}}
 var OP=null;try{OP=JSON.parse(localStorage.getItem(KOP)||'null');}catch(e){}
 if(OP&&(!OP.t||Date.now()-OP.t>TURNO))OP=null;
 var PEND=[];try{PEND=JSON.parse(localStorage.getItem(KPE)||'[]');}catch(e){}
@@ -80,11 +82,12 @@ window.A={
   post('/maq/login',{m:M,op:S.sel,num:S.num}).then(function(j){if(j.ok){OP={k:j.op,n:j.nombre,num:S.num,t:Date.now()};guardar();S.pant='inicio';S.msg='';}else S.msg=j.error||'No se pudo';}).catch(function(){S.msg='Sin conexión';}).then(render);},
  salir:function(){OP=null;guardar();S.pant='inicio';render();},
  volver:function(){S.pant='inicio';S.ultimo=null;render();},
- tramo:function(){S.pant='tramo';S.T=1;S.arr={};S.ultimo=null;render();},
+ tramo:function(){S.pant='tramo';S.T=ultT();S.arr={};S.ultimo=null;render();},
  tj:function(d){S.T=Math.max(1,Math.min(20,S.T+d));render();},
  mas:function(med,d){S.arr[med]=Math.max(0,(S.arr[med]||0)+d);render();},
  usarSug:function(){var s=sugerido();if(s)S.arr=s;render();},
  subir:function(){var u=usado(S.arr);if(!u.n||u.L>D.largo+1e-6)return;
+  try{localStorage.setItem(KT,String(S.T));}catch(e){}
   PEND.push({m:M,op:OP.k,num:OP.num,tramos:S.T,arr:JSON.parse(JSON.stringify(S.arr)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});guardar();
   S.pant='hecho';render();enviarPend();}
 };
@@ -122,7 +125,7 @@ function render(){var h='',app=document.getElementById('app');
  if(S.pant==='tramo'){
   var cs=cortes(),u2=usado(S.arr),pasa=u2.L>D.largo+1e-6,resta=D.largo-u2.L,sg=sugerido();
   h+='<button class="back" onclick="A.volver()">‹ Avance</button>';
-  h+='<div class="m tj"><div class="nm"><b>Tramos juntos</b><small>los que montas en la sierra</small></div><div class="q"><button onclick="A.tj(-1)">−</button><i>'+S.T+'</i><button onclick="A.tj(1)">+</button></div></div>';
+  h+='<div class="m tj"><div class="nm"><b>Tramos juntos</b><small>los que montas en la sierra · la vez pasada: '+ultT()+'</small></div><div class="q"><button onclick="A.tj(-1)">−</button><i>'+S.T+'</i><button onclick="A.tj(1)">+</button></div></div>';
   if(sg){var st=cs.filter(function(c){return sg[c.med];}).map(function(c){return sg[c.med]+' de '+c.med+'"';}).join(' + ');var us=usado(sg);
    h+='<div class="sug">★ Sugerido para esta OT: <b>'+st+'</b><br>Sobran '+fr(D.largo-us.L)+' por tramo. Empareja lo que va atrás.<button onclick="A.usarSug()">Usar sugerido</button></div>';}
   h+='<div class="t">¿Qué sale de cada tramo?</div><div class="bar">';
@@ -134,7 +137,7 @@ function render(){var h='',app=document.getElementById('app');
   if(pasa)h+='<div class="al"><b>⚠️ Ese arreglo no cabe en el HSS</b>Suma '+fr(u2.L)+' y el tramo mide '+D.largo+'". Quita piezas.</div>';
   xtra.forEach(function(c){h+='<div class="warn">⚠️ <b>'+E(c.nom)+' de '+c.med+'"</b> '+(c.faltan<=0?'ya está completo para esta OT':'solo le faltan '+c.faltan)+'. Lo que sobre se guarda como EXTRA y Mario lo ve.</div>';});
   var tot=u2.n*S.T;
-  h+='<button class="go" '+(!u2.n||pasa?'disabled':'')+' onclick="A.subir()">Ya corté · subir '+(tot?tot+' pz':'')+'</button><div class="lock">🔒 Medidas fijas del plano · cada pieza se corta '+fr(D.holgura||0)+' menos · disco '+fr(D.corte)+'</div>';
+  h+='<button class="go" '+(!u2.n||pasa?'disabled':'')+' onclick="A.subir()">Ya corté '+S.T+' tramo'+(S.T>1?'s':'')+' · subir '+(tot?tot+' pz':'')+'</button><div class="lock">🔒 Medidas fijas del plano · cada pieza se corta '+fr(D.holgura||0)+' menos · disco '+fr(D.corte)+'</div>';
   app.innerHTML=h;return;}
  /* inicio */
  var a=D.asig,po=(D.dia.porOp||{})[OP.k]||{tramos:0,pz:0};
