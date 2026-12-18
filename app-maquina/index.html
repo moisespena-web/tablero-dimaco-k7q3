@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .back{background:none;color:#7fd1ff;font-size:15px;padding:6px 0}
 .t{font-size:18px;font-weight:800;margin:6px 0 8px}
 .pend{background:#3d2a00;color:#ffd166;border-radius:10px;padding:8px;font-size:13px;margin-bottom:8px;text-align:center}
+.kdm{background:#F5C400;color:#111;font-size:12px;border-radius:6px;padding:2px 6px;vertical-align:middle}.adel{background:#1f2c1a;border:2px dashed #7ee2a8;border-radius:10px;padding:9px;font-size:13px;color:#cfeedd;margin:8px 0}.go.ora{background:#c97a00}
 .lock{font-size:12px;color:#8aa0b8;text-align:center;margin-top:8px}
 </style></head><body>
 <div id="app"><div class="top"><span>DIMACO</span><span>cargando…</span></div></div>
@@ -72,7 +73,7 @@ function sugerido(){var cs=cortes();if(!cs.length)return null;var T=S.T,best=nul
   var c=cs[i];for(var x=0;;x++){var L2=L+x*(c.med-(D.holgura||0)+D.corte);if(L2>D.largo+1e-6)break;arr[c.med]=x;rec(i+1,arr,L2,n+x);}arr[c.med]=0;}
  rec(0,{},0,0);return best;}
 function enviarPend(){if(!PEND.length||S.enviando)return Promise.resolve();S.enviando=true;var b=PEND[0];
- return post('/maq/captura',b).then(function(j){if(j.ok){PEND.shift();if(j.estado)D=j.estado;S.ultimo={ok:true,sumas:j.sumas,extra:j.extra,b:b};}else{if(/no cabe|inválid|asigne|autorizado|incorrecto/i.test(j.error||'')){PEND.shift();S.ultimo={ok:false,error:j.error};if(/incorrecto|autorizado/i.test(j.error||'')){OP=null;}}else S.ultimo={ok:false,error:j.error,pend:true};}})
+ return post('/maq/captura',b).then(function(j){if(j.ok){PEND.shift();if(j.estado)D=j.estado;S.ultimo={ok:true,sumas:j.sumas,extra:j.extra,b:b};}else if(j.pasa&&!b.confirmo){PEND.shift();S.conf=b;S.cex=Object.keys(j.extra||{}).map(function(k){return {med:k,n:j.extra[k]};});S.pant='conf';cargar();}else{if(/no cabe|inválid|asigne|autorizado|incorrecto/i.test(j.error||'')){PEND.shift();S.ultimo={ok:false,error:j.error};if(/incorrecto|autorizado/i.test(j.error||'')){OP=null;}}else S.ultimo={ok:false,error:j.error,pend:true};}})
  .catch(function(){S.ultimo={ok:false,error:'Sin conexión: se guardó y se manda solo',pend:true};})
  .then(function(){S.enviando=false;guardar();render();if(PEND.length&&S.ultimo&&S.ultimo.ok)return enviarPend();});}
 window.A={
@@ -88,8 +89,12 @@ window.A={
  usarSug:function(){var s=sugerido();if(s)S.arr=s;render();},
  subir:function(){var u=usado(S.arr);if(!u.n||u.L>D.largo+1e-6)return;
   try{localStorage.setItem(KT,String(S.T));}catch(e){}
-  PEND.push({m:M,op:OP.k,num:OP.num,tramos:S.T,arr:JSON.parse(JSON.stringify(S.arr)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});guardar();
-  S.pant='hecho';render();enviarPend();}
+  var b={m:M,op:OP.k,num:OP.num,tramos:S.T,arr:JSON.parse(JSON.stringify(S.arr)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},xx=exArr(S.arr,S.T);
+  if(xx.length){S.conf=b;S.cex=xx.map(function(e){return {med:e.c.med,n:e.n};});S.pant='conf';render();return;}
+  PEND.push(b);guardar();
+  S.pant='hecho';render();enviarPend();},
+ confirmar:function(){if(!S.conf)return;S.conf.confirmo=true;PEND.push(S.conf);S.conf=null;guardar();S.pant='hecho';render();enviarPend();},
+ noConf:function(){S.conf=null;S.pant='tramo';render();}
 };
 /* LOGO16DIC (Moisés): logo DIMACO como en las demás estaciones (se toma de la página principal) */
 var LOGO=null;fetch('../',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/id="logo"\s+src="(data:image\/[^"]+)"/)||t.match(/src="(data:image\/png;base64,[^"]+)"/);if(m){LOGO=m[1];render();}}).catch(function(){});
@@ -99,7 +104,9 @@ function ultAct(t){if(!t)return '<span style="color:#8FA3BA">Actualizando…</sp
  return '<span style="color:'+(min>30?'#FF6369':'#FFC45C')+';font-weight:700">'+(min>30?'✖':'⚠')+' Actualizado '+hm+' · hace '+hace+'</span>';}
 var ULTT=0;
 function vTop(){return '<div class="top"><span class="lg0">'+(LOGO?'<img src="'+LOGO+'" alt="DIMACO">':'<span class="lt">DIMACO</span>')+'<span><b>'+E(D?D.nombre:'Máquina')+'</b>'+(OP?E(OP.n):'Estación por máquina')+'</span></span><span style="text-align:right">'+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'<br><small style="font-size:11px">'+ultAct(ULTT)+'</small></span></div>';}
-function vHd(){var a=D.asig;return '<div class="hd"><div class="o">OT '+E(a.ot)+'</div><div class="p">'+E(a.proy)+' · '+E(a.cli)+' · '+E(a.desc)+' · '+E(D.material)+'</div></div>';}
+/* META18DIC (Moisés): la meta sale de la MO en KDM (300 racks mientras no se aprueba el diseño); lo que pase de la meta se sube solo si el operador confirma y cuenta como ADELANTO */
+function vHd(){var a=D.asig;return '<div class="hd"><div class="o">'+(a.mo?'MO '+E(a.mo)+' <span class="kdm">KDM</span>':'OT '+E(a.ot))+'</div><div class="p">'+E(a.proy)+' · '+E(a.cli)+' · '+E(a.desc)+' · '+E(D.material)+(a.plan?'<br><b style="color:#fff">Meta: '+a.plan+' racks</b>'+(a.fuente==='KDM'?' <span style="color:#9fb0c6">(de KDM)</span>':''):'')+'</div></div>';}
+function exArr(arr,T){var r=[];cortes().forEach(function(c){var x=(arr[c.med]||0)*T,e=Math.max(0,x-Math.max(0,c.faltan));if(x&&e)r.push({c:c,n:e});});return r;}
 function itemsTxt(c){return 'item'+(c.items.length>1?'s ':' ')+c.items.map(function(x){return x.it;}).join(' y ');}
 function vPend(){return PEND.length?'<div class="pend">⏳ '+PEND.length+' captura(s) por enviar…</div>':'';}
 function render(){var h='',app=document.getElementById('app');
@@ -119,9 +126,13 @@ function render(){var h='',app=document.getElementById('app');
  if(S.pant==='hecho'){var u=S.ultimo;
   if(!u)h+='<div class="ok">Enviando…</div>';
   else if(u.ok){var sm=Object.keys(u.sumas||{}).map(function(k){return u.sumas[k]+' al item '+E(k);}).join(' · ');var ex=Object.keys(u.extra||{}).map(function(k){return u.extra[k]+' de '+k+'"';}).join(', ');
-   h+='<div class="ok">✓ Subido: '+u.b.tramos+' tramo(s). '+sm+'</div>'+(ex?'<div class="warn">⚠️ Quedaron como <b>EXTRA</b> (ya estaban completas): '+ex+'</div>':'');}
+   h+='<div class="ok">✓ Subido: '+u.b.tramos+' tramo(s). '+sm+'</div>'+(ex?'<div class="warn">⚠️ Se subieron como <b>ADELANTO</b> (ya estaba completa la meta): '+ex+'</div>':'');}
   else h+='<div class="'+(u.pend?'warn':'al')+'">'+E(u.error)+'</div>';
   h+='<button class="go" onclick="A.tramo()">Otro tramo</button><button class="go" style="background:#2f4560" onclick="A.volver()">Ver avance</button>';app.innerHTML=h;return;}
+ if(S.pant==='conf'&&S.conf){var cx=S.cex||[];
+  h+='<div class="md0" style="background:#1b2a3c;border:3px solid #ffb020;border-radius:16px;padding:16px;margin-top:14px"><div style="font-size:21px;font-weight:900;margin-bottom:10px">⚠️ ¿Ya cortaste estas piezas?</div><div style="font-size:15px;color:#ffe0a0;line-height:1.45">Van <b style="color:#fff">'+cx.map(function(e){return e.n+' de '+e.med+'"';}).join(', ')+'</b> arriba de la meta de '+D.asig.plan+' racks.<br><br>Si ya están cortadas, súbelas: quedan como <b style="color:#fff">ADELANTO</b>.<br>Si todavía no, regresa y quítalas.</div>'+
+   '<button class="go ora" onclick="A.confirmar()">Sí, ya las corté · subir como adelanto</button><button class="go" style="background:#2f4560" onclick="A.noConf()">No, regresar y quitarlas</button></div>';
+  app.innerHTML=h;return;}
  if(S.pant==='tramo'){
   var cs=cortes(),u2=usado(S.arr),pasa=u2.L>D.largo+1e-6,resta=D.largo-u2.L,sg=sugerido();
   h+='<button class="back" onclick="A.volver()">‹ Avance</button>';
@@ -132,12 +143,12 @@ function render(){var h='',app=document.getElementById('app');
   var acc=0;cs.forEach(function(c,i){for(var k=0;k<(S.arr[c.med]||0);k++){acc+=c.med-(D.holgura||0)+D.corte;h+='<div class="c'+i+(acc>D.largo+1e-6?' ex':'')+'" style="width:'+(100*c.med/D.largo).toFixed(2)+'%">'+(c.med>=24?c.med:'')+'</div>';}});
   h+='</div><div class="lg"><span>Usado '+fr(u2.L)+' de '+D.largo+'"</span>'+(pasa?'<b class="red">Te pasas '+fr(-resta)+'</b>':'<b class="g">'+(u2.n?'Te quedan ':'')+fr(resta)+'</b>')+'</div>';
   var xtra=[];
-  cs.forEach(function(c,i){var x=S.arr[c.med]||0,comp=c.faltan<=0,ex=x*S.T>c.faltan&&x>0;if(ex)xtra.push(c);
-   h+='<div class="m'+(ex?' xt':'')+'"><div class="chip c'+i+'">'+c.med+'"</div><div class="nm">'+E(c.nom)+'<small>'+itemsTxt(c)+(ex?' · <b class="y">EXTRA</b>':'')+'</small></div><div class="q"><button onclick="A.mas('+c.med+',-1)">−</button><i>'+x+'</i><button onclick="A.mas('+c.med+',1)">+</button></div></div>';});
+  cs.forEach(function(c,i){var x=S.arr[c.med]||0,comp=c.faltan<=0,ex=x*S.T>c.faltan&&x>0;if(ex)xtra.push(c);   // META18DIC
+   h+='<div class="m'+(ex?' xt':'')+'"><div class="chip c'+i+'">'+c.med+'"</div><div class="nm">'+E(c.nom)+'<small>'+itemsTxt(c)+(ex?' · <b class="y">ADELANTO</b>':'')+'</small></div><div class="q"><button onclick="A.mas('+c.med+',-1)">−</button><i>'+x+'</i><button onclick="A.mas('+c.med+',1)">+</button></div></div>';});
   if(pasa)h+='<div class="al"><b>⚠️ Ese arreglo no cabe en el HSS</b>Suma '+fr(u2.L)+' y el tramo mide '+D.largo+'". Quita piezas.</div>';
-  xtra.forEach(function(c){h+='<div class="warn">⚠️ <b>'+E(c.nom)+' de '+c.med+'"</b> '+(c.faltan<=0?'ya está completo para esta OT':'solo le faltan '+c.faltan)+'. Lo que sobre se guarda como EXTRA y Mario lo ve.</div>';});
+  xtra.forEach(function(c){h+='<div class="warn">⚠️ <b>'+E(c.nom)+' de '+c.med+'"</b> '+(c.faltan<=0?'ya completó la meta de '+D.asig.plan:'solo le faltan '+c.faltan)+'. Si lo cortas, lo que sobre cuenta como <b>ADELANTO</b> y se ve en KDM.<br><b>Mejor: quítalo y corta lo que va atrás.</b></div>';});
   var tot=u2.n*S.T;
-  h+='<button class="go" '+(!u2.n||pasa?'disabled':'')+' onclick="A.subir()">Ya corté '+S.T+' tramo'+(S.T>1?'s':'')+' · subir '+(tot?tot+' pz':'')+'</button><div class="lock">🔒 Medidas fijas del plano · cada pieza se corta '+fr(D.holgura||0)+' menos · disco '+fr(D.corte)+'</div>';
+  h+='<button class="go'+(xtra.length?' ora':'')+'" '+(!u2.n||pasa?'disabled':'')+' onclick="A.subir()">Ya corté '+S.T+' tramo'+(S.T>1?'s':'')+' · subir '+(tot?tot+' pz':'')+'</button><div class="lock">🔒 Medidas fijas del plano · cada pieza se corta '+fr(D.holgura||0)+' menos · disco '+fr(D.corte)+'</div>';
   app.innerHTML=h;return;}
  /* inicio */
  var a=D.asig,po=(D.dia.porOp||{})[OP.k]||{tramos:0,pz:0};
@@ -148,7 +159,9 @@ function render(){var h='',app=document.getElementById('app');
  var minJ=Infinity,atras=null;cortes().forEach(function(c){var j=c.items.reduce(function(m,x){return Math.min(m,Math.floor(x.hechas/x.q));},Infinity);if(j<minJ){minJ=j;atras=c.med;}});
  cortes().forEach(function(c,i){var st=c.faltan<=0?'<span class="r g">✓ completo · no cortes</span>':'<span class="r '+(c.med===atras?'red':'y')+'">faltan '+c.faltan+(c.med===atras?' · va atrás':'')+'</span>';
   h+='<div class="it"><span style="display:flex;align-items:center"><span class="chip c'+i+'">'+c.med+'"</span><span>'+E(c.nom)+'<small>'+itemsTxt(c)+'</small></span></span>'+st+'</div>';});
- h+='<div class="kpd"><div>Hoy tú<b>'+po.tramos+'</b>tramos</div><div>Hoy tú<b>'+po.pz+'</b>piezas</div><div>OT<b>'+a.juegos+'</b>de '+a.plan+' juegos</div></div>';
+ var adl=cortes().filter(function(c){return c.hechas>c.nec;});
+ if(adl.length)h+='<div class="adel">Adelanto arriba de la meta: '+adl.map(function(c){return '<b>'+(c.hechas-c.nec)+' '+E(c.nom).toLowerCase()+((c.hechas-c.nec)>1?'s':'')+' de '+c.med+'"</b>';}).join(', ')+'</div>';
+ h+='<div class="kpd"><div>Hoy tú<b>'+po.tramos+'</b>tramos</div><div>Hoy tú<b>'+po.pz+'</b>piezas</div><div>'+(a.mo?'MO':'OT')+'<b>'+a.juegos+'</b>de '+a.plan+' juegos</div></div>';
  h+='<button class="go" onclick="A.tramo()">Armar tramo →</button>';
  app.innerHTML=h;}
 /* GRACIAS16DIC: fanfarria y confeti una vez al día cuando entra el operador con mensaje (el teléfono solo deja sonar tras un toque) */
