@@ -192,6 +192,8 @@ var SRV_URL='https://dimaco-estaciones.moises-pena.workers.dev';
 var CONX=null;try{CONX=JSON.parse(localStorage.getItem('dimaco_@@SLUG@@_conx')||'null');}catch(e){}
 var PAUSA_KATANA=@@PAUSA@@;   /* PAUSA 8-oct-2026 (Moisés): las estaciones NO se conectan a Katana; solo capturan en la iPad (resumen). Se prende por estación en gen.py (CFG 'katana'). 13-oct-2026: Limpieza & SQA en vivo con Cynthia (prueba). */
 function enLinea(){return !PAUSA_KATANA&&!!(SRV_URL&&CONX&&CONX.codigo);}
+/* ESTMAL19DIC (Moisés, 18-dic-2026): un código de OTRA estación no conecta este teléfono (antes Doblez quedó como Taladro y sus piezas se sumaron a Fresado). */
+function estAjena(r){if(!r||!r.estacion||r.estacion===MAQ)return false;CONX=null;try{localStorage.removeItem('dimaco_@@SLUG@@_conx');}catch(e){}S.sync='off';S.modal='conx';S.cod='';S.conxMsg='✗ Ese código es de la estación '+r.estacion+', no de '+MAQ+'. Teclea el código de '+MAQ+'.';render();return true;}
 function api(met,ruta,body){return fetch(SRV_URL.replace(/\/$/,'')+ruta,{method:met,headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'})
  .then(function(r){return r.json().catch(function(){return {ok:false,error:'HTTP '+r.status};}).then(function(j){j._status=r.status;return j;});});}
 function katEv(accion,x,ms,pz){if(PAUSA_KATANA)return;var m=cur();   /* SINCON 8-oct-2026: se guarda aunque la estación no esté conectada; se manda al conectar */
@@ -233,7 +235,7 @@ function conTiempo(p,ms,dflt){return Promise.race([p,new Promise(function(r){set
 function cargarCola(){if(!enLinea())return Promise.resolve();
  return Promise.all([conTiempo(api('GET','/cola'),50000,{ok:false,error:'el servidor tardó demasiado'}),conTiempo(tvJSON().catch(function(){return null;}),8000,null),conTiempo(api('GET','/operadores').catch(function(){return null;}),8000,null)])
  .then(function(res){var c=res[0],d=res[1],ops=res[2];
-  if(!c||!c.ok){S.sync='err';S.conxMsg=(c&&c.error)||'Sin respuesta del servidor';if(!S.modal)render();return;}
+  if(c&&c.ok)S.kdm=!!c.kdm;if(!c||!c.ok){S.sync='err';S.conxMsg=(c&&c.error)||'Sin respuesta del servidor';if(!S.modal)render();return;}
   if(ops&&ops.ok&&ops.operadores&&ops.operadores.length)OPS=ops.operadores;
   var rows=(d&&d.datos&&d.datos.rows)||[],pos={};rows.forEach(function(r,i){pos[r.mo]=i;});rows.forEach(function(r){if(r.mo&&r.piezas!=null)TVPZ[r.mo]=+r.piezas;});
   var selMo=S.mos[S.sel]&&S.mos[S.sel].mo;S.mos.forEach(function(m){S.stK[m.mo]=m.st;});
@@ -277,7 +279,7 @@ function vLista(){
   '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="mono sku">'+m.sku+'</span><span style="text-align:right;white-space:nowrap"><span class="ks">@@PORHC@@ </span><b style="font-size:22px">'+fmtN(faltaPz(m))+'</b><span class="ks"> de '+fmtN(m.plan)+'</span></span></div>'+barraPz(m)+
   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><span class="st" style="'+estStyM(m)+'">'+E(estTxtM(m))+'</span>'+
   (st.status==='none'?'<span class="st" style="background:'+pv[1]+';border:1px solid '+pv[2]+';color:'+pv[3]+'">'+pv[0]+'</span>':'')+'</div></button>';}).join('')+
- '<div style="font-size:12px;color:var(--tx2);margin:6px 0 10px;line-height:1.4">'+(enLinea()?'CONECTADA A KATANA · la cola se actualiza sola.':'PILOTO · MOs de Katana al @@PIE@@. Lo capturado se guarda en este teléfono; todavía no escribe en Katana: el Ing. Moisés lo registra con el Resumen del turno.')+'</div>';}
+ '<div style="font-size:12px;color:var(--tx2);margin:6px 0 10px;line-height:1.4">'+(enLinea()?'CONECTADA A '+(S.kdm?'KDM':'KATANA')+' · Estación '+E(MAQ)+' · la cola se actualiza sola.':'PILOTO · MOs de Katana al @@PIE@@. Lo capturado se guarda en este teléfono; todavía no escribe en Katana: el Ing. Moisés lo registra con el Resumen del turno.')+'</div>';}
 function bigBtn(bg,fg,on){return 'background:'+bg+';color:'+fg+';opacity:'+(on?1:.25);}
 function vDetalle(){var m=cur()||{st:{},piezas:0,entr:0},st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st.tramoStart?trab(st):0,img=PZ[m.sku],pv=previa(m);
  var noStart=!(st.status==='none'||st.status==='pausa'),noPausa=st.status!=='prog',noFin=!(st.status==='prog'||st.status==='pausa');
@@ -433,7 +435,7 @@ var toques=[];
 A.logo=function(){var n=Date.now();toques=toques.filter(function(t){return n-t<3000;});toques.push(n);if(toques.length>=5){toques=[];S.modal='conx';S.cod='';S.conxMsg='';}};
 A.codOk=function(){if(S.cod.length<6){S.conxMsg='El código tiene al menos 6 dígitos';return;}CONX={codigo:S.cod};try{localStorage.setItem('dimaco_@@SLUG@@_conx',JSON.stringify(CONX));}catch(e){}
  S.conxMsg=SRV_URL?'Probando…':'Código guardado. El servidor todavía no está configurado en esta versión.';
- if(SRV_URL)api('GET','/estado').then(function(r){S.conxMsg=r.ok?'✓ Conectado a Katana':'✗ '+(r.error||'No autorizado');render();if(r.ok)cargarCola().then(enviarCola);}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
+ if(SRV_URL)api('GET','/estado').then(function(r){if(r.ok&&estAjena(r))return;S.kdm=!!r.kdm;S.conxMsg=r.ok?'✓ Conectado a '+(r.kdm?'KDM':'Katana')+' · Estación '+MAQ:'✗ '+(r.error||'No autorizado');render();if(r.ok)cargarCola().then(enviarCola);}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
 A.verErr=function(){S.modal='errores';};
 A.descErr=function(){S.errores=[];S.modal=null;S.sync=S.cola.length?'pend':'ok';guardar();};
 A.reErr=function(){var vuelven=(S.errores||[]).filter(function(x){return x.ev;}).map(function(x){return x.ev;});S.errores=(S.errores||[]).filter(function(x){return !x.ev;});S.cola=vuelven.concat(S.cola);S.modal=null;S.sync=S.cola.length?'pend':'ok';guardar();enviarCola();};
@@ -494,7 +496,7 @@ var WL=null;function wake(){try{if(navigator.wakeLock&&document.visibilityState=
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){wake();leerAviso();vigilar();render();}});
 document.addEventListener('click',function(){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume();}catch(e){}wake();},true);
 cargar();if(PA.ult==null){PA.ult=Date.now();guardarPA();}render();leerAviso();setInterval(leerAviso,15000);vigilar();setInterval(function(){vigilar();var p=document.querySelector('.par b');if(p)p.textContent='⛔ @@PARADA@@ · '+durTxt(paradaMs());},20000);wake();
-if(enLinea()){S.sync=S.cola.length?'pend':'off';cargarCola().then(enviarCola);}
+if(enLinea()){S.sync=S.cola.length?'pend':'off';api('GET','/estado').then(function(r){if(r&&r.ok){if(estAjena(r))return;S.kdm=!!r.kdm;}cargarCola().then(enviarCola);}).catch(function(){cargarCola().then(enviarCola);});}
 setInterval(function(){if(enLinea()&&!S.modal){cargarCola();enviarCola();}},180000);
 /* logo: el mismo del tablero de TV */
 fetch('../',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/id="logo"\s+src="(data:image\/[^"]+)"/)||t.match(/src="(data:image\/png;base64,[^"]+)"/);if(m){LOGO=m[1];render();}}).catch(function(){});
