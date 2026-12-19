@@ -155,7 +155,7 @@ S.mos.forEach(pendEnt);setTimeout(leerTV,800);setInterval(leerTV,120000);   /* T
 /* AUTORECARGA (Moisés, 12-oct-2026: "que las estaciones se recarguen junto con la TV"): cada 2 min revisa si en GitHub hay
    una versión nueva de esta estación (otro "MOs de Katana al ..."); si la hay, guarda lo capturado y recarga sola.
    Nunca recarga con una ventana abierta (captura de piezas, pausa, PIN...): espera a que se cierre. Además recarga a las 7:00, 12:00, 16:00 y 18:40 (hora de México). */
-var PIE_ACT='16-dic 19:35',T0CARGA=Date.now();
+var PIE_ACT='18-dic 19:34',T0CARGA=Date.now();
 function mxHM(){var d=new Date(Date.now()-6*3600000);return {h:d.getUTCHours(),m:d.getUTCMinutes()};}
 function recargar(){if(S.modal)return;try{guardar();}catch(e){}location.reload();}
 function revisarVersion(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
@@ -242,24 +242,14 @@ function cargarCola(){if(!enLinea())return Promise.resolve();
   lista.sort(function(a,b){if(ESPERA&&(!!a.espera)!==(!!b.espera))return a.espera?1:-1;var ia=pos[a.mo]!=null?pos[a.mo]:9999,ib=pos[b.mo]!=null?pos[b.mo]:9999;return ia-ib||(a.ent<b.ent?-1:a.ent>b.ent?1:0);});
   lista.forEach(pendEnt);if(!lista.length&&S.mos.length&&!c.mos.length){}S.mos=lista;var ni=-1;lista.forEach(function(m,i){if(m.mo===selMo)ni=i;});
   if(ni<0){S.sel=0;if(S.pantalla==='detalle'&&!S.modal)S.pantalla='lista';}else S.sel=ni;
-  S.katHora=Date.now();S.actHora=Date.now();guardarEnv();S.sync=S.cola.length?'pend':'ok';S.conxMsg='';if(!S.modal)render();guardar();})
+  S.katHora=Date.now();guardarEnv();S.sync=S.cola.length?'pend':'ok';S.conxMsg='';if(!S.modal)render();guardar();})
  .catch(function(){S.sync='err';S.conxMsg='Sin conexión';if(!S.modal)render();});}
 
 /* ================================ VISTAS ================================ */
-/* ULTACT 17-dic-2026 (Moisés): "Actualizado HH:MM" (hora de México) = última vez que la estación leyó Katana bien.
-   Verde ≤10 min · amarillo >10 min · rojo >30 min (no confiar para reportes). */
-function ultActPill(){var b='display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:7px;';
- if(!enLinea())return '<div><span style="'+b+'color:#8FA3BA;background:#121C29;border:1px solid #22344A">Sin conexión a Katana · lista fija</span></div>';
- var t=S.actHora;if(!t)return '<div><span style="'+b+'color:#8FA3BA;background:#121C29;border:1px solid #22344A">Actualizando…</span></div>';
- var d=new Date(t-6*3600000),hm=d.getUTCHours()+':'+('0'+d.getUTCMinutes()).slice(-2),min=Math.floor((Date.now()-t)/60000);
- var hace=min<60?min+' min':Math.floor(min/60)+' h '+(min%60)+' min';
- if(min<=10)return '<div><span style="'+b+'color:#7FE3BC;background:#0C3024;border:1px solid #1B7A56">Actualizado '+hm+'</span></div>';
- if(min<=30)return '<div><span style="'+b+'color:#1a1200;background:#FFC45C">⚠ Actualizado '+hm+' · hace '+hace+'</span></div>';
- return '<div><span style="'+b+'color:#fff;background:#E5484D">✖ Actualizado '+hm+' · hace '+hace+'</span></div>';}
 function vHeader(){var ef=maquinaHoy(),p=Math.min(100,Math.round(100*ef/(CAPDIA*3600000))),c=semaforo(p);
  return '<div class="hdr">'+(LOGO?'<img id="logo" '+act('logo')+' src="'+LOGO+'" alt="DIMACO">':'<div class="logoTxt" '+act('logo')+'>DIMACO</div>')+
  '<div style="flex-grow:1;min-width:0;border-left:6px solid '+MICOL+';padding-left:10px"><div style="font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Estación <span style="color:'+MICOL+'">TM-2P</span></div>'+
- '<div style="font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E(opAct())+' · <b '+((S.errores||[]).length?act('verErr')+' style="cursor:pointer;text-decoration:underline;color:':'style="color:')+syncTxt()[1]+'">'+E(syncTxt()[0])+'</b></div>'+ultActPill()+'</div>'+
+ '<div style="font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E(opAct())+' · <b '+((S.errores||[]).length?act('verErr')+' style="cursor:pointer;text-decoration:underline;color:':'style="color:')+syncTxt()[1]+'">'+E(syncTxt()[0])+'</b></div></div>'+
  '<div style="text-align:right;flex:none"><div class="mono" id="reloj" style="font-size:24px;line-height:1">'+hm(Date.now())+'</div><div style="font-size:11px;color:var(--tx2)">'+fecha()+'</div></div></div>'+
  '<div class="kpi" style="margin-top:8px;border-color:'+c[1]+';background:'+c[0]+';display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">TM-2P HOY · TIEMPO EFECTIVO</span><span><b class="mono" id="efect" style="font-size:19px;color:'+c[2]+'">'+dur(ef)+'</b> <span class="ks">de '+String(CAPDIA).replace('.',',')+' h · <b style="color:'+c[2]+'">'+p+'%</b></span></span>'+
  '<i style="position:absolute;left:0;bottom:0;height:4px;width:'+p+'%;background:'+c[1]+'"></i></div>';}
@@ -287,7 +277,7 @@ function vLista(){
   '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="mono sku">'+m.sku+'</span><span style="text-align:right;white-space:nowrap"><span class="ks">Por maquinar </span><b style="font-size:22px">'+fmtN(faltaPz(m))+'</b><span class="ks"> de '+fmtN(m.plan)+'</span></span></div>'+barraPz(m)+
   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><span class="st" style="'+estStyM(m)+'">'+E(estTxtM(m))+'</span>'+
   (st.status==='none'?'<span class="st" style="background:'+pv[1]+';border:1px solid '+pv[2]+';color:'+pv[3]+'">'+pv[0]+'</span>':'')+'</div></button>';}).join('')+
- '<div style="font-size:12px;color:var(--tx2);margin:6px 0 10px;line-height:1.4">'+(enLinea()?'CONECTADA A KATANA · la cola se actualiza sola.':'PILOTO · MOs de Katana al 16-dic 19:35. Lo capturado se guarda en este teléfono; todavía no escribe en Katana: el Ing. Moisés lo registra con el Resumen del turno.')+'</div>';}
+ '<div style="font-size:12px;color:var(--tx2);margin:6px 0 10px;line-height:1.4">'+(enLinea()?'CONECTADA A KATANA · la cola se actualiza sola.':'PILOTO · MOs de Katana al 18-dic 19:34. Lo capturado se guarda en este teléfono; todavía no escribe en Katana: el Ing. Moisés lo registra con el Resumen del turno.')+'</div>';}
 function bigBtn(bg,fg,on){return 'background:'+bg+';color:'+fg+';opacity:'+(on?1:.25);}
 function vDetalle(){var m=cur()||{st:{},piezas:0,entr:0},st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st.tramoStart?trab(st):0,img=PZ[m.sku],pv=previa(m);
  var noStart=!(st.status==='none'||st.status==='pausa'),noPausa=st.status!=='prog',noFin=!(st.status==='prog'||st.status==='pausa');
