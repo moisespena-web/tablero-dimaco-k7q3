@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +26,7 @@ jobs:
       # 20-dic-2026: los avisos ya no salen de Dropbox (aviso-*.json / racksaviso-*.json).
       # Moisés los escribe en KDM (sección Avisos, tabla kdm_avisos de D1) y aquí se copian,
       # cada 20 s, al aviso.json de la TV KDM, de la TV Racks y de cada estación.
-      - name: Avisos de KDM y calidad cada 20 s
+      - name: Avisos de KDM y calidad cada 20 s, TV KDM cada 5 min
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -35,9 +35,11 @@ jobs:
           git config user.name "Tablero DIMACO"
           git config user.email "actions@users.noreply.github.com"
 
-          # El loop dura 15 min aunque el cron sea cada 5: así, si GitHub
-          # retrasa el cron, el vigilante anterior sigue cubriendo el hueco.
-          FIN=$(( $(date +%s) + 15 * 60 ))
+          # 20-dic-2026: GitHub dispara el cron "cada 5 min" en realidad cada 2-4 horas, así que el
+          # vigilante dura 5 h 45 min (el repo es público: los minutos de Actions no cuestan). Cuando entra
+          # una corrida nueva, cancela a la anterior (concurrency), así nunca hay dos.
+          FIN=$(( $(date +%s) + 345 * 60 ))
+          ULT_KDM=0
 
           while [ "$(date +%s)" -lt "$FIN" ]; do
             CAMBIO=0
@@ -52,6 +54,27 @@ jobs:
 
             # datos.json (TV vieja de MAFESA desde Katana) se retiró el 20-dic-2026: la TV ahora es /kdm/.
 
+            # --- kdm.json (TV KDM) cada 5 min: el cron de kdm.yml casi nunca corre solo ---
+            if [ $(( $(date +%s) - ULT_KDM )) -ge 300 ]; then
+              ULT_KDM=$(date +%s)
+              if node scripts/kdm-tv.mjs >/tmp/kdm.log 2>&1; then
+                PUB=$(node -e '
+                  const fs=require("fs"),{execSync}=require("child_process");
+                  const nuevo=JSON.parse(fs.readFileSync("kdm.json","utf8"));
+                  let viejo=null;try{viejo=JSON.parse(execSync("git show HEAD:kdm.json",{stdio:["ignore","pipe","ignore"]}).toString());}catch(e){}
+                  if(!viejo){console.log("si");process.exit(0);}
+                  const sin=j=>{const d={...(j.datos||{})};delete d.stamp;return JSON.stringify(d);};
+                  if(sin(nuevo)!==sin(viejo)){console.log("si");process.exit(0);}
+                  const edad=(Date.parse(nuevo.datos.stamp)-Date.parse(viejo.datos.stamp))/60000;
+                  console.log(!(edad<25)?"si":"no");
+                ' 2>/dev/null || echo no)
+                if [ "$PUB" = "si" ]; then git add kdm.json; CAMBIO=1; else git checkout -- kdm.json 2>/dev/null || true; fi
+              else
+                echo "kdm-tv falló:"; tail -3 /tmp/kdm.log
+                git checkout -- kdm.json 2>/dev/null || true
+              fi
+            fi
+
             # --- calidad.json (8-nov-2026): copia de la Estación de Calidad, la única fuente.
             # Solo se publica si cambiaron las incidencias (el stamp solo no cuenta).
             if curl -sS --max-time 20 "https://dimaco-calidad.moises-pena.workers.dev/api/tv" -o cal.new 2>/dev/null \
@@ -62,10 +85,11 @@ jobs:
             rm -f cal.new
 
             if [ "$CAMBIO" = "1" ]; then
-              git add calidad.json aviso.json racks/aviso.json app-*/aviso.json 2>/dev/null || true
+              git add calidad.json aviso.json racks/aviso.json app-*/aviso.json kdm.json 2>/dev/null || true
               if ! git diff --cached --quiet; then
                 git commit -q -m "Tablero $(date -u '+%Y-%m-%d %H:%M') UTC"
-                git pull --rebase --autostash -q || true
+                # Si el rebase choca, se tira la vuelta: en la siguiente se vuelve a generar todo sobre lo nuevo.
+                git pull --rebase --autostash -q || { git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main; }
                 git push -q || echo "push falló, se reintenta en la siguiente vuelta"
                 echo "publicado $(date -u '+%H:%M:%S')"
               fi
