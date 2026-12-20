@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-20T12:59:22-06:00",
+  "stamp": "2026-12-20T13:16:30-06:00",
   "hoy": "2026-12-20",
   "estaciones": [
    {
@@ -795,6 +795,11 @@
     "sku": "MT-SAL-007",
     "barras": 3,
     "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-017",
+    "barras": 1,
+    "un": "tramos"
    }
   ],
   "materialDet": [
@@ -964,6 +969,17 @@
     "ots": "2643"
    },
    {
+    "sku": "MT-SCU-017",
+    "nombre": "Solera de cobre C110 1/2\" x 2\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 0.21,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 1,
+    "ots": "2648"
+   },
+   {
     "sku": "MT-SAL-003",
     "nombre": "Solera de aluminio 6061 1/4\" x 1\"",
     "fam": "Solera de aluminio",
@@ -1039,17 +1055,6 @@
     "pedido": 0,
     "falta": 0,
     "ots": "2649"
-   },
-   {
-    "sku": "AC-SOL-022",
-    "nombre": "Solera 1/2\" x 2\"",
-    "fam": "Solera",
-    "un": "pz",
-    "req": 0.13,
-    "stock": 2,
-    "pedido": 0,
-    "falta": 0,
-    "ots": "2648"
    }
   ],
   "materialNota": "",
