@@ -1045,9 +1045,9 @@ setEst(window.__DATOS__);render(window.__DATOS__);
       if(!avisoPropio&&j&&j.aviso)aviso(j.aviso);            // kdm.json no trae aviso: el aviso sale de aviso.json                      // respaldo: solo mientras el aviso propio no responda
     });
   }
-  /* --- el aviso se relee cada 15 s (buzón primero, luego aviso.json de GitHub) --- */
+  /* --- el aviso se relee cada 15 s (20-dic-2026: sale de KDM, sección Avisos, vía aviso.json) --- */
   function cargarAviso(){
-    pedir([BUZON+"/tablero/aviso","../aviso.json",RAWG+"aviso.json"],function(a){avisoPropio=true;aviso(a);});
+    pedir(["../aviso.json",RAWG+"aviso.json"],function(a){avisoPropio=true;aviso(a);});
   }
   cargarAviso();setInterval(cargarAviso,15000);              // el aviso, cada 15 s
   /* 14-oct-2026: calidad.json (Tablero de Calidad MAFESA) se relee cada minuto */

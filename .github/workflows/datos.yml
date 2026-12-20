@@ -19,14 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Vigilar Dropbox cada 20 s y publicar cambios
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 20-dic-2026: los avisos ya no salen de Dropbox (aviso-*.json / racksaviso-*.json).
+      # Moisés los escribe en KDM (sección Avisos, tabla kdm_avisos de D1) y aquí se copian,
+      # cada 20 s, al aviso.json de la TV KDM, de la TV Racks y de cada estación.
+      - name: Avisos de KDM y calidad cada 20 s
         env:
-          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           set -u
-          URL=$(echo "$DROPBOX_URL" | sed -e 's/dl=0/dl=1/')
-          case "$URL" in *dl=1*) ;; *) URL="$URL&dl=1";; esac
-
           git config user.name "Tablero DIMACO"
           git config user.email "actions@users.noreply.github.com"
 
@@ -35,82 +40,35 @@ jobs:
           FIN=$(( $(date +%s) + 15 * 60 ))
 
           while [ "$(date +%s)" -lt "$FIN" ]; do
-            rm -rf d d.zip aviso.new
-            if curl -sSL --max-time 45 "$URL" -o d.zip; then
-              mkdir -p d
-              unzip -o -q d.zip -d d 2>/dev/null || true
+            CAMBIO=0
 
-              HAY_AV=$(find d -name 'aviso-*.json' 2>/dev/null | head -1)
-              D=$(find d -name 'datos-*.json' 2>/dev/null | sort | tail -1)
+            # --- avisos de KDM -> aviso.json, racks/aviso.json, app-*/aviso.json ---
+            if OUT=$(node scripts/kdm-avisos.mjs 2>&1); then
+              echo "$OUT" | grep -v '^CAMBIOS=0$' || true
+              echo "$OUT" | grep -q '^CAMBIOS=[1-9]' && CAMBIO=1
+            else
+              echo "avisos KDM falló (se reintenta en la siguiente vuelta): $OUT" | tail -3
+            fi
 
-              # --- aviso.json ---
-              # Si el artifact ya deja su propio aviso-*.json, ese gana (llega
-              # en segundos). Se recorren del mas nuevo al mas viejo y se toma
-              # el primero que sea JSON valido: un archivo cortado a medias NO
-              # debe tumbar el aviso bueno que ya esta publicado.
-              AV=""
-              for f in $(find d -name 'aviso-*.json' 2>/dev/null | sort -r); do
-                if python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" 2>/dev/null; then
-                  AV="$f"; break
-                fi
-              done
-              if [ -n "$AV" ]; then
-                cp "$AV" aviso.new
-              elif [ -z "$HAY_AV" ] && [ -n "$D" ]; then
-                # No existe ningun aviso-*: se usa el que viene dentro de datos-*.
-                python3 -c "import json,sys; j=json.load(open(sys.argv[1])); print(json.dumps(j.get('aviso') or {}, ensure_ascii=False))" "$D" > aviso.new 2>/dev/null || rm -f aviso.new
-              fi
-              # Si habia aviso-* pero todos corruptos, aviso.json se queda como esta.
+            # datos.json (TV vieja de MAFESA desde Katana) se retiró el 20-dic-2026: la TV ahora es /kdm/.
 
-              CAMBIO=0
-              if [ -f aviso.new ]; then
-                if cmp -s aviso.new aviso.json; then
-                  rm -f aviso.new
-                else
-                  mv aviso.new aviso.json
-                  CAMBIO=1
-                fi
-              fi
+            # --- calidad.json (8-nov-2026): copia de la Estación de Calidad, la única fuente.
+            # Solo se publica si cambiaron las incidencias (el stamp solo no cuenta).
+            if curl -sS --max-time 20 "https://dimaco-calidad.moises-pena.workers.dev/api/tv" -o cal.new 2>/dev/null \
+               && python3 -c "import json,sys,os; a=json.load(open(sys.argv[1])); assert isinstance(a['incidencias'],list) and a.get('fuente')=='estacion'; b=json.load(open(sys.argv[2])).get('incidencias') if os.path.exists(sys.argv[2]) else None; sys.exit(0 if a['incidencias']!=b else 1)" cal.new calidad.json 2>/dev/null; then
+              mv cal.new calidad.json
+              CAMBIO=1
+            fi
+            rm -f cal.new
 
-              # --- racks/aviso.json (16-oct-2026: botón Aviso TV del artifact de Racks) ---
-              # Archivos racksaviso-*.json (prefijo distinto a propósito: nunca se mezclan con el aviso de MAFESA).
-              RAV=""
-              for f in $(find d -name 'racksaviso-*.json' 2>/dev/null | sort -r); do
-                if python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" 2>/dev/null; then
-                  RAV="$f"; break
-                fi
-              done
-              if [ -n "$RAV" ] && [ -d racks ] && ! cmp -s "$RAV" racks/aviso.json; then
-                cp "$RAV" racks/aviso.json
-                CAMBIO=1
-              fi
-
-              # datos.json (TV vieja de MAFESA desde Katana) se retiró el 20-dic-2026: la TV ahora es /kdm/.
-
-              rm -rf d d.zip aviso.new
-
-              # --- calidad.json (8-nov-2026): copia de la Estación de Calidad, la única fuente.
-              # Solo se publica si cambiaron las incidencias (el stamp solo no cuenta). La tarea
-              # de Claude copia este archivo al tablero de Claude (tv/calidad).
-              if curl -sS --max-time 20 "https://dimaco-calidad.moises-pena.workers.dev/api/tv" -o cal.new 2>/dev/null \
-                 && python3 -c "import json,sys,os; a=json.load(open(sys.argv[1])); assert isinstance(a['incidencias'],list) and a.get('fuente')=='estacion'; b=json.load(open(sys.argv[2])).get('incidencias') if os.path.exists(sys.argv[2]) else None; sys.exit(0 if a['incidencias']!=b else 1)" cal.new calidad.json 2>/dev/null; then
-                mv cal.new calidad.json
-                CAMBIO=1
-              fi
-              rm -f cal.new
-
-              if [ "$CAMBIO" = "1" ]; then
-                [ -f calidad.json ] && git add calidad.json
-                [ -f aviso.json ] && git add aviso.json
-                [ -f racks/aviso.json ] && git add racks/aviso.json
-                if ! git diff --cached --quiet; then
-                  git commit -q -m "Tablero $(date -u '+%Y-%m-%d %H:%M') UTC"
-                  git pull --rebase --autostash -q || true
-                  git push -q || echo "push falló, se reintenta en la siguiente vuelta"
-                  echo "publicado $(date -u '+%H:%M:%S')"
-                fi
+            if [ "$CAMBIO" = "1" ]; then
+              git add calidad.json aviso.json racks/aviso.json app-*/aviso.json 2>/dev/null || true
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Tablero $(date -u '+%Y-%m-%d %H:%M') UTC"
+                git pull --rebase --autostash -q || true
+                git push -q || echo "push falló, se reintenta en la siguiente vuelta"
+                echo "publicado $(date -u '+%H:%M:%S')"
               fi
             fi
-            rm -rf d d.zip aviso.new
             sleep 20
           done

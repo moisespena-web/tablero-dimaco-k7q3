@@ -1,6 +1,6 @@
 name: Tablero KDM (kdm.json)
 # Lee KDM (Cloudflare D1 "kmd", solo lectura) y publica kdm.json para la TV de prueba /kdm/.
-# No toca datos.json, aviso.json ni calidad.json: la TV actual (raíz) sigue igual.
+# No toca aviso.json ni calidad.json (esos los publica datos.yml).
 on:
   schedule:
     - cron: "*/5 * * * *"
