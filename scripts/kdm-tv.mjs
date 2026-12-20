@@ -9,7 +9,7 @@
  *   - Entrega / Vencida ....................... mo.fecha_req (decisión de Moisés 20-dic); sin fecha_req → ot_programa como recalc() de KDM
  *   - Qty faltante (pz) ....................... kpiData(): por partida de OT abierta, cantidad − entregado (solo si > 0), filtrado a MAFESA
  *   - Necesidades de material ................. NEC19DIC (necLoad/necRows), filtro Cliente = MAF (el default de KDM)
- *   - Entregas por mes / semana ............... ot_entregas (remisiones/PL capturados en KDM)
+ *   - Entregas por mes / semana ............... ot_entregas (remisiones/PL capturados en KDM) + entregas_hist (Bind, hasta 9-dic-2026)
  *
  * Uso:
  *   CF_API_TOKEN=... [CF_ACCOUNT_ID=...] node scripts/kdm-tv.mjs            -> escribe kdm.json en la raíz del repo
@@ -123,8 +123,12 @@ async function main() {
     FROM ot_entregas e JOIN ot_partidas op ON op.id=e.ot_partida_id JOIN productos pr ON pr.id=op.producto_id JOIN ot o ON o.id=op.ot_id
     JOIN po_cliente pc ON pc.id=o.po_id JOIN clientes c ON c.id=pc.cliente_id
     WHERE c.abreviatura=${sq(CLIENTE)} AND o.estado<>'cancelada' ${extra} GROUP BY k,mat ORDER BY k`;
-  const ini12 = (() => { const d = new Date(Date.UTC(hoyD.getUTCFullYear(), hoyD.getUTCMonth() - 11, 1)); return isoD(d); })();
-  const EM = await q("entregas_mes", ENT_SQL(`AND e.fecha>=${sq(ini12)} AND e.fecha<=${sq(HOY)}`, "substr(e.fecha,1,7)"));
+  /* 20-dic-2026 (Moisés): 12 meses móviles + el mes actual (dic-25 a dic-26); cada mes nuevo se recorre.
+     Lo anterior a KDM sale de entregas_hist (piezas facturadas a MAFESA en Bind). Para no contar dos veces,
+     de KDM solo se toman las entregas posteriores a la fecha "hasta" del histórico de ese mes. */
+  const ini12 = (() => { const d = new Date(Date.UTC(hoyD.getUTCFullYear(), hoyD.getUTCMonth() - 12, 1)); return isoD(d); })();
+  const EM = await q("entregas_mes", ENT_SQL(`AND e.fecha>=${sq(ini12)} AND e.fecha<=${sq(HOY)} AND e.fecha>COALESCE((SELECT h.hasta FROM entregas_hist h WHERE h.mes=substr(e.fecha,1,7) AND h.cliente=${sq(CLIENTE)}),'0000')`, "substr(e.fecha,1,7)"));
+  const EH = await q("entregas_hist", `SELECT mes,cu,al,otro FROM entregas_hist WHERE cliente=${sq(CLIENTE)} AND mes>=${sq(ini12.slice(0, 7))}`);
   const ED = await q("entregas_dia", ENT_SQL(`AND e.fecha>=${sq(isoD(LUN_P))} AND e.fecha<=${sq(isoD(DOM))}`, "e.fecha"));
 
   /* 6 · Piezas capturadas HOY por estación (lapsos cerrados en las estaciones KDM) */
@@ -196,12 +200,10 @@ async function main() {
   /* Entregas por mes */
   const mesAct = HOY.slice(0, 7), MM = {};
   for (const x of EM) { const o = (MM[x.k] = MM[x.k] || { m: x.k, cu: 0, al: 0, otro: 0 }); o[x.mat] += +x.q || 0; }
-  const ks = Object.keys(MM).sort();
+  for (const h of EH) { const o = (MM[h.mes] = MM[h.mes] || { m: h.mes, cu: 0, al: 0, otro: 0 }); o.cu += +h.cu || 0; o.al += +h.al || 0; o.otro += +h.otro || 0; }
   const meses = [];
-  if (ks.length) {
-    let [a, b] = ks[0].split("-").map(Number);
-    for (;;) { const k = a + "-" + pad(b); meses.push(MM[k] || { m: k, cu: 0, al: 0, otro: 0 }); if (k >= mesAct) break; if (++b > 12) { b = 1; a++; } }
-  }
+  { let [a, b] = ini12.slice(0, 7).split("-").map(Number);   // siempre los 13 meses, aunque alguno no tenga dato
+    for (;;) { const k = a + "-" + pad(b); meses.push(MM[k] || { m: k, cu: 0, al: 0, otro: 0, sd: true }); if (k >= mesAct) break; if (++b > 12) { b = 1; a++; } } }
   const sem = (d1, d2) => { const o = { cu: 0, al: 0, otro: 0, rango: rango(d1, d2) }, A = isoD(d1), B = isoD(d2); for (const x of ED) if (x.k >= A && x.k <= B) o[x.mat] += +x.q || 0; return o; };
   const entregasMes = meses.length ? { mes: mesAct, meses, semanas: { actual: sem(LUN, DOM), pasada: sem(LUN_P, DOM_P) } } : null;
 

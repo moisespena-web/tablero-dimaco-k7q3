@@ -663,11 +663,11 @@ function cajaSem(s,t,act){
    '<span style="color:'+AL+'">Aluminio '+nf(s.al||0)+'</span></div></div>';
 }
 function renderMes(E){
-  /* KDM 20-dic-2026: KDM no tiene meta mensual. Se muestran solo las entregas capturadas en KDM (ot_entregas):
+  /* KDM 20-dic-2026: KDM no tiene meta mensual. Entregas: hasta 9-dic-2026 facturado en Bind (entregas_hist), después KDM (ot_entregas):
      sin barra de meta, sin raya de "dónde deberíamos ir" y sin línea de meta en la gráfica. */
   var ms=E.meses||[],c=ms[ms.length-1],tot=function(x){return (x.cu||0)+(x.al||0)+(x.otro||0);},pz=tot(c);
   var card='<div class="mcard"><div class="ml1">'+MESL[+c.m.slice(5)-1]+' '+c.m.slice(0,4)+' · ENTREGADO EN EL MES</div>'+
-   '<div class="mbig">'+nf(pz)+'</div><div class="mmeta">piezas entregadas a MAFESA · registradas en KDM</div>'+
+   '<div class="mbig">'+nf(pz)+'</div><div class="mmeta">piezas entregadas a MAFESA</div>'+
    '<div class="mnote">KDM no tiene meta mensual capturada; aquí solo se ven las entregas reales.</div>'+
    '<div class="msplit"><div style="border-color:'+CU+'"><span>COBRE</span><b>'+nf(c.cu||0)+'</b></div><div style="border-color:'+AL+'"><span>ALUMINIO</span><b>'+nf(c.al||0)+'</b></div></div>'+
    (c.otro?'<div class="mnote">Sin solera en el BOM: '+nf(c.otro)+' pz</div>':'')+'</div>';
@@ -678,9 +678,10 @@ function renderMes(E){
   ms.forEach(function(x,i){var t=tot(x),bx=x0+i*bw+bw*.17,w=bw*.66,cur=i===n-1,al=(x.al||0)+(x.otro||0);
     g+='<rect x="'+bx+'" y="'+y(al)+'" width="'+w+'" height="'+h(al)+'" fill="'+AL+'"/>';
     g+='<rect x="'+bx+'" y="'+y(t)+'" width="'+w+'" height="'+h(x.cu||0)+'" fill="'+CU+'"/>';
-    g+='<text x="'+(bx+w/2)+'" y="'+(y(t)-12)+'" text-anchor="middle" font-size="26" font-weight="700" fill="#EAF1F9">'+nf(t)+'</text>';
-    g+='<text x="'+(bx+w/2)+'" y="'+(H-B+32)+'" text-anchor="middle" font-size="22" fill="'+(cur?"#EAF1F9":"#8FA3BA")+'" font-weight="'+(cur?700:400)+'">'+MESL[+x.m.slice(5)-1].slice(0,3)+'</text>';});
-  var chart='<div class="mchart"><div class="mley"><span><i style="background:'+CU+'"></i>Cobre</span><span><i style="background:'+AL+'"></i>Aluminio</span><span style="margin-left:auto">Entregas registradas en KDM (desde '+MESL[+ms[0].m.slice(5)-1].toLowerCase()+' '+ms[0].m.slice(0,4)+')</span></div>'+
+    /* 20-dic-2026: 13 meses (dic-25 a dic-26). Un mes sin ningún dato dice "s/d"; el mes de otro año lleva su año. */
+    g+='<text x="'+(bx+w/2)+'" y="'+(y(t)-12)+'" text-anchor="middle" font-size="'+(n>10?22:26)+'" font-weight="700" fill="'+(x.sd?"#5C7088":"#EAF1F9")+'">'+(x.sd?'s/d':nf(t))+'</text>';
+    g+='<text x="'+(bx+w/2)+'" y="'+(H-B+32)+'" text-anchor="middle" font-size="22" fill="'+(cur?"#EAF1F9":"#8FA3BA")+'" font-weight="'+(cur?700:400)+'">'+MESL[+x.m.slice(5)-1].slice(0,3)+(x.m.slice(0,4)!==c.m.slice(0,4)?' '+x.m.slice(2,4):'')+'</text>';});
+  var chart='<div class="mchart"><div class="mley"><span><i style="background:'+CU+'"></i>Cobre</span><span><i style="background:'+AL+'"></i>Aluminio</span><span style="margin-left:auto">Hasta el 9-dic-2026: piezas facturadas (Bind) · desde el 10-dic: entregas en KDM</span></div>'+
    '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+g+'</svg></div>';
   var S=E.semanas||null;
   var sem_html=S?('<div class="scard"><div class="ml1">ENTREGAS POR SEMANA</div><div class="sgrid">'+
