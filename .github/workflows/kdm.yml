@@ -1,0 +1,67 @@
+name: Tablero KDM (kdm.json)
+# Lee KDM (Cloudflare D1 "kmd", solo lectura) y publica kdm.json para la TV de prueba /kdm/.
+# No toca datos.json, aviso.json ni calidad.json: la TV actual (raíz) sigue igual.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+
+# Grupo propio (datos.yml usa "sync-tablero"). Si una corrida sigue viva, la nueva espera.
+concurrency:
+  group: kdm-tablero
+  cancel-in-progress: false
+
+jobs:
+  kdm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Leer KDM y armar kdm.json
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: node scripts/kdm-tv.mjs
+
+      # Se publica si cambió algo además del stamp, o si el kdm.json publicado tiene 25 min o más
+      # (así el sello "En vivo · KDM" de la TV no se pone en rojo, que pasa a los 35 min).
+      - name: Publicar kdm.json si cambió
+        run: |
+          set -u
+          git config user.name "Tablero DIMACO"
+          git config user.email "actions@users.noreply.github.com"
+          PUBLICAR=$(node -e '
+            const fs=require("fs"),{execSync}=require("child_process");
+            const nuevo=JSON.parse(fs.readFileSync("kdm.json","utf8"));
+            let viejo=null;try{viejo=JSON.parse(execSync("git show HEAD:kdm.json",{stdio:["ignore","pipe","ignore"]}).toString());}catch(e){}
+            if(!viejo){console.log("si");process.exit(0);}
+            const sin=j=>{const d={...(j.datos||{})};delete d.stamp;return JSON.stringify(d);};
+            if(sin(nuevo)!==sin(viejo)){console.log("si");process.exit(0);}
+            const edad=(Date.parse(nuevo.datos.stamp)-Date.parse(viejo.datos.stamp))/60000;
+            console.log(!(edad<25)?"si":"no");
+          ')
+          if [ "$PUBLICAR" != "si" ]; then
+            echo "Sin cambios en KDM (y el publicado es reciente): no se publica."
+            git checkout -- kdm.json 2>/dev/null || true
+            exit 0
+          fi
+          git add kdm.json
+          git commit -q -m "KDM tablero $(TZ=America/Mexico_City date '+%Y-%m-%d %H:%M')"
+          # datos.yml también empuja (cada 20 s): se reintenta hasta 3 veces rebasando sobre lo nuevo.
+          for i in 1 2 3; do
+            if git pull --rebase --autostash -q && git push -q; then
+              echo "kdm.json publicado (intento $i)"; exit 0
+            fi
+            echo "push falló (intento $i), reintento"
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "No se pudo publicar kdm.json después de 3 intentos"
+          exit 1

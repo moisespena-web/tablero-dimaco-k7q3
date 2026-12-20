@@ -1,0 +1,1100 @@
+{
+ "datos": {
+  "fuente": "KDM",
+  "modo": "entregas",
+  "cliente": "MAF",
+  "stamp": "2026-12-20T12:59:22-06:00",
+  "hoy": "2026-12-20",
+  "estaciones": [
+   {
+    "c": "M01",
+    "n": "Corte"
+   },
+   {
+    "c": "M02",
+    "n": "Fresado"
+   },
+   {
+    "c": "M04",
+    "n": "TM-2P"
+   },
+   {
+    "c": "M08",
+    "n": "M65"
+   },
+   {
+    "c": "M03",
+    "n": "Doblez"
+   },
+   {
+    "c": "M05",
+    "n": "Limpieza"
+   },
+   {
+    "c": "M06",
+    "n": "Inspección"
+   }
+  ],
+  "rows": [
+   {
+    "id": 7,
+    "mo": "MO 2640-01",
+    "sku": "37A14277-0001",
+    "nombre": "TERM CU 3/8\" x 3\" x 10.25\"",
+    "piezas": 224,
+    "plan": 224,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-09-07",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "M65",
+      "IN_PROGRESS"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "224/224",
+     "M65": "1/224"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2640 · OC 0002769",
+    "ot": 2640,
+    "oc": "0002769",
+    "cu": true,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 8,
+    "mo": "MO 2641-01",
+    "sku": "37A14277-0002",
+    "nombre": "TERM CU 3/8\" x 3\" x 12.125\"",
+    "piezas": 442,
+    "plan": 442,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-09-07",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "TM-2P",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "442/442",
+     "TM-2P": "442/442"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2641 · OC 0002792",
+    "ot": 2641,
+    "oc": "0002792",
+    "cu": true,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 16,
+    "mo": "MO 2641-02",
+    "sku": "37A14279-0001",
+    "nombre": "TERM CU 1/4\" x 1-1/2\" x 3.125\"",
+    "piezas": 1814,
+    "plan": 1814,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-09-07",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "Fresado",
+      "IN_PROGRESS"
+     ],
+     [
+      "Doblez",
+      "IN_PROGRESS"
+     ],
+     [
+      "Limpieza",
+      "IN_PROGRESS"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "1814/1814",
+     "Fresado": "1782/1814",
+     "Doblez": "1020/1814",
+     "Limpieza": "136/1814"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2641 · OC 0002792",
+    "ot": 2641,
+    "oc": "0002792",
+    "cu": true,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 18,
+    "mo": "MO 2642-01",
+    "sku": "37A14325-0001",
+    "nombre": "TERM CU 1/4\" x 4\" x 6.443\"",
+    "piezas": 109,
+    "plan": 109,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-09-07",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "TM-2P",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "109/109",
+     "TM-2P": "109/109"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2642 · OC 0002841",
+    "ot": 2642,
+    "oc": "0002841",
+    "cu": true,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 19,
+    "mo": "MO 2643-01",
+    "sku": "37A14329-0001",
+    "nombre": "TERM AL 1/2\" x 4\" x 43.875\"",
+    "piezas": 16,
+    "plan": 16,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-09-23",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "TM-2P",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "COMPLETED"
+     ],
+     [
+      "Limpieza",
+      "IN_PROGRESS"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "16/16",
+     "TM-2P": "16/16",
+     "Doblez": "16/16",
+     "Limpieza": "5/16"
+    },
+    "grp": "limp",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2643 · OC 0002990",
+    "ot": 2643,
+    "oc": "0002990",
+    "cu": false,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 9,
+    "mo": "MO 2647-01",
+    "sku": "37A14155-0001",
+    "nombre": "TERM AL 1/4\" x 2\" x 37.5\"",
+    "piezas": 72,
+    "plan": 72,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-11-25",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "TM-2P",
+      "COMPLETED"
+     ],
+     [
+      "Limpieza",
+      "COMPLETED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "72/72",
+     "TM-2P": "72/72",
+     "Limpieza": "72/72"
+    },
+    "grp": "limp",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2647 · OC 0003323",
+    "ot": 2647,
+    "oc": "0003323",
+    "cu": false,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 10,
+    "mo": "MO 2647-02",
+    "sku": "37A14301-0001",
+    "nombre": "TERM AL 3/8\" x 2\" x 6.25\"",
+    "piezas": 40,
+    "plan": 40,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-11-25",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "Fresado",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "40/40",
+     "Fresado": "40/40"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2647 · OC 0003323",
+    "ot": 2647,
+    "oc": "0003323",
+    "cu": false,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 12,
+    "mo": "MO 2647-03",
+    "sku": "37A14302-0002",
+    "nombre": "TERM AL 3/8\" x 2\" x 4.938\"",
+    "piezas": 35,
+    "plan": 35,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-11-25",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "Fresado",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "35/35",
+     "Fresado": "35/35"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2647 · OC 0003323",
+    "ot": 2647,
+    "oc": "0003323",
+    "cu": false,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 14,
+    "mo": "MO 2647-04",
+    "sku": "37A14302-0001",
+    "nombre": "TERM AL 3/8\" x 2\" x 3.188\"",
+    "piezas": 70,
+    "plan": 70,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-11-25",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "Fresado",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "70/70",
+     "Fresado": "70/70"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2647 · OC 0003323",
+    "ot": 2647,
+    "oc": "0003323",
+    "cu": false,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 15,
+    "mo": "MO 2647-05",
+    "sku": "37A14254-0001",
+    "nombre": "TERM AL 1/2\" x 3\" x 8.25\"",
+    "piezas": 350,
+    "plan": 350,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-11-25",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "TM-2P",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "350/350",
+     "TM-2P": "350/350"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2647 · OC 0003323",
+    "ot": 2647,
+    "oc": "0003323",
+    "cu": false,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 17,
+    "mo": "MO 2647-06",
+    "sku": "37A14303-0002",
+    "nombre": "TERM AL 1/4\" x 1-1/2\" x 26.813\"",
+    "piezas": 12,
+    "plan": 12,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-11-25",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "12/12"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2647 · OC 0003323",
+    "ot": 2647,
+    "oc": "0003323",
+    "cu": false,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 20,
+    "mo": "MO 2647-07",
+    "sku": "37A13855-0003",
+    "nombre": "TERM CU 3/8\" x 4\" x 12.25\"",
+    "piezas": 10,
+    "plan": 10,
+    "entr": 0,
+    "entrega": null,
+    "deadline": "2026-11-25",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "PAUSED"
+     ],
+     [
+      "Fresado",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {},
+    "grp": "sig",
+    "prio": false,
+    "nota": "EN PAUSA",
+    "so": "OT 2647 · OC 0003323",
+    "ot": 2647,
+    "oc": "0003323",
+    "cu": true,
+    "estadoKDM": "liberada",
+    "pausaMotivo": "Falta material"
+   },
+   {
+    "id": 11,
+    "mo": "MO 2649-01",
+    "sku": "37A10685-0002",
+    "nombre": "TERM AL 1/4\" x 1-1/2\" x 2.188\"",
+    "piezas": 10,
+    "plan": 10,
+    "entr": 0,
+    "entrega": "2027-01-05",
+    "deadline": "2027-01-05",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "Fresado",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "PAUSED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "10/10",
+     "Fresado": "10/10"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "EN PAUSA",
+    "so": "OT 2649 · OC 0003425",
+    "ot": 2649,
+    "oc": "0003425",
+    "cu": false,
+    "estadoKDM": "liberada",
+    "pausaMotivo": "Otro"
+   },
+   {
+    "id": 13,
+    "mo": "MO 2649-02",
+    "sku": "37A10685A-0002",
+    "nombre": "TERM AL 1/4\" x 1-1/2\" x 3.938\"",
+    "piezas": 5,
+    "plan": 5,
+    "entr": 0,
+    "entrega": "2027-01-05",
+    "deadline": "2027-01-05",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "Fresado",
+      "COMPLETED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "5/5",
+     "Fresado": "5/5"
+    },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2649 · OC 0003425",
+    "ot": 2649,
+    "oc": "0003425",
+    "cu": false,
+    "estadoKDM": "liberada"
+   }
+  ],
+  "avProc": [
+   {
+    "p": "Corte",
+    "c": "M01",
+    "h": 3199,
+    "t": 3209,
+    "pct": 99
+   },
+   {
+    "p": "Fresado",
+    "c": "M02",
+    "h": 1942,
+    "t": 1984,
+    "pct": 97
+   },
+   {
+    "p": "TM-2P",
+    "c": "M04",
+    "h": 989,
+    "t": 989,
+    "pct": 100
+   },
+   {
+    "p": "M65",
+    "c": "M08",
+    "h": 1,
+    "t": 224,
+    "pct": 0
+   },
+   {
+    "p": "Doblez",
+    "c": "M03",
+    "h": 1036,
+    "t": 2903,
+    "pct": 35
+   },
+   {
+    "p": "Limpieza",
+    "c": "M05",
+    "h": 213,
+    "t": 3209,
+    "pct": 6
+   },
+   {
+    "p": "Inspección",
+    "c": "M06",
+    "h": 0,
+    "t": 3209,
+    "pct": 0
+   }
+  ],
+  "faltaPz": 46385,
+  "material": [
+   {
+    "sku": "MT-SCU-012",
+    "barras": 512,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-008",
+    "barras": 361,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-002",
+    "barras": 137,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-007",
+    "barras": 126,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-010",
+    "barras": 122,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-011",
+    "barras": 67,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-015",
+    "barras": 65,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SAL-009",
+    "barras": 56,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-013",
+    "barras": 14,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SAL-011",
+    "barras": 11,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-LCU-001",
+    "barras": 9,
+    "un": "hoja"
+   },
+   {
+    "sku": "MT-SCU-016",
+    "barras": 7,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SAL-012",
+    "barras": 4,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-006",
+    "barras": 3,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SAL-007",
+    "barras": 3,
+    "un": "tramos"
+   }
+  ],
+  "materialDet": [
+   {
+    "sku": "MT-SCU-012",
+    "nombre": "Solera de cobre C110 3/8\" x 3\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 593.49,
+    "stock": 82,
+    "pedido": 0,
+    "falta": 512,
+    "ots": "2640, 2641, 2648, 2649, 2650"
+   },
+   {
+    "sku": "MT-SCU-008",
+    "nombre": "Solera de cobre C110 1/4\" x 2\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 373.63,
+    "stock": 3,
+    "pedido": 10,
+    "falta": 361,
+    "ots": "2648, 2649, 2651"
+   },
+   {
+    "sku": "MT-SCU-002",
+    "nombre": "Solera de cobre C110 1/8\" x 3/4\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 149.72,
+    "stock": 3,
+    "pedido": 10,
+    "falta": 137,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SCU-007",
+    "nombre": "Solera de cobre C110 1/4\" x 1 1/2\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 140.34,
+    "stock": 5,
+    "pedido": 10,
+    "falta": 126,
+    "ots": "2641, 2648, 2649, 2651"
+   },
+   {
+    "sku": "MT-SCU-010",
+    "nombre": "Solera de cobre C110 1/4\" x 4\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 180.06,
+    "stock": 49,
+    "pedido": 10,
+    "falta": 122,
+    "ots": "2642, 2645, 2647, 2648, 2649, 2650, 2651"
+   },
+   {
+    "sku": "MT-SCU-011",
+    "nombre": "Solera de cobre C110 3/8\" x 2\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 76.49,
+    "stock": 0,
+    "pedido": 10,
+    "falta": 67,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SCU-015",
+    "nombre": "Solera de cobre C110 1/2\" x 4\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 74.31,
+    "stock": 0,
+    "pedido": 10,
+    "falta": 65,
+    "ots": "2640, 2648, 2649, 2651"
+   },
+   {
+    "sku": "MT-SAL-009",
+    "nombre": "Solera de aluminio 6061 3/8\" x 2\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 100.71,
+    "stock": 45,
+    "pedido": 0,
+    "falta": 56,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SCU-013",
+    "nombre": "Solera de cobre C110 3/8\" x 4\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 13.61,
+    "stock": 0.24,
+    "pedido": 0,
+    "falta": 14,
+    "ots": "2647, 2648"
+   },
+   {
+    "sku": "MT-SAL-011",
+    "nombre": "Solera de aluminio 6061 1/2\" x 3\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 15.78,
+    "stock": 5,
+    "pedido": 0,
+    "falta": 11,
+    "ots": "2648"
+   },
+   {
+    "sku": "MT-LCU-001",
+    "nombre": "Lámina de cobre C110 0.025\" (Cal. 22) 3' x 10'",
+    "fam": "Lámina de cobre",
+    "un": "hoja",
+    "req": 8.75,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 9,
+    "ots": "2644, 2645, 2646, 2647, 2648, 2649"
+   },
+   {
+    "sku": "MT-SCU-016",
+    "nombre": "Solera de cobre C110 1/2\" x 6\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 7,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 7,
+    "ots": "2648"
+   },
+   {
+    "sku": "MT-SAL-012",
+    "nombre": "Solera de aluminio 6061 1/2\" x 4\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 3.97,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 4,
+    "ots": "2643, 2648"
+   },
+   {
+    "sku": "MT-SCU-006",
+    "nombre": "Solera de cobre C110 1/4\" x 1\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 2.47,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 3,
+    "ots": "2648"
+   },
+   {
+    "sku": "MT-SAL-007",
+    "nombre": "Solera de aluminio 6061 1/4\" x 4\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 2.39,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 3,
+    "ots": "2643"
+   },
+   {
+    "sku": "MT-SAL-003",
+    "nombre": "Solera de aluminio 6061 1/4\" x 1\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 57.72,
+    "stock": 198.32,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SAL-004",
+    "nombre": "Solera de aluminio 6061 1/4\" x 1 1/2\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 35.47,
+    "stock": 90,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SAL-005",
+    "nombre": "Solera de aluminio 6061 1/4\" x 2\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 19.81,
+    "stock": 22,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SAL-002",
+    "nombre": "Solera de aluminio 6061 1/4\" x 3/4\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 16.77,
+    "stock": 68.93,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SAL-006",
+    "nombre": "Solera de aluminio 6061 1/4\" x 3\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 5.67,
+    "stock": 6,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2649"
+   },
+   {
+    "sku": "MT-SAL-010",
+    "nombre": "Solera de aluminio 6061 1/2\" x 2\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 0.65,
+    "stock": 53,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2648"
+   },
+   {
+    "sku": "MT-SAL-001",
+    "nombre": "Solera de aluminio 6061 1/8\" x 3/4\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 0.56,
+    "stock": 147,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2649"
+   },
+   {
+    "sku": "AC-SOL-022",
+    "nombre": "Solera 1/2\" x 2\"",
+    "fam": "Solera",
+    "un": "pz",
+    "req": 0.13,
+    "stock": 2,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2648"
+   }
+  ],
+  "materialNota": "",
+  "entregasMes": {
+   "mes": "2026-12",
+   "meses": [
+    {
+     "m": "2026-09",
+     "cu": 2977,
+     "al": 111,
+     "otro": 0
+    },
+    {
+     "m": "2026-10",
+     "cu": 4872,
+     "al": 2426,
+     "otro": 0
+    },
+    {
+     "m": "2026-11",
+     "cu": 7755,
+     "al": 1579,
+     "otro": 0
+    },
+    {
+     "m": "2026-12",
+     "cu": 6039,
+     "al": 2520,
+     "otro": 0
+    }
+   ],
+   "semanas": {
+    "actual": {
+     "cu": 5419,
+     "al": 1941,
+     "otro": 0,
+     "rango": "14-20 dic"
+    },
+    "pasada": {
+     "cu": 0,
+     "al": 173,
+     "otro": 0,
+     "rango": "7-13 dic"
+    }
+   }
+  }
+ }
+}
