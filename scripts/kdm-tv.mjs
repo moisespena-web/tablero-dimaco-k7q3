@@ -6,7 +6,7 @@
  * Cada número sale de una consulta a KDM; las fórmulas son copia de la app web de KDM:
  *   - Avance por estación de cada MO ......... AVEST19DIC (vista MOs): SUM(piezas) / SUM(MIN(hechas,piezas)) / SUM(hechas)
  *   - Estado de la MO ......................... moSt: abierta = En planeación, liberada = En producción, pausa_desde = En pausa
- *   - Próxima entrega / Vencida ............... recalc(): primera fecha de ot_programa >= hoy; si no hay y hay faltante -> "Vencida" (última fecha pasada)
+ *   - Entrega / Vencida ....................... mo.fecha_req (decisión de Moisés 20-dic); sin fecha_req → ot_programa como recalc() de KDM
  *   - Qty faltante (pz) ....................... kpiData(): por partida de OT abierta, cantidad − entregado (solo si > 0), filtrado a MAFESA
  *   - Necesidades de material ................. NEC19DIC (necLoad/necRows), filtro Cliente = MAF (el default de KDM)
  *   - Entregas por mes / semana ............... ot_entregas (remisiones/PL capturados en KDM)
@@ -152,8 +152,9 @@ async function main() {
     // "hechas/piezas" por estación, solo donde ya hay piezas hechas (como KDM, que pinta h/p en naranja solo si hechas > 0)
     const av = {}; for (const o of ops) if (o.hr > 0) av[o.n] = fmt(o.h) + "/" + fmt(o.p);
     const falt = (+m.otq || 0) - (+m.ent || 0);
-    // recalc() de KDM: próxima fecha del programa; si no hay y hay faltante → Vencida (última fecha pasada)
-    let entrega = m.prox || null, deadline = m.prox || (falt > 0 && m.pasada ? m.pasada : m.fr || null);
+    // 20-dic (Moisés): la TV usa la FECHA REQUERIDA de la MO (mo.fecha_req). Solo si la MO no la tiene,
+    // se usa el programa de entregas de la OT (próxima fecha; si ya pasaron todas y falta → Vencida).
+    let entrega = m.fr || m.prox || null, deadline = m.fr || m.prox || (falt > 0 && m.pasada ? m.pasada : null);
     const pend = ops.filter((o) => o.h < o.p);
     const limp = ops.length > 0 && pend.length > 0 && pend.every((o) => LIMP_COD.includes(o.c));
     const grp = limp ? "limp" : entrega === HOY ? "hoy" : "sig";
