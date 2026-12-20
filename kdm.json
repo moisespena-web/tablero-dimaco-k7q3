@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-20T13:16:30-06:00",
+  "stamp": "2026-12-20T15:06:37-06:00",
   "hoy": "2026-12-20",
   "estaciones": [
    {
@@ -44,8 +44,8 @@
     "piezas": 224,
     "plan": 224,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-09-07",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -86,8 +86,8 @@
     "piezas": 442,
     "plan": 442,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-09-07",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -132,8 +132,8 @@
     "piezas": 1814,
     "plan": 1814,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-09-07",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -180,8 +180,8 @@
     "piezas": 109,
     "plan": 109,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-09-07",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -226,8 +226,8 @@
     "piezas": 16,
     "plan": 16,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-09-23",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -274,8 +274,8 @@
     "piezas": 72,
     "plan": 72,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-11-25",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -317,8 +317,8 @@
     "piezas": 40,
     "plan": 40,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-11-25",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -363,8 +363,8 @@
     "piezas": 35,
     "plan": 35,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-11-25",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -409,8 +409,8 @@
     "piezas": 70,
     "plan": 70,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-11-25",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -455,8 +455,8 @@
     "piezas": 350,
     "plan": 350,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-11-25",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -501,8 +501,8 @@
     "piezas": 12,
     "plan": 12,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-11-25",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -542,8 +542,8 @@
     "piezas": 10,
     "plan": 10,
     "entr": 0,
-    "entrega": null,
-    "deadline": "2026-11-25",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -582,8 +582,8 @@
     "piezas": 10,
     "plan": 10,
     "entr": 0,
-    "entrega": "2027-01-05",
-    "deadline": "2027-01-05",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
@@ -629,8 +629,8 @@
     "piezas": 5,
     "plan": 5,
     "entr": 0,
-    "entrega": "2027-01-05",
-    "deadline": "2027-01-05",
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
     "fr": "2027-01-06",
     "ops": [
      [
