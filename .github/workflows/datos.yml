@@ -85,13 +85,7 @@ jobs:
                 CAMBIO=1
               fi
 
-              # --- datos.json (se valida que traiga renglones) ---
-              if [ -n "$D" ] && python3 -c "import json,sys; j=json.load(open(sys.argv[1])); assert j['datos']['rows']" "$D" 2>/dev/null; then
-                if ! cmp -s "$D" datos.json; then
-                  cp "$D" datos.json
-                  CAMBIO=1
-                fi
-              fi
+              # datos.json (TV vieja de MAFESA desde Katana) se retiró el 20-dic-2026: la TV ahora es /kdm/.
 
               rm -rf d d.zip aviso.new
 
@@ -107,7 +101,6 @@ jobs:
 
               if [ "$CAMBIO" = "1" ]; then
                 [ -f calidad.json ] && git add calidad.json
-                [ -f datos.json ] && git add datos.json
                 [ -f aviso.json ] && git add aviso.json
                 [ -f racks/aviso.json ] && git add racks/aviso.json
                 if ! git diff --cached --quiet; then
