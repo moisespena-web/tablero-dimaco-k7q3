@@ -74,7 +74,7 @@ tr.hi td{background:var(--ac-s)}
 <body>
 <div id="app"></div>
 <script>
-const VER = '11 · 14-dic-2026';
+const VER = '12 · 21-dic-2026';
 const API = (function(){ try{ return localStorage.getItem('rfq-api') || 'https://dimaco-rfq.moises-pena.workers.dev'; }catch(e){ return 'https://dimaco-rfq.moises-pena.workers.dev'; } })();
 let PIN = ''; try{ PIN = localStorage.getItem('rfq-pin')||''; }catch(e){}
 
@@ -132,6 +132,7 @@ const BASE = {
     { id:'op-ramos', n:'OP Mobility Ramos Arizpe', cliente:'OP Mobility', ciudad:'Ramos Arizpe, Coah.', km:601, dias:1.5, casetas:["San Nicolás de los Jassos", "Ventura–El Peyote", "Matehuala", "Pto. México/Huachichil", "Ojo Caliente", "Ojo Caliente", "Pto. México/Huachichil", "Matehuala", "Ventura–El Peyote", "San Nicolás de los Jassos"] },
     { id:'pemsa-celaya', n:'PEMSA Celaya', cliente:'PEMSA', ciudad:'Celaya, Gto.', km:94, dias:0.5, casetas:["Salamanca", "Salamanca"] },
     { id:'mafesa', n:'Mafesa', cliente:'Mafesa', ciudad:'Parque Ind. Castro del Río, Irapuato, Gto.', km:32, dias:0.5, casetas:[] },   // Río Guadajoz 208-A (Bind). ~32 km por carr. 45 libre, estimado
+    { id:'gm-4g', n:'GM Silao → 4G León', cliente:'GM / 4G', ciudad:'Silao y León, Gto.', km:46, dias:0.5, casetas:[] },   // DIMACO-GM 20 + GM-4G ~36 + 4G-DIMACO 36 = 92 km (km ida 46 × 2), sin casetas
     { id:'stellantis-saltillo', n:'4G León → Stellantis Saltillo', cliente:'Stellantis', ciudad:'Saltillo, Coah. (recoge en 4G León)', km:639, dias:2, casetas:["Cuarenta", "El Saucillo", "San Nicolás de los Jassos", "Ventura–El Peyote", "Matehuala", "Pto. México/Huachichil", "Pto. México/Huachichil", "Matehuala", "Ventura–El Peyote", "San Nicolás de los Jassos"] }   // DIMACO-4G 36 + 4G-Saltillo 647 + Saltillo-DIMACO 595 = 1,278 km
   ]
 };
