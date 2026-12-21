@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T09:10:02-06:00",
+  "stamp": "2026-12-21T09:25:31-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -154,14 +154,15 @@
      ],
      [
       "Inspección",
-      "NOT_STARTED"
+      "IN_PROGRESS"
      ]
     ],
     "av": {
      "Corte": "1814/1814",
      "Fresado": "1814/1814",
      "Doblez": "1020/1814",
-     "Limpieza": "136/1814"
+     "Limpieza": "136/1814",
+     "Inspección": "136/1814"
     },
     "grp": "sig",
     "prio": false,
@@ -714,9 +715,9 @@
    {
     "p": "Inspección",
     "c": "M06",
-    "h": 0,
+    "h": 136,
     "t": 3209,
-    "pct": 0
+    "pct": 4
    }
   ],
   "faltaPz": 46385,
@@ -1163,7 +1164,7 @@
    "M65": 0,
    "Doblez": 0,
    "Limpieza": 0,
-   "Inspección": 0
+   "Inspección": 136
   }
  }
 }
