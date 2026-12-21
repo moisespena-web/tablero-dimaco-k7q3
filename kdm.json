@@ -3,8 +3,8 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-20T23:44:15-06:00",
-  "hoy": "2026-12-20",
+  "stamp": "2026-12-21T00:04:52-06:00",
+  "hoy": "2026-12-21",
   "estaciones": [
    {
     "c": "M01",
@@ -1143,16 +1143,16 @@
    ],
    "semanas": {
     "actual": {
+     "cu": 0,
+     "al": 0,
+     "otro": 0,
+     "rango": "21-27 dic"
+    },
+    "pasada": {
      "cu": 5419,
      "al": 1941,
      "otro": 0,
      "rango": "14-20 dic"
-    },
-    "pasada": {
-     "cu": 0,
-     "al": 173,
-     "otro": 0,
-     "rango": "7-13 dic"
     }
    }
   }
