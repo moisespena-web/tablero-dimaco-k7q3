@@ -1,6 +1,7 @@
 name: Parche del servidor KDM
 # Aplica scripts/parche-servidor.mjs al servidor dimaco-estaciones en Cloudflare (solo las reglas que ahí se listan).
 # Corre cuando cambia ese archivo o a mano. Si el servidor ya tiene el cambio, no hace nada.
+# 21-dic-2026: la llave ya tiene permiso de editar el servidor (Workers Scripts).
 on:
   push:
     branches: [main]
