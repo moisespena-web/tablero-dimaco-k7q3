@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T15:47:00-06:00",
+  "stamp": "2026-12-21T16:07:36-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -69,6 +69,45 @@
      "Corte": "224/224",
      "M65": "1/224"
     },
+    "grp": "sig",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2640 · OC 0002769",
+    "ot": 2640,
+    "oc": "0002769",
+    "cu": true,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 22,
+    "mo": "MO 2640-02",
+    "sku": "37A14277-0001",
+    "nombre": "TERM CU 3/8\" x 3\" x 10.25\"",
+    "piezas": 504,
+    "plan": 504,
+    "entr": 0,
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "NOT_STARTED"
+     ],
+     [
+      "M65",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {},
     "grp": "sig",
     "prio": false,
     "nota": "",
@@ -720,8 +759,8 @@
     "p": "Corte",
     "c": "M01",
     "h": 3299,
-    "t": 3309,
-    "pct": 99
+    "t": 3813,
+    "pct": 86
    },
    {
     "p": "Fresado",
@@ -741,7 +780,7 @@
     "p": "M65",
     "c": "M08",
     "h": 1,
-    "t": 224,
+    "t": 728,
     "pct": 0
    },
    {
@@ -755,15 +794,15 @@
     "p": "Limpieza",
     "c": "M05",
     "h": 724,
-    "t": 3309,
-    "pct": 21
+    "t": 3813,
+    "pct": 18
    },
    {
     "p": "Inspección",
     "c": "M06",
     "h": 208,
-    "t": 3309,
-    "pct": 6
+    "t": 3813,
+    "pct": 5
    }
   ],
   "faltaPz": 46385,
