@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T14:28:54-06:00",
+  "stamp": "2026-12-21T14:34:05-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -667,6 +667,49 @@
     "oc": "0003425",
     "cu": false,
     "estadoKDM": "liberada"
+   },
+   {
+    "id": 21,
+    "mo": "MO 2642-02",
+    "sku": "37A14325-0001",
+    "nombre": "TERM CU 1/4\" x 4\" x 6.443\"",
+    "piezas": 100,
+    "plan": 100,
+    "entr": 0,
+    "entrega": "2027-06-01",
+    "deadline": "2027-06-01",
+    "fr": "2027-06-01",
+    "ops": [
+     [
+      "Corte",
+      "NOT_STARTED"
+     ],
+     [
+      "TM-2P",
+      "NOT_STARTED"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {},
+    "grp": "sig",
+    "prio": false,
+    "nota": "EN PLANEACIÓN",
+    "so": "OT 2642 · OC 0002841",
+    "ot": 2642,
+    "oc": "0002841",
+    "cu": true,
+    "estadoKDM": "abierta"
    }
   ],
   "avProc": [
@@ -674,8 +717,8 @@
     "p": "Corte",
     "c": "M01",
     "h": 3199,
-    "t": 3209,
-    "pct": 99
+    "t": 3309,
+    "pct": 96
    },
    {
     "p": "Fresado",
@@ -688,8 +731,8 @@
     "p": "TM-2P",
     "c": "M04",
     "h": 989,
-    "t": 989,
-    "pct": 100
+    "t": 1089,
+    "pct": 90
    },
    {
     "p": "M65",
@@ -702,21 +745,21 @@
     "p": "Doblez",
     "c": "M03",
     "h": 1736,
-    "t": 2903,
-    "pct": 59
+    "t": 3003,
+    "pct": 57
    },
    {
     "p": "Limpieza",
     "c": "M05",
     "h": 224,
-    "t": 3209,
+    "t": 3309,
     "pct": 6
    },
    {
     "p": "Inspección",
     "c": "M06",
     "h": 136,
-    "t": 3209,
+    "t": 3309,
     "pct": 4
    }
   ],
