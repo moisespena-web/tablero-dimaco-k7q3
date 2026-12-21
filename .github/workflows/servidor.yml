@@ -1,0 +1,29 @@
+name: Parche del servidor KDM
+# Aplica scripts/parche-servidor.mjs al servidor dimaco-estaciones en Cloudflare (solo las reglas que ahí se listan).
+# Corre cuando cambia ese archivo o a mano. Si el servidor ya tiene el cambio, no hace nada.
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/parche-servidor.mjs
+      - .github/workflows/servidor.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: servidor-kdm
+  cancel-in-progress: false
+jobs:
+  parche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Aplicar parche
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: node scripts/parche-servidor.mjs
