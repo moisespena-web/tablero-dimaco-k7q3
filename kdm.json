@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T15:31:32-06:00",
+  "stamp": "2026-12-21T15:47:00-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -683,7 +683,7 @@
     "ops": [
      [
       "Corte",
-      "NOT_STARTED"
+      "COMPLETED"
      ],
      [
       "TM-2P",
@@ -702,7 +702,9 @@
       "NOT_STARTED"
      ]
     ],
-    "av": {},
+    "av": {
+     "Corte": "100/100"
+    },
     "grp": "sig",
     "prio": false,
     "nota": "",
@@ -717,9 +719,9 @@
    {
     "p": "Corte",
     "c": "M01",
-    "h": 3199,
+    "h": 3299,
     "t": 3309,
-    "pct": 96
+    "pct": 99
    },
    {
     "p": "Fresado",
@@ -897,8 +899,8 @@
     "nombre": "Solera de cobre C110 1/4\" x 4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 180.06,
-    "stock": 49,
+    "req": 175.58,
+    "stock": 44.53,
     "pedido": 10,
     "falta": 122,
     "ots": "2642, 2645, 2647, 2648, 2649, 2650, 2651"
@@ -1202,7 +1204,7 @@
    }
   },
   "hoyPz": {
-   "Corte": 0,
+   "Corte": 100,
    "Fresado": 32,
    "TM-2P": 0,
    "M65": 0,
