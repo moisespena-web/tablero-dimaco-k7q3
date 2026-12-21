@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T14:34:05-06:00",
+  "stamp": "2026-12-21T14:39:16-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -704,12 +704,12 @@
     "av": {},
     "grp": "sig",
     "prio": false,
-    "nota": "EN PLANEACIÓN",
+    "nota": "",
     "so": "OT 2642 · OC 0002841",
     "ot": 2642,
     "oc": "0002841",
     "cu": true,
-    "estadoKDM": "abierta"
+    "estadoKDM": "liberada"
    }
   ],
   "avProc": [
