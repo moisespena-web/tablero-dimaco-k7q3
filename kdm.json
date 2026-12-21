@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T16:33:23-06:00",
+  "stamp": "2026-12-21T16:38:33-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -54,7 +54,7 @@
      ],
      [
       "M65",
-      "IN_PROGRESS"
+      "COMPLETED"
      ],
      [
       "Limpieza",
@@ -67,9 +67,9 @@
     ],
     "av": {
      "Corte": "224/224",
-     "M65": "1/224"
+     "M65": "224/224"
     },
-    "grp": "sig",
+    "grp": "limp",
     "prio": false,
     "nota": "",
     "so": "OT 2640 · OC 0002769",
@@ -779,9 +779,9 @@
    {
     "p": "M65",
     "c": "M08",
-    "h": 1,
+    "h": 224,
     "t": 728,
-    "pct": 0
+    "pct": 30
    },
    {
     "p": "Doblez",
@@ -1246,7 +1246,7 @@
    "Corte": 100,
    "Fresado": 32,
    "TM-2P": 0,
-   "M65": 0,
+   "M65": 223,
    "Doblez": 793,
    "Limpieza": 511,
    "Inspección": 208
