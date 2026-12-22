@@ -247,7 +247,8 @@ function cargarVW(){if(DEMO)return;Promise.all(LOTESVW.map(function(l){return fe
  BOMVW.sub='Antolin Tlaxcala · SO 2639 · '+txt.join(' · ');S.cntVW=sum;if(S.hoja===4)render();}).catch(function(){});}
 var DIB={'1':'2636HS01','1B':'2636HS01','2':'2636HS01','3':'2636HS01','8':'2636PT22','12':'2636PT32','20':'2636LS20','21':'2636LS21','22':'2636LS20'};
 function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juegos(),fr=freno(),NOW={};
- ((S.d&&S.d.trabajos)||[]).forEach(function(t){if(t.estado==='trabajando'&&t.item&&t.compKey===BOM.clave)NOW[t.item]=1;});
+ /* VIVO22DIC: "trabajando ahora" sale de KDM (lapso abierto o captura de los últimos 30 min de una MO de esta OT), ya no de Katana */
+ var KV=S.kv&&S.kv.vivo,otp=String(BOM.so)+'-';if(KV){(KV.lap||[]).forEach(function(l){if(l.it&&String(l.mo||'').indexOf(otp)===0)NOW[l.it]=1;});(KV.cap||[]).forEach(function(x){if(x.it&&String(x.mo||'').indexOf(otp)===0&&now-vvT(x.r)<=30*6e4&&+x.n>0)NOW[x.it]=1;});}
  var img=function(k,c){return P[k]?'<img class="'+c+'" src="'+P[k]+'">':'<div class="'+(c||'sd')+'"></div>';};
  var cards=VISI.map(function(v){var x=null;BOM.items.forEach(function(y){if(y.it===v[0])x=y;});if(!x)return '';
   var t=x.q*R,l=listo(x),pct=Math.min(100,Math.floor(l*100/t)),on=!!NOW[x.it],fz=fr&&fr.it===x.it&&J<R;
