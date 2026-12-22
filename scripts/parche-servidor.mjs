@@ -9,11 +9,13 @@
 //   5) 22-dic-2026: cambiar de máquina una MO del TM-2P (a M65 o Fresadora) y regresarla. Solo esa MO; la ruta del SKU no se toca.
 //      Lo usa quien tiene la acción "mover MO" (mo_mover: Moisés, Lupita y Cynthia). Queda en la tabla mo_maquina y en la bitácora.
 //      El tiempo por operación cuenta solo los lapsos de la máquina actual.
+//   6) 22-dic-2026: la misma regla para M65 y Fresadora: cualquiera de las tres (TM-2P, M65, Fresadora) se cambia por otra y se regresa a la suya.
 // Uso: node scripts/parche-servidor.mjs [--local archivo.js] (con --local solo prueba, no sube).
 import fs from "node:fs";
 
 const MARCA = "/* KDM21DIC */";
 const MARCA2 = "/* MAQ22DIC */";
+const MARCA3 = "/* MAQ3-22DIC */";
 const ANCLA = String.raw`if (ruta === "/kdm/api/mo/accion") {`;
 const MAQUINA = String.raw`if (ruta === "/kdm/api/mo/maquina") { ${MARCA2}
       if (!kdmPuede(u, "mo", "ver") || !u.admin && !u.p.a.mo_mover) return no();
@@ -62,6 +64,19 @@ const PARCHES = [
     viejo: "FROM est_lapsos l WHERE l.op_id = o.id), 0) seg,",
     nuevo: "FROM est_lapsos l WHERE l.op_id = o.id AND l.estacion = e.codigo), 0) seg,",
   },
+  {
+    marca: MARCA3,
+    nombre: "También se cambian las MOs de M65 y Fresadora",
+    viejo: String.raw`if ((o.ori || o.codigo) !== "M04") return mal("Solo se cambian de m\u00e1quina las operaciones del TM-2P.");`,
+    nuevo: String.raw`${MARCA3} if (!["M04", "M08", "M02"].includes(o.ori || o.codigo)) return mal("Solo se cambian de m\u00e1quina las operaciones de TM-2P, M65 y Fresadora.");`,
+  },
+  {
+    marca: MARCA3,
+    nombre: "Al regresar a su máquina recupera su tiempo",
+    viejo: `a === "M04" ? o.mo0 : null`,
+    nuevo: `a === o.ori ? o.mo0 : null`,
+  },
+  { marca: MARCA3, nombre: "Aviso con las tres máquinas", viejo: `mal("Elige M65 o Fresadora.")`, nuevo: `mal("Elige TM-2P, M65 o Fresadora.")` },
 ];
 
 function parchar(codigo) {
@@ -117,7 +132,7 @@ if (!up.ok || !uj.success) throw new Error(`Cloudflare no aceptó el cambio: HTT
 console.log("Subido.");
 
 const despues = await bajar();
-if (!despues.includes(MARCA) || !despues.includes(MARCA2)) throw new Error("Después de subir, el servidor no muestra el cambio.");
+if (!despues.includes(MARCA) || !despues.includes(MARCA2) || !despues.includes(MARCA3)) throw new Error("Después de subir, el servidor no muestra el cambio.");
 const app = await fetch("https://dimaco-estaciones.moises-pena.workers.dev/kdm/app");
 console.log("Revisión: el servidor tiene el cambio · /kdm/app responde", app.status);
 if (app.status >= 500) throw new Error("La página responde con error " + app.status);
