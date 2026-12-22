@@ -211,11 +211,28 @@ async function main() {
   let hoyPz = null;
   if (HY.length) { hoyPz = {}; for (const e of estaciones) hoyPz[e.n] = 0; for (const x of HY) hoyPz[x.n] = +x.pz || 0; }
 
+
+  /* VIVO22DIC (Moisés, 22-dic-2026): datos para "DIMACO en VIVO" (oficina/): estaciones de las dos líneas,
+     lapsos abiertos, capturas de 2 días y avance de todas las MOs abiertas. Si algo falla, kdm.json sale igual sin "vivo". */
+  let vivo = null;
+  try {
+    const vEst = await q("v_est", `SELECT codigo c,nombre n,linea l,orden o FROM estaciones WHERE activo=1 ORDER BY linea,orden`);
+    const vLap = await q("v_lap", `SELECT l.id,e.codigo c,l.inicio i,l.operador op,m.numero mo,p.nombre pn,x.hechas h,x.piezas pz
+      FROM est_lapsos l JOIN mo_operaciones x ON x.id=l.op_id JOIN estaciones e ON e.id=x.estacion_id JOIN mo m ON m.id=x.mo_id JOIN productos p ON p.id=m.producto_id
+      WHERE l.fin IS NULL ORDER BY l.inicio`);
+    /* Armado y Soldadura 1 mandó capturas de miles (21-dic): no son piezas reales, no se cuentan */
+    const vCap = await q("v_cap", `SELECT c.estacion c,c.n,c.recibido r,c.origen o,m.numero mo FROM mo_capturas c LEFT JOIN mo m ON m.id=c.mo_id
+      WHERE c.recibido>=datetime('now','-2 days') AND NOT (c.origen LIKE 'Armado y Soldadura%' AND c.n>=300) ORDER BY c.recibido DESC LIMIT 600`);
+    const vMo = await q("v_mo", `SELECT m.numero mo,c.abreviatura cli,p.nombre pn,m.cantidad q,m.fecha_req fr,e.codigo ec,MIN(x.secuencia) s,SUM(x.piezas) p,SUM(MIN(x.hechas,x.piezas)) h
+      FROM mo m JOIN productos p ON p.id=m.producto_id ${J_CLI} JOIN mo_operaciones x ON x.mo_id=m.id JOIN estaciones e ON e.id=x.estacion_id
+      WHERE m.estado IN ('abierta','liberada') GROUP BY m.id,e.id ORDER BY m.numero,s`);
+    vivo = { est: vEst, lap: vLap, cap: vCap, mo: vMo };
+  } catch (e) { console.warn("vivo falló: " + e.message); }
   const datos = {
     fuente: "KDM", modo: "entregas", cliente: CLIENTE, stamp: STAMP, hoy: HOY,
     estaciones, rows, avProc, faltaPz: +FAL.falta || 0,
     material: NEC.material, materialDet: NEC.det, materialNota: "",
-    entregasMes, hoyPz, alertaLimpieza,
+    entregasMes, hoyPz, alertaLimpieza, vivo,
   };
   for (const k of Object.keys(datos)) if (datos[k] == null) delete datos[k];
   writeFileSync(OUT, JSON.stringify({ datos }, null, 1) + "\n");

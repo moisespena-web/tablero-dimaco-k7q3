@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>DIMACO en VIVO</title>
+<!-- 22-dic-2026 (Moisés): hojas Racks y MAFESA ya leen KDM (kdm.json → vivo) y lleva el logo de KDM -->
 <!-- 15-dic-2026 (Moisés): el tablero se llama "DIMACO en VIVO"; ícono en oficina/icon.png (herramientas/oficina/icono_vivo.py) -->
 <link rel="icon" href="icon.png?v=v1215"><link rel="apple-touch-icon" href="icon.png?v=v1215"><meta name="apple-mobile-web-app-title" content="DIMACO en VIVO"><meta name="apple-mobile-web-app-capable" content="yes">
 <!-- AHORA8DIC / PROY8DIC (Moisés, 8-dic-2026): tablero privado de la TV de su oficina.
@@ -95,7 +96,7 @@ var BOM={so:'2636',clave:'2636LP',racks:417,items:[
 var S={d:null,cnt:{},tcnt:{},ok:null,err:'',so:{},cli:{},rot:0,hoja:0,pausa:false,tv:null};
 // MAF8DIC: hoja 2 = MAFESA (columnas = estaciones Mafesa del worker; KPIs del Tablero TV Mafesa, GET /tablero)
 var MCOLS=[['Corte',['Corte Mafesa'],'#e8a33d',['Corte']],['Taladro / M65',['Taladro / M65'],'#5b8def',['Taladro','M65']],['TM-2P (CNC)',['TM-2P'],'#ab47bc',['CNC']],['Doblez',['Doblez Mafesa'],'#26a69a',['Doblez']],['Limpieza & SQA',['Limpieza & SQA'],'#ef5350',['Limpieza & SQA']]];
-var HOJAS=['Racks','Mafesa','Estaciones','D2UC dibujos','Antolin VW38 dibujos','Resumen del día'];   // ORDEN10DIC (Moy): dibujos de D2UC y Antolin juntos   // VW38LP10DIC: hoja 6 = base VW38 (OT 2639) igual que D2UC
+var HOJAS=['Racks en vivo','MAFESA en vivo','Estaciones','D2UC dibujos','Antolin VW38 dibujos','Resumen del día'];   // ORDEN10DIC (Moy): dibujos de D2UC y Antolin juntos   // VW38LP10DIC: hoja 6 = base VW38 (OT 2639) igual que D2UC
 function irHoja(n){S.hoja=(S.hoja+n+HOJAS.length)%HOJAS.length;S.cuenta=0;render();}
 function verHoja(i){S.hoja=i;S.cuenta=0;render();}
 function pausar(){S.pausa=!S.pausa;render();}
@@ -123,7 +124,7 @@ function cargar(){
   fetch(WORKER+'/comp?p='+BOM.clave+'T',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}),
   fetch(WORKER+'/tablero',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;})])
  .then(function(a){if(!a[0].ok)throw new Error(a[0].error||'error');S.d=a[0];if(S.d.mos&&S.d.mos.length){var abiertas={};S.d.mos.forEach(function(m){abiertas[m.mo]=1;});S.d.trabajos=(S.d.trabajos||[]).filter(function(t){return t.item||abiertas[t.mo];});}   /* CERRADA10DIC: sin START viejos de MOs ya terminadas (2637 / 1) */if(a[1]&&a[1].ok)S.cnt=a[1].cnt||{};if(a[2]&&a[2].ok)S.tcnt=a[2].cnt||{};if(a[3]&&a[3].datos)S.tv=a[3].datos;
-  S.ok=new Date();S.err=a[0].falla?'Katana tardó; datos de hace unos minutos':'';render();})
+  S.ok=new Date();S.err=a[0].falla?'':'';render();})
  .catch(function(){S.err='Sin conexión con el servidor'+(S.ok?' · último dato '+hhmm(S.ok):'');render();});}
 // ---- D2UC (mismas cuentas que la pantalla BOM) ----
 function c(it,p){return S.cnt[it+'|'+p]||0;}
@@ -163,7 +164,7 @@ function columna(col,lista,now){lista=lista.filter(function(t){return t.item||!l
  if(lista.length>MAX)h+='<div class="mas">+ '+(lista.length-MAX)+' más</div>';
  return h+'</div>';}
 function RDEP(d){return COLS.some(function(c){return c[1].indexOf(d)>=0;});}
-function render(){var fr0=document.getElementById('estfr');if(fr0&&S.hoja!==2)fr0.style.display='none';document.body.className=S.hoja===5?'r5':'';if(S.hoja===5)return renderRes();if(S.hoja===1)return renderMafesa();if(S.hoja===3)return renderD2UC();if(S.hoja===4)return renderVW38();if(S.hoja===2)return renderEst();
+function render(){var fr0=document.getElementById('estfr');if(fr0&&S.hoja!==2)fr0.style.display='none';document.body.className=S.hoja===5?'r5':'';if(S.hoja===5)return renderRes();if(S.hoja===1)return renderVivo('M');if(S.hoja===0)return renderVivo('R');if(S.hoja===3)return renderD2UC();if(S.hoja===4)return renderVW38();if(S.hoja===2)return renderEst();
  var now=Date.now(),T=(S.d&&S.d.trabajos)||[],M=(S.d&&S.d.mos)||[];
  T.sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});
  // proyectos: todos los que tienen MOs abiertas de racks; primero los que tienen trabajo ahora, luego por entrega
@@ -176,7 +177,7 @@ function render(){var fr0=document.getElementById('estfr');if(fr0&&S.hoja!==2)fr
  var resto=sos.slice(1),pag=Math.max(1,Math.ceil(resto.length/3)),pg=S.rot%pag,vis=[sos[0]].concat(resto.slice(pg*3,pg*3+3));
  var nCol=COLS.filter(function(col){return T.some(function(t){return t.estado==='trabajando'&&col[1].indexOf(t.dep)>=0;});}).length;
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · EN VIVO POR PROYECTO</h1><div class="sub">Arriba: cómo va cada proyecto · Abajo: lo que cada estación trabaja en este momento, con la etiqueta de su proyecto</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · EN VIVO POR PROYECTO</h1><div class="sub">Arriba: cómo va cada proyecto · Abajo: lo que cada estación trabaja en este momento, con la etiqueta de su proyecto</div></div></div>'+
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+nCol+' de '+COLS.length+' estaciones trabajando</div>'+pills()+'</div></div>';
  h+='<div class="proys">';vis.forEach(function(so){h+=cuadro(so,P[so].slice(),vivo[so]||0);});for(var i=vis.length;i<4;i++)h+='<div></div>';h+='</div>';
  h+='<div class="cols">';COLS.forEach(function(col){h+=columna(col,T.filter(function(t){return col[1].indexOf(t.dep)>=0;}),now);});h+='</div>';
@@ -196,7 +197,7 @@ function renderMafesa(){
  T.sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});
  var nCol=MCOLS.filter(function(col){return T.some(function(t){return t.estado==='trabajando'&&col[1].indexOf(t.dep)>=0;});}).length;
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>MAFESA · EN VIVO</h1><div class="sub">Lo que cada estación de Mafesa trabaja en este momento · piezas procesadas hoy por estación</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>MAFESA · EN VIVO</h1><div class="sub">Lo que cada estación de Mafesa trabaja en este momento · piezas procesadas hoy por estación</div></div></div>'+
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+nCol+' de '+MCOLS.length+' estaciones trabajando</div>'+pills()+'</div></div>';
  // KPIs
  var EM=D.entregasMes||{},ms=EM.meses||[],cm=ms[ms.length-1]||{},pz=(cm.cu||0)+(cm.al||0),meta=cm.meta||0,pct=meta?Math.round(pz*100/meta):0,esp=meta*(EM.diasPasados||0)/(EM.diasHab||1);
@@ -254,7 +255,7 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
    '<div class="rr">'+x.ruta.join(' → ')+' · '+x.q+' por rack'+(on?' · <span class="live">● TRABAJANDO AHORA</span>':(fz?' · <span style="color:#ff6b5e;font-weight:800">FRENA EL JUEGO</span>':''))+'</div>'+
    '<div class="bar"><i style="width:'+Math.max(2,pct)+'%;background:'+(fz?'#ff6b5e':'#5b8def')+'"></i></div><div class="nn"><b>'+f(l)+'</b> de '+f(t)+' pz ('+pct+'%)</div></div>';}).join('');
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>'+(BOM.tit||'D2UC-2 · RACK A TO B · IP LOWER')+'</h1><div class="sub">'+(BOM.sub||'OpMobility USA · SO 2636')+' · '+f(R)+' racks · dibujos y avance en vivo de la pantalla BOM</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>'+(BOM.tit||'D2UC-2 · RACK A TO B · IP LOWER')+'</h1><div class="sub">'+(BOM.sub||'OpMobility USA · SO 2636')+' · '+f(R)+' racks · dibujos y avance en vivo de la pantalla BOM</div></div></div>'+
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div>';
  h+='<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">'+(BOM.isoT||'Rack D2UC-2 <span>· vista isométrica</span>')+'</div>'+img(BOM.iso||'2636OP01','big')+'</div>'+
   '<div class="p" style="flex:1"><div class="pt">'+(BOM.lpT||'Low profile <span>· subensamble 01</span>')+'</div>'+img(BOM.lp||'2636LP01','big')+
@@ -266,7 +267,7 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
 /* ESTHOJA10DIC (Moy, 10-dic-2026): hoja 4 = las 5 estaciones de racks tal cual las ven Mario, Luis, Arturo y Ricardo (liga estaciones-racks, modo solo ver).
    El iframe vive fuera de #app para no recargarse cada segundo; se acomoda sobre el hueco de la hoja. */
 function renderEst(){var now=Date.now(),fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · ESTACIONES EN VIVO</h1><div class="sub">Lo mismo que ve cada operador en su teléfono · solo ver, aquí no se mueve nada</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · ESTACIONES EN VIVO</h1><div class="sub">Lo mismo que ve cada operador en su teléfono · solo ver, aquí no se mueve nada</div></div></div>'+
   '<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div><div id="estph" style="flex:1;min-height:0;margin-top:1.2vh"></div>'+
   '<div class="foot"><span>'+ctl()+(S.pausa?' <b style="color:#F2A93B">EN PAUSA</b>':' Esta hoja dura 3 min y se queda mientras la uses · ⏸ para dejarla fija')+'</span><span>Toca una tarjeta para ver su detalle o su BOM</span></div>';
  document.getElementById('app').innerHTML=h;
@@ -309,7 +310,7 @@ function renderRes(){var now=Date.now(),R=S.res,d=diaRes(),hoy=d===hoyMX(now),M=
   h+='<div class="r5fr">'+frase(p)+'</div>';if(p.ch.length){h+='<div class="r5chs">';p.ch.slice(0,12).forEach(function(x){h+='<div class="r5ch'+(x.mo?' w':'')+'"><em>'+E(x.em)+'</em><span>'+E(x.t)+'<small>'+E(x.s)+'</small></span><b>'+f(x.pz)+'</b></div>';});h+='</div>';}
   return h+'</div>';};
  var fd=new Date(d+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
- var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><div class="r5h1">¡Gracias, equipo! Así nos fue '+(hoy?'hoy':'el '+E(fd.split(' ')[0]))+' 💪</div><div class="sub">Resumen del día por colaborador · '+E(fd)+'</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><div class="r5h1">¡Gracias, equipo! Así nos fue '+(hoy?'hoy':'el '+E(fd.split(' ')[0]))+' 💪</div><div class="sub">Resumen del día por colaborador · '+E(fd)+'</div></div></div>'+
   '<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'}))+'</div>'+pills()+'</div></div>';
  h+='<div class="r5hero"><div class="r5hb big"><small>🏆 Piezas que hicimos '+(hoy?'hoy':'ese día')+' entre todos</small><b>'+f(TOT)+'</b></div>'+
   '<div class="r5hb"><small>🔧 Low profile D2UC soldados '+(hoy?'hoy':'')+'</small><b>'+f(lp('Soldadura'))+'</b><small>llevamos '+f(cnt['LP|Soldadura']||0)+' de '+f(BOM.racks)+' · ¡vamos por más!</small></div>'+
@@ -346,7 +347,75 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
   {dep:'Doblez Mafesa',operador:'Miguel',mo:'MO-648',sku:'37A7710-0001',nombre:'Ángulo de refuerzo',paso:'Doblez',estado:'trabajando',inicio:a(55),hechas:205,total:400,segAcum:205*16,metaSeg:20}]},
   tv:{hoyFecha:hoyMX(n),hoyPz:{'Corte':210,'Taladro':60,'M65':36,'CNC':61,'Doblez':205,'Limpieza & SQA':148},
    entregasMes:{diasHab:23,diasPasados:5,meses:[{cu:1888,al:1160,meta:25000}]},rows:[{mo:'MO-619',deadline:'2026-12-01'},{mo:'MO-624',deadline:'2026-12-03'}].concat(new Array(12).fill({mo:'x',deadline:'2026-12-20'}))}};}
-cargarRacks();cargar();cargarVW();setInterval(cargarVW,60000);cargarAyer();cargarRes();setInterval(cargarRes,120000);setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=(S.hoja===2?180:30)){S.cuenta=0;irHoja(1);}   /* ESTHOJA10DIC: la hoja Estaciones dura 3 min y se queda mientras la uses */},1000);
+/* VIVO22DIC (Moisés, 22-dic-2026): hojas 1 (Racks) y 2 (MAFESA) leen KDM, no Katana.
+   Datos: ../kdm.json → datos.vivo (lo arma scripts/kdm-tv.mjs cada ~5 min): estaciones, lapsos abiertos, capturas de 2 días, avance de MOs abiertas.
+   Verde parpadeando = lapso abierto de hoy o captura en los últimos 30 min · Rojo parpadeando = lapso olvidado (> 11 h, o de otro día ya pasadas las 6:00) · Gris = parada.
+   El HTML solo se reemplaza si cambió, para que el parpadeo no se reinicie cada segundo. */
+(function(){var st=document.createElement('style');st.textContent=
+'.vvTop{display:flex;align-items:center;gap:1.1vw}.vvTop .kl{height:7.4vh}.vvTop .dl{height:6vh;background:#fff;padding:.7vh .75vw;border-radius:12px}'+
+'.vvTop h1 span{color:#F5C518}.vvTop .clock{margin-left:auto}'+
+'.vvBan{display:flex;align-items:center;gap:.8vw;border-radius:12px;padding:1vh 1vw;font-size:2.2vh;margin:1.4vh 0 1.2vh}.vvBan.on{background:#12301f;border:1px solid #2E9E5B}.vvBan.on b{color:#3ecf6e}.vvBan.off{background:#1b232b;border:1px solid #2b3640}.vvBan .wr{margin-left:auto;color:#ff8a80;font-size:1.9vh;display:flex;align-items:center;gap:.5vw}'+
+'.vvKp{display:grid;grid-template-columns:repeat(4,1fr);gap:.75vw;margin-bottom:1.2vh}.vvK{background:#1b232b;border-radius:12px;padding:1vh .9vw;border-top:.6vh solid #F5C518;min-width:0}.vvK small{font-size:1.5vh;color:#9aa4ad}.vvK b{display:block;font-size:4vh;line-height:1.15}.vvK b small{font-size:1.7vh}.vvK i{font-style:normal;font-size:1.4vh;color:#9aa4ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}'+
+'.vvPj{display:grid;grid-template-columns:repeat(4,1fr);gap:.75vw;margin-bottom:1.2vh}.vvP{background:#1b232b;border-radius:12px;padding:1vh .9vw;border-top:.6vh solid var(--c);min-width:0}.vvP .t{font-size:1.55vh;color:#9aa4ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vvP .t b{color:#fff;font-size:1.85vh}.vvP .big{font-size:3.9vh;font-weight:700;line-height:1.15}.vvP .big small{font-size:1.65vh;color:#9aa4ad;font-weight:400}'+
+'.vvG{display:grid;gap:.75vw;flex:1;min-height:0}.vvC{background:#1b232b;border-radius:12px;padding:1.1vh .8vw;border:2px solid transparent;display:flex;flex-direction:column;gap:.5vh;min-width:0;overflow:hidden}'+
+'.vvC.on{border-color:#2E9E5B;background:#14281d}.vvC.wr{border-color:#dc2626;background:#2a1517}.vvC.off{opacity:.78}'+
+'.vvC h2{font-size:2.4vh;display:flex;align-items:center;gap:.5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vvC .st{font-size:1.65vh;color:#cfd6dc;line-height:1.3}.vvC .st b{color:#fff}.vvC .mu{font-size:1.45vh;color:#9aa4ad}'+
+'.vvD{width:1.9vh;height:1.9vh;border-radius:50%;flex:none;display:inline-block;background:#4b5866}.vvD.on{background:#3ecf6e;animation:vvBl 1.1s ease-in-out infinite}.vvD.wr{background:#ef4444;animation:vvBr 1.1s ease-in-out infinite}'+
+'@keyframes vvBl{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(62,207,110,.8)}50%{opacity:.3;box-shadow:0 0 0 1.1vh rgba(62,207,110,0)}}@keyframes vvBr{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,.8)}50%{opacity:.3;box-shadow:0 0 0 1.1vh rgba(239,68,68,0)}}'+
+'.vvBar{height:.9vh;background:#2b3640;border-radius:5px;overflow:hidden;margin-top:auto}.vvBar i{display:block;height:100%;background:#F5C518}'+
+'.vvN{display:flex;justify-content:space-between;gap:.5vw;font-size:1.4vh;color:#9aa4ad;flex-wrap:wrap}.vvN b{color:#e8eaed;font-size:2vh}'+
+'.vvCaps{display:flex;gap:.55vw;margin-top:1.1vh}.vvCaps>small{font-size:1.5vh;color:#9aa4ad;width:6vw;align-self:center}.vvCp{flex:1;background:#1b232b;border-radius:10px;padding:.7vh .7vw;font-size:1.4vh;color:#9aa4ad;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vvCp b{color:#e8eaed;font-size:1.6vh}';
+document.head.appendChild(st);})();
+var KDMLOGO='kdm.png?v=1222';
+function cargarKV(){fetch('../kdm.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.datos){S.kv=j.datos;if(S.hoja<2)render();}}).catch(function(){});}
+function vvT(t){if(!t)return NaN;t=String(t);return Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(t)?t:t.replace(' ','T')+'Z');}
+function vvHace(ms){var m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?'ahorita':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):'hace '+Math.floor(m/1440)+' d';}
+function vvCuando(ms){var d=hoyMX(ms),h=hoyMX(Date.now());return (d===h?'hoy ':(d===hoyMX(Date.now()-864e5)?'ayer ':new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'short',timeZone:'America/Mexico_City'})+' '))+hhmm(ms);}
+function vvOp(o){var m=String(o||'').match(/\(([^)]+)\)/);return m&&!/^operador$/i.test(m[1])?m[1]:'';}
+function renderVivo(L){var now=Date.now(),K=S.kv||{},V=K.vivo,hoy=hoyMX(now),ayer=hoyMX(now-864e5),maf=L==='M';
+ var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
+ var tit=maf?'MAFESA':'Racks';
+ var h='<div id="vvRoot" style="display:contents"></div><div class="top vvTop"><img class="kl" src="'+KDMLOGO+'" alt="KDM"><img class="dl" src="'+LOGO+'" alt="DIMACO"><div><h1>DIMACO <span>en VIVO</span> · '+tit+'</h1><div class="sub">'+(maf?'Qué estación de MAFESA trabaja ahorita, qué MO trae y cómo va cada proceso':'Estaciones de racks en vivo y cómo va cada proyecto')+' · datos de KDM</div></div>'+
+  (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div>';
+ if(!V){h+='<div class="vvBan off" style="flex:1;justify-content:center;font-size:3vh">Esperando datos de KDM…</div><div class="foot"><span>'+ctl()+'</span><span></span></div>';return vvPon(h);}
+ var est=V.est.filter(function(e){return e.l===L;}),nom={};V.est.forEach(function(e){nom[e.c]=e.n;});
+ var mos=V.mo.filter(function(r){return maf?r.cli==='MAF':r.cli!=='MAF';});
+ var cards=est.map(function(e){var c=e.c,ls=V.lap.filter(function(l){return l.c===c;}),lp=null,lw=null;
+   ls.forEach(function(l){var t=vvT(l.i),hMX=+new Date(now).toLocaleString('en-US',{hour:'numeric',hour12:false,timeZone:'America/Mexico_City'})%24,olv=now-t>11*36e5||(hoyMX(t)!==hoy&&hMX>=6);if(olv){if(!lw)lw=l;}else{if(!lp)lp=l;}});
+   var cs=V.cap.filter(function(x){return x.c===c;}),u=cs[0],ut=u?vvT(u.r):NaN,rec=u&&now-ut<=30*6e4;
+   var hp=0,ap=0;cs.forEach(function(x){var d=hoyMX(vvT(x.r));if(d===hoy)hp+=+x.n||0;else if(d===ayer)ap+=+x.n||0;});
+   var av=mos.filter(function(r){return r.ec===c;}),ph=0,pt=0;av.forEach(function(r){ph+=+r.h||0;pt+=+r.p||0;});
+   var s=lp||(!lw&&rec)?'on':lw?'wr':'off';
+   return {c:c,n:e.n,s:s,lp:lp,lw:lw,u:u,ut:ut,rec:rec,hp:hp,ap:ap,ph:ph,pt:pt,op:(lp&&lp.op)||vvOp(u&&u.o)};});
+ if(!maf)cards=cards.filter(function(x){return x.s!=='off'||x.pt>x.ph||x.u;});
+ var on=cards.filter(function(x){return x.s==='on';}),wr=cards.filter(function(x){return x.s==='wr';});
+ h+=on.length?'<div class="vvBan on"><span class="vvD on"></span><b>'+on.length+(on.length>1?' estaciones trabajando':' estación trabajando')+' ahora</b> de '+cards.length+' · '+tit:'<div class="vvBan off"><span class="vvD"></span><b>Nadie trabajando ahorita</b> · '+tit+' · ninguna estación con lapso abierto ni capturas en los últimos 30 min';
+ h+=(wr.length?'<span class="wr"><span class="vvD wr"></span>'+wr.length+(wr.length>1?' lapsos olvidados: ':' lapso olvidado: ')+E(wr.map(function(x){return x.n;}).join(', '))+'</span>':'')+'</div>';
+ if(maf){var M={},pend=0,venc={},hT=0,aT=0;mos.forEach(function(r){M[r.mo]=1;pend+=(+r.p||0)-(+r.h||0);if(r.fr&&r.fr<hoy)venc[r.mo]=1;});cards.forEach(function(x){hT+=x.hp;aT+=x.ap;});
+  var cu=cards.slice().sort(function(a,b){return (b.pt-b.ph)-(a.pt-a.ph);})[0];
+  h+='<div class="vvKp"><div class="vvK"><small>MOs en proceso (KDM)</small><b>'+f(Object.keys(M).length)+'</b><i>'+on.length+' estaciones trabajando ahora</i></div>'+
+   '<div class="vvK"><small>Piezas procesadas hoy</small><b>'+f(hT)+'</b><i>ayer: '+f(aT)+' pz</i></div>'+
+   '<div class="vvK"><small>Piezas de proceso por hacer</small><b>'+f(pend)+'</b><i>'+(cu&&cu.pt>cu.ph?'más carga: '+E(cu.n)+' ('+f(cu.pt-cu.ph)+' pz)':'')+'</i></div>'+
+   '<div class="vvK"><small>MOs vencidas</small><b'+(Object.keys(venc).length?' style="color:#ff6b5e"':'')+'>'+Object.keys(venc).length+'</b><i>'+(Object.keys(venc).length?E(Object.keys(venc).slice(0,4).join(' · ')):'ninguna pasada de fecha')+'</i></div></div>';}
+ else{var P={},O=[];mos.forEach(function(r){if(!P[r.mo]){P[r.mo]={mo:r.mo,cli:r.cli,pn:r.pn,q:+r.q,ops:[]};O.push(P[r.mo]);}P[r.mo].ops.push(r);});
+  var col={OPU:'#ab47bc',ANTT:'#26a69a'};
+  h+='<div class="vvPj">'+O.slice(0,4).map(function(p){var ul=p.ops[p.ops.length-1],pc=ul.p?Math.min(100,Math.floor(ul.h*100/ul.p)):0,c=col[p.cli]||'#5b8def';
+   var tx=p.ops.slice(-3).map(function(r){return E(nom[r.ec]||r.ec)+' '+f(r.h);}).join(' · ')+' de '+f(ul.p);
+   return '<div class="vvP" style="--c:'+c+'"><div class="t"><b>'+E(p.cli)+' · '+E(p.pn)+'</b> · MO '+E(p.mo)+'</div><div class="big">'+f(ul.h)+' <small>de '+f(ul.p)+' en '+E(nom[ul.ec]||ul.ec)+'</small></div><div class="vvBar"><i style="width:'+pc+'%;background:'+c+'"></i></div><div class="t" style="margin-top:.5vh">'+tx+'</div></div>';}).join('')+'</div>';}
+ var nc=cards.length,cols=maf?4:Math.min(6,Math.max(4,Math.ceil(nc/2)));
+ h+='<div class="vvG" style="grid-template-columns:repeat('+cols+',1fr)">'+cards.map(function(x){var pc=x.pt?Math.floor(x.ph*100/x.pt):0,txt,mu;
+   if(x.lp){txt='<b>Trabajando · MO '+E(x.lp.mo)+'</b><br>'+(x.op?E(x.op)+' · ':'')+'desde '+hhmm(vvT(x.lp.i));mu=E(x.lp.pn||'')+' · '+f(x.lp.h)+' de '+f(x.lp.pz)+' pz';}
+   else if(x.lw){txt='<b style="color:#ff8a80">Lapso olvidado · MO '+E(x.lw.mo)+'</b><br>abierto desde '+vvCuando(vvT(x.lw.i));mu='Ciérralo en KDM → Estaciones ahorita';}
+   else if(x.rec){txt='<b>Capturó '+vvHace(x.ut)+(x.u.mo?' · MO '+E(x.u.mo):'')+'</b>'+(x.op?'<br>'+E(x.op):'');mu='+'+f(x.u.n)+' pz';}
+   else{txt='Parada';mu=x.u?'Última captura '+vvCuando(x.ut)+(x.op?' · '+E(x.op):''):'Sin capturas en 2 días';}
+   return '<div class="vvC '+x.s+'"><h2><span class="vvD '+x.s+'"></span>'+E(x.n)+'</h2><div class="st">'+txt+'</div><div class="mu">'+mu+'</div><div class="vvN"><span>Hoy <b>'+f(x.hp)+'</b> pz · ayer '+f(x.ap)+'</span>'+(x.pt?'<span>MOs abiertas <b>'+f(x.ph)+'/'+f(x.pt)+'</b> · '+pc+'%</span>':'')+'</div>'+(x.pt?'<div class="vvBar"><i style="width:'+pc+'%"></i></div>':'')+'</div>';}).join('')+'</div>';
+ var cl=V.cap.filter(function(x){return String(x.c).charAt(0)===L;}).slice(0,5);
+ if(cl.length)h+='<div class="vvCaps"><small>Últimas capturas</small>'+cl.map(function(x){var t=vvT(x.r);return '<div class="vvCp"><b>'+E(nom[x.c]||x.c)+'</b> · '+(+x.n<0?'corrección ':'+')+f(x.n)+' pz<br>'+(x.mo?'MO '+E(x.mo)+' · ':'')+vvHace(t)+'</div>';}).join('')+'</div>';
+ var stp=vvT(K.stamp);
+ h+='<div class="foot"><span>'+ctl()+(stp?' Datos de KDM de las '+hhmm(stp)+' · se revisan cada minuto':'')+(S.pausa?' · <b style="color:#F2A93B">EN PAUSA</b>':'')+'</span><span>Verde parpadeando = trabajando · Rojo parpadeando = lapso olvidado · Gris = parada</span></div>';
+ return vvPon(h);}
+function vvPon(h){if(h===S.vvLast&&document.getElementById('vvRoot'))return;S.vvLast=h;document.getElementById('app').innerHTML=h;}
+cargarKV();setInterval(cargarKV,60000);cargarRacks();cargar();cargarVW();setInterval(cargarVW,60000);cargarAyer();cargarRes();setInterval(cargarRes,120000);setInterval(cargarAyer,600000);setInterval(cargar,60000);setInterval(cargarRacks,600000);setInterval(render,1000);S.cuenta=0;setInterval(function(){if(S.pausa)return;S.cuenta++;if(S.cuenta%15===0)S.rot++;if(S.cuenta>=(S.hoja===2?180:30)){S.cuenta=0;irHoja(1);}   /* ESTHOJA10DIC: la hoja Estaciones dura 3 min y se queda mientras la uses */},1000);
 (function(){var h=parseInt(Q.get('hoja')||'',10);if(h>=2&&h<=HOJAS.length)S.hoja=h-1;})();
 /* SOLO15DIC (Moisés, 15-dic-2026): ?solo=1 = una sola hoja fija, sin rotar ni botones. Así la TV "MO en proceso Racks"
    muestra ESTA misma hoja (D2UC = hoja 4, Antolin VW38 = hoja 5) y las dos TV se ven siempre igual. */
