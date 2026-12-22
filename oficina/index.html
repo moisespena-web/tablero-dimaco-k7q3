@@ -177,7 +177,7 @@ function render(){var fr0=document.getElementById('estfr');if(fr0&&S.hoja!==2)fr
  var resto=sos.slice(1),pag=Math.max(1,Math.ceil(resto.length/3)),pg=S.rot%pag,vis=[sos[0]].concat(resto.slice(pg*3,pg*3+3));
  var nCol=COLS.filter(function(col){return T.some(function(t){return t.estado==='trabajando'&&col[1].indexOf(t.dep)>=0;});}).length;
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · EN VIVO POR PROYECTO</h1><div class="sub">Arriba: cómo va cada proyecto · Abajo: lo que cada estación trabaja en este momento, con la etiqueta de su proyecto</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · EN VIVO POR PROYECTO</h1><div class="sub">Arriba: cómo va cada proyecto · Abajo: lo que cada estación trabaja en este momento, con la etiqueta de su proyecto</div></div></div>'+
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+nCol+' de '+COLS.length+' estaciones trabajando</div>'+pills()+'</div></div>';
  h+='<div class="proys">';vis.forEach(function(so){h+=cuadro(so,P[so].slice(),vivo[so]||0);});for(var i=vis.length;i<4;i++)h+='<div></div>';h+='</div>';
  h+='<div class="cols">';COLS.forEach(function(col){h+=columna(col,T.filter(function(t){return col[1].indexOf(t.dep)>=0;}),now);});h+='</div>';
@@ -197,7 +197,7 @@ function renderMafesa(){
  T.sort(function(a,b){return (a.estado==='trabajando'?0:1)-(b.estado==='trabajando'?0:1)||String(b.inicio||'').localeCompare(String(a.inicio||''));});
  var nCol=MCOLS.filter(function(col){return T.some(function(t){return t.estado==='trabajando'&&col[1].indexOf(t.dep)>=0;});}).length;
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>MAFESA · EN VIVO</h1><div class="sub">Lo que cada estación de Mafesa trabaja en este momento · piezas procesadas hoy por estación</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>MAFESA · EN VIVO</h1><div class="sub">Lo que cada estación de Mafesa trabaja en este momento · piezas procesadas hoy por estación</div></div></div>'+
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+' · '+nCol+' de '+MCOLS.length+' estaciones trabajando</div>'+pills()+'</div></div>';
  // KPIs
  var EM=D.entregasMes||{},ms=EM.meses||[],cm=ms[ms.length-1]||{},pz=(cm.cu||0)+(cm.al||0),meta=cm.meta||0,pct=meta?Math.round(pz*100/meta):0,esp=meta*(EM.diasPasados||0)/(EM.diasHab||1);
@@ -255,7 +255,7 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
    '<div class="rr">'+x.ruta.join(' → ')+' · '+x.q+' por rack'+(on?' · <span class="live">● TRABAJANDO AHORA</span>':(fz?' · <span style="color:#ff6b5e;font-weight:800">FRENA EL JUEGO</span>':''))+'</div>'+
    '<div class="bar"><i style="width:'+Math.max(2,pct)+'%;background:'+(fz?'#ff6b5e':'#5b8def')+'"></i></div><div class="nn"><b>'+f(l)+'</b> de '+f(t)+' pz ('+pct+'%)</div></div>';}).join('');
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>'+(BOM.tit||'D2UC-2 · RACK A TO B · IP LOWER')+'</h1><div class="sub">'+(BOM.sub||'OpMobility USA · SO 2636')+' · '+f(R)+' racks · dibujos y avance en vivo de la pantalla BOM</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>'+(BOM.tit||'D2UC-2 · RACK A TO B · IP LOWER')+'</h1><div class="sub">'+(BOM.sub||'OpMobility USA · SO 2636')+' · '+f(R)+' racks · dibujos y avance en vivo de la pantalla BOM</div></div></div>'+
   (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div>';
  h+='<div class="vz"><div class="izq"><div class="p" style="flex:1.25"><div class="pt">'+(BOM.isoT||'Rack D2UC-2 <span>· vista isométrica</span>')+'</div>'+img(BOM.iso||'2636OP01','big')+'</div>'+
   '<div class="p" style="flex:1"><div class="pt">'+(BOM.lpT||'Low profile <span>· subensamble 01</span>')+'</div>'+img(BOM.lp||'2636LP01','big')+
@@ -267,7 +267,7 @@ function renderD2UC(){var now=Date.now(),P=window.PIEZAS||{},R=BOM.racks,J=juego
 /* ESTHOJA10DIC (Moy, 10-dic-2026): hoja 4 = las 5 estaciones de racks tal cual las ven Mario, Luis, Arturo y Ricardo (liga estaciones-racks, modo solo ver).
    El iframe vive fuera de #app para no recargarse cada segundo; se acomoda sobre el hueco de la hoja. */
 function renderEst(){var now=Date.now(),fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
- var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · ESTACIONES EN VIVO</h1><div class="sub">Lo mismo que ve cada operador en su teléfono · solo ver, aquí no se mueve nada</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><h1>RACKS · ESTACIONES EN VIVO</h1><div class="sub">Lo mismo que ve cada operador en su teléfono · solo ver, aquí no se mueve nada</div></div></div>'+
   '<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div><div id="estph" style="flex:1;min-height:0;margin-top:1.2vh"></div>'+
   '<div class="foot"><span>'+ctl()+(S.pausa?' <b style="color:#F2A93B">EN PAUSA</b>':' Esta hoja dura 3 min y se queda mientras la uses · ⏸ para dejarla fija')+'</span><span>Toca una tarjeta para ver su detalle o su BOM</span></div>';
  document.getElementById('app').innerHTML=h;
@@ -310,7 +310,7 @@ function renderRes(){var now=Date.now(),R=S.res,d=diaRes(),hoy=d===hoyMX(now),M=
   h+='<div class="r5fr">'+frase(p)+'</div>';if(p.ch.length){h+='<div class="r5chs">';p.ch.slice(0,12).forEach(function(x){h+='<div class="r5ch'+(x.mo?' w':'')+'"><em>'+E(x.em)+'</em><span>'+E(x.t)+'<small>'+E(x.s)+'</small></span><b>'+f(x.pz)+'</b></div>';});h+='</div>';}
   return h+'</div>';};
  var fd=new Date(d+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
- var h='<div class="top"><div class="tl"><img src="'+KDMLOGO+'" alt="KDM" style="background:none;box-shadow:none;padding:0;height:6.2vh"><img src="'+LOGO+'" alt="DIMACO"><div><div class="r5h1">¡Gracias, equipo! Así nos fue '+(hoy?'hoy':'el '+E(fd.split(' ')[0]))+' 💪</div><div class="sub">Resumen del día por colaborador · '+E(fd)+'</div></div></div>'+
+ var h='<div class="top"><div class="tl"><img src="'+LOGO+'" alt="DIMACO"><div><div class="r5h1">¡Gracias, equipo! Así nos fue '+(hoy?'hoy':'el '+E(fd.split(' ')[0]))+' 💪</div><div class="sub">Resumen del día por colaborador · '+E(fd)+'</div></div></div>'+
   '<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'}))+'</div>'+pills()+'</div></div>';
  h+='<div class="r5hero"><div class="r5hb big"><small>🏆 Piezas que hicimos '+(hoy?'hoy':'ese día')+' entre todos</small><b>'+f(TOT)+'</b></div>'+
   '<div class="r5hb"><small>🔧 Low profile D2UC soldados '+(hoy?'hoy':'')+'</small><b>'+f(lp('Soldadura'))+'</b><small>llevamos '+f(cnt['LP|Soldadura']||0)+' de '+f(BOM.racks)+' · ¡vamos por más!</small></div>'+
@@ -367,6 +367,10 @@ function demo(){var n=Date.now(),a=function(min){return new Date(n-min*60000).to
 '.vvCaps{display:flex;gap:.55vw;margin-top:1.1vh}.vvCaps>small{font-size:1.5vh;color:#9aa4ad;width:6vw;align-self:center}.vvCp{flex:1;background:#1b232b;border-radius:10px;padding:.7vh .7vw;font-size:1.4vh;color:#9aa4ad;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vvCp b{color:#e8eaed;font-size:1.6vh}';
 document.head.appendChild(st);})();
 var KDMLOGO='kdm.png?v=1222';
+/* 22-dic (Moisés): el logo de KDM va a la DERECHA del tablero, en todas las hojas */
+(function(){var st=document.createElement('style');st.textContent='#app .top{align-items:center}.kdmR{height:9vh;margin-left:1.1vw;flex:none}body.r5 .kdmR{filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}';document.head.appendChild(st);})();
+function kdmR(){var t=document.querySelector('#app .top');if(t&&!t.querySelector('.kdmR')){var i=document.createElement('img');i.className='kdmR';i.src=KDMLOGO;i.alt='KDM';t.appendChild(i);}}
+var _render0=render;render=function(){var r=_render0.apply(this,arguments);kdmR();return r;};
 function cargarKV(){fetch('../kdm.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.datos){S.kv=j.datos;if(S.hoja<2)render();}}).catch(function(){});}
 function vvT(t){if(!t)return NaN;t=String(t);return Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(t)?t:t.replace(' ','T')+'Z');}
 function vvHace(ms){var m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?'ahorita':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):'hace '+Math.floor(m/1440)+' d';}
@@ -375,8 +379,8 @@ function vvOp(o){var m=String(o||'').match(/\(([^)]+)\)/);return m&&!/^operador$
 function renderVivo(L){var now=Date.now(),K=S.kv||{},V=K.vivo,hoy=hoyMX(now),ayer=hoyMX(now-864e5),maf=L==='M';
  var fecha=new Date(now).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Mexico_City'});
  var tit=maf?'MAFESA':'Racks';
- var h='<div id="vvRoot" style="display:contents"></div><div class="top vvTop"><img class="kl" src="'+KDMLOGO+'" alt="KDM"><img class="dl" src="'+LOGO+'" alt="DIMACO"><div><h1>DIMACO <span>en VIVO</span> · '+tit+'</h1><div class="sub">'+(maf?'Qué estación de MAFESA trabaja ahorita, qué MO trae y cómo va cada proceso':'Estaciones de racks en vivo y cómo va cada proyecto')+' · datos de KDM</div></div>'+
-  (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div></div>';
+ var h='<div id="vvRoot" style="display:contents"></div><div class="top vvTop"><img class="dl" src="'+LOGO+'" alt="DIMACO"><div><h1>DIMACO <span>en VIVO</span> · '+tit+'</h1><div class="sub">'+(maf?'Qué estación de MAFESA trabaja ahorita, qué MO trae y cómo va cada proceso':'Estaciones de racks en vivo y cómo va cada proyecto')+' · datos de KDM</div></div>'+
+  (DEMO?'<div class="aviso">DATOS DE EJEMPLO</div>':'')+'<div class="clock"><b>'+hhmm(now)+'</b><div>'+E(fecha)+'</div>'+pills()+'</div><img class="kdmR" src="'+KDMLOGO+'" alt="KDM"></div>';
  if(!V){h+='<div class="vvBan off" style="flex:1;justify-content:center;font-size:3vh">Esperando datos de KDM…</div><div class="foot"><span>'+ctl()+'</span><span></span></div>';return vvPon(h);}
  var est=V.est.filter(function(e){return e.l===L;}),nom={};V.est.forEach(function(e){nom[e.c]=e.n;});
  var mos=V.mo.filter(function(r){return maf?r.cli==='MAF':r.cli!=='MAF';});
