@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-22T00:00:30-06:00",
+  "stamp": "2026-12-22T00:21:07-06:00",
   "hoy": "2026-12-22",
   "estaciones": [
    {
@@ -96,7 +96,7 @@
      ],
      [
       "M65",
-      "IN_PROGRESS"
+      "NOT_STARTED"
      ],
      [
       "Limpieza",
@@ -108,8 +108,7 @@
      ]
     ],
     "av": {
-     "Corte": "380/504",
-     "M65": "75/504"
+     "Corte": "156/504"
     },
     "grp": "sig",
     "prio": false,
@@ -748,7 +747,7 @@
     ],
     "av": {
      "Corte": "100/100",
-     "TM-2P": "73/100"
+     "TM-2P": "16/100"
     },
     "grp": "sig",
     "prio": false,
@@ -764,9 +763,9 @@
    {
     "p": "Corte",
     "c": "M01",
-    "h": 3679,
+    "h": 3455,
     "t": 3813,
-    "pct": 96
+    "pct": 90
    },
    {
     "p": "Fresado",
@@ -778,16 +777,16 @@
    {
     "p": "TM-2P",
     "c": "M04",
-    "h": 1062,
+    "h": 1005,
     "t": 1089,
-    "pct": 97
+    "pct": 92
    },
    {
     "p": "M65",
     "c": "M08",
-    "h": 299,
+    "h": 224,
     "t": 728,
-    "pct": 41
+    "pct": 30
    },
    {
     "p": "Doblez",
@@ -815,7 +814,7 @@
   "material": [
    {
     "sku": "MT-SCU-012",
-    "barras": 496,
+    "barras": 512,
     "un": "tramos"
    },
    {
@@ -900,10 +899,10 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 566.44,
+    "req": 582.39,
     "stock": 70.9,
     "pedido": 0,
-    "falta": 496,
+    "falta": 512,
     "ots": "2640, 2641, 2648, 2649, 2650"
    },
    {
