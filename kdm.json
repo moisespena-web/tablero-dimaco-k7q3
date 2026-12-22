@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-22T08:19:01-06:00",
+  "stamp": "2026-12-22T08:24:12-06:00",
   "hoy": "2026-12-22",
   "estaciones": [
    {
@@ -253,6 +253,52 @@
      "Doblez": "109/109"
     },
     "grp": "limp",
+    "prio": false,
+    "nota": "",
+    "so": "OT 2642 · OC 0002841",
+    "ot": 2642,
+    "oc": "0002841",
+    "cu": true,
+    "estadoKDM": "liberada"
+   },
+   {
+    "id": 21,
+    "mo": "MO 2642-02",
+    "sku": "37A14325-0001",
+    "nombre": "TERM CU 1/4\" x 4\" x 6.443\"",
+    "piezas": 100,
+    "plan": 100,
+    "entr": 0,
+    "entrega": "2027-01-06",
+    "deadline": "2027-01-06",
+    "fr": "2027-01-06",
+    "ops": [
+     [
+      "Corte",
+      "COMPLETED"
+     ],
+     [
+      "TM-2P",
+      "IN_PROGRESS"
+     ],
+     [
+      "Doblez",
+      "NOT_STARTED"
+     ],
+     [
+      "Limpieza",
+      "NOT_STARTED"
+     ],
+     [
+      "Inspección",
+      "NOT_STARTED"
+     ]
+    ],
+    "av": {
+     "Corte": "100/100",
+     "TM-2P": "16/100"
+    },
+    "grp": "sig",
     "prio": false,
     "nota": "",
     "so": "OT 2642 · OC 0002841",
@@ -710,52 +756,6 @@
     "ot": 2649,
     "oc": "0003425",
     "cu": false,
-    "estadoKDM": "liberada"
-   },
-   {
-    "id": 21,
-    "mo": "MO 2642-02",
-    "sku": "37A14325-0001",
-    "nombre": "TERM CU 1/4\" x 4\" x 6.443\"",
-    "piezas": 100,
-    "plan": 100,
-    "entr": 0,
-    "entrega": "2027-06-01",
-    "deadline": "2027-06-01",
-    "fr": "2027-06-01",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "TM-2P",
-      "IN_PROGRESS"
-     ],
-     [
-      "Doblez",
-      "NOT_STARTED"
-     ],
-     [
-      "Limpieza",
-      "NOT_STARTED"
-     ],
-     [
-      "Inspección",
-      "NOT_STARTED"
-     ]
-    ],
-    "av": {
-     "Corte": "100/100",
-     "TM-2P": "16/100"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2642 · OC 0002841",
-    "ot": 2642,
-    "oc": "0002841",
-    "cu": true,
     "estadoKDM": "liberada"
    }
   ],
@@ -2547,7 +2547,7 @@
      "cli": "MAF",
      "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
      "q": 100,
-     "fr": "2027-06-01",
+     "fr": "2027-01-06",
      "ec": "M01",
      "s": 10,
      "p": 100,
@@ -2558,7 +2558,7 @@
      "cli": "MAF",
      "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
      "q": 100,
-     "fr": "2027-06-01",
+     "fr": "2027-01-06",
      "ec": "M04",
      "s": 11,
      "p": 100,
@@ -2569,7 +2569,7 @@
      "cli": "MAF",
      "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
      "q": 100,
-     "fr": "2027-06-01",
+     "fr": "2027-01-06",
      "ec": "M03",
      "s": 12,
      "p": 100,
@@ -2580,7 +2580,7 @@
      "cli": "MAF",
      "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
      "q": 100,
-     "fr": "2027-06-01",
+     "fr": "2027-01-06",
      "ec": "M05",
      "s": 13,
      "p": 100,
@@ -2591,7 +2591,7 @@
      "cli": "MAF",
      "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
      "q": 100,
-     "fr": "2027-06-01",
+     "fr": "2027-01-06",
      "ec": "M06",
      "s": 14,
      "p": 100,
