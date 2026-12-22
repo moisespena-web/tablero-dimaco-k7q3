@@ -1,5 +1,8 @@
 import re,json,sys
-src=open('index.html').read()
+# 21-dic-2026: la TV vieja de MAFESA se retiró el 20-dic (index.html de la raíz ahora redirige a /kdm/).
+# La plantilla es la última versión de esa TV (commit 342919b~1), congelada aquí en herramientas/racks/.
+import os
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'plantilla_tv_mafesa.html')).read()
 D=json.load(open('/home/claude/racks/datos.json'))['datos']
 def rep(old,new,count=1):
     global src
@@ -58,7 +61,7 @@ if 'function pedirNuevo(' in src:
     rep('''pedir(["datos.json",RAWG+"datos.json"],function(j){res.push(j);''','''pedir(["datos.json",RAWG+"racks/datos.json"],function(j){res.push(j);''')
 else:
     rep('''pedir([BUZON+"/tablero","datos.json",RAWG+"datos.json"],function(j){''','''pedir(["datos.json",RAWG+"racks/datos.json"],function(j){''')
-rep('''pedir([BUZON+"/tablero/aviso","aviso.json",RAWG+"aviso.json"],''','''pedir([BUZON+"/tablero/racks/aviso","aviso.json",RAWG+"racks/aviso.json"],''')   # 16-oct-2026: buzón de Cloudflare primero (igual que MAFESA)
+rep('''pedir([BUZON+"/tablero/aviso","aviso.json",RAWG+"aviso.json"],''','''pedir(["aviso.json",RAWG+"racks/aviso.json"],''')   # 20-dic-2026: avisos desde KDM (el robot los copia a racks/aviso.json); ya no se lee el buzón   # 16-oct-2026: buzón de Cloudflare primero (igual que MAFESA)
 rep('<title>','<title>',1)
 src=re.sub(r'<title>[^<]*</title>','<title>MO en proceso · Racks</title>',src,1)
 src=re.sub(r'<span class="build">v[^<]*</span>','<span class="build">r2026-10-14b</span>',src,1)
