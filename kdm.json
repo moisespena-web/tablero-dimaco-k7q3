@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T18:31:58-06:00",
+  "stamp": "2026-12-21T18:37:08-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -108,7 +108,7 @@
      ]
     ],
     "av": {
-     "Corte": "77/504"
+     "Corte": "156/504"
     },
     "grp": "sig",
     "prio": false,
@@ -236,7 +236,7 @@
      ],
      [
       "Doblez",
-      "NOT_STARTED"
+      "COMPLETED"
      ],
      [
       "Limpieza",
@@ -249,9 +249,10 @@
     ],
     "av": {
      "Corte": "109/109",
-     "TM-2P": "109/109"
+     "TM-2P": "109/109",
+     "Doblez": "109/109"
     },
-    "grp": "sig",
+    "grp": "limp",
     "prio": false,
     "nota": "",
     "so": "OT 2642 · OC 0002841",
@@ -728,7 +729,7 @@
      ],
      [
       "TM-2P",
-      "NOT_STARTED"
+      "IN_PROGRESS"
      ],
      [
       "Doblez",
@@ -744,7 +745,8 @@
      ]
     ],
     "av": {
-     "Corte": "100/100"
+     "Corte": "100/100",
+     "TM-2P": "16/100"
     },
     "grp": "sig",
     "prio": false,
@@ -760,9 +762,9 @@
    {
     "p": "Corte",
     "c": "M01",
-    "h": 3376,
+    "h": 3455,
     "t": 3813,
-    "pct": 88
+    "pct": 90
    },
    {
     "p": "Fresado",
@@ -774,9 +776,9 @@
    {
     "p": "TM-2P",
     "c": "M04",
-    "h": 989,
+    "h": 1005,
     "t": 1089,
-    "pct": 90
+    "pct": 92
    },
    {
     "p": "M65",
@@ -788,9 +790,9 @@
    {
     "p": "Doblez",
     "c": "M03",
-    "h": 1829,
+    "h": 1938,
     "t": 3003,
-    "pct": 60
+    "pct": 64
    },
    {
     "p": "Limpieza",
@@ -896,8 +898,8 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 588.01,
-    "stock": 76.52,
+    "req": 582.39,
+    "stock": 70.9,
     "pedido": 0,
     "falta": 512,
     "ots": "2640, 2641, 2648, 2649, 2650"
@@ -1245,11 +1247,11 @@
    }
   },
   "hoyPz": {
-   "Corte": 177,
+   "Corte": 256,
    "Fresado": 32,
-   "TM-2P": 0,
+   "TM-2P": 16,
    "M65": 223,
-   "Doblez": 793,
+   "Doblez": 902,
    "Limpieza": 1031,
    "Inspección": 428
   }
