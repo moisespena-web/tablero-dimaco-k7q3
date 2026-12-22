@@ -49,8 +49,10 @@ jobs:
         run: |
           set -eu
           python3 herramientas/reportes_kdm/subir.py "$RUNNER_TEMP/rep"
-          printf '{"dia": "%s", "hora_utc": "%s"}\n' "$DIA" "$(date -u +%FT%H:%M)" > herramientas/reportes_kdm/ultimo.json
+          # una corrida a mano no cuenta como la de la noche
+          [ "$GITHUB_EVENT_NAME" = schedule ] && printf '{"dia": "%s", "hora_utc": "%s"}\n' "$DIA" "$(date -u +%FT%H:%M)" > herramientas/reportes_kdm/ultimo.json || true
           git config user.name "Reportes DIMACO"; git config user.email "actions@users.noreply.github.com"
           git add herramientas/reportes_kdm/ultimo.json herramientas/dibujos_mo/enviadas.json herramientas/material_surtido/surtido.json
+          git diff --cached --quiet && exit 0
           git commit -qm "Reportes KDM $DIA"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
