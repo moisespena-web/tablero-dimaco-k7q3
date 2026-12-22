@@ -132,7 +132,7 @@ async function main() {
   const ED = await q("entregas_dia", ENT_SQL(`AND e.fecha>=${sq(isoD(LUN_P))} AND e.fecha<=${sq(isoD(DOM))}`, "e.fecha"));
 
   /* 6 · Piezas capturadas HOY por estación (lapsos cerrados en las estaciones KDM) */
-  const HY = await q("hoy_pz", `SELECT e.nombre n,SUM(l.piezas) pz FROM est_lapsos l JOIN mo_operaciones x ON x.id=l.op_id JOIN estaciones e ON e.id=x.estacion_id
+  const HY = await q("hoy_pz", `SELECT e.nombre n,SUM(l.piezas) pz FROM est_lapsos l JOIN mo_operaciones x ON x.id=l.op_id JOIN estaciones e ON e.codigo=l.estacion
     JOIN mo m ON m.id=x.mo_id ${J_CLI}
     WHERE c.abreviatura=${sq(CLIENTE)} AND l.fin IS NOT NULL AND date(l.fin,'-6 hours')=${sq(HOY)} GROUP BY e.id`);
 
