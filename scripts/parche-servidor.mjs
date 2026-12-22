@@ -10,6 +10,9 @@
 //      Lo usa quien tiene la acción "mover MO" (mo_mover: Moisés, Lupita y Cynthia). Queda en la tabla mo_maquina y en la bitácora.
 //      El tiempo por operación cuenta solo los lapsos de la máquina actual.
 //   6) 22-dic-2026: la misma regla para M65 y Fresadora: cualquiera de las tres (TM-2P, M65, Fresadora) se cambia por otra y se regresa a la suya.
+//   7) 22-dic-2026: la misma MO en dos máquinas a la vez (TM-2P, M65, Fresadora). La operación se parte en un renglón por máquina
+//      (mismo orden) que juntos suman lo mismo. Queda en la tabla mo_reparto. Las dos comparten lo que ya se cortó, y la estación
+//      que sigue ve la suma de las dos.
 // Uso: node scripts/parche-servidor.mjs [--local archivo.js] (con --local solo prueba, no sube).
 import fs from "node:fs";
 
@@ -41,6 +44,58 @@ const MAQUINA = String.raw`if (ruta === "/kdm/api/mo/maquina") { ${MARCA2}
       return kdmJ({ ok: true, a: d.nombre });
     }
     `;
+const MARCA4 = "/* REP22DIC */";
+const REPARTO = String.raw`if (ruta === "/kdm/api/mo/reparto") { ${MARCA4}
+      if (!kdmPuede(u, "mo", "ver") || !u.admin && !u.p.a.mo_mover) return no();
+      const M3 = ["M04", "M08", "M02"], mt = String(b.motivo || "").trim().slice(0, 120), cm = String(b.comentario || "").trim().slice(0, 200) || null;
+      const T = (Array.isArray(b.maq) ? b.maq : []).map((x) => ({ c: String(x && x.c), n: Number(x && x.n) }));
+      if (T.length < 1 || T.length > 2 || T.some((x) => !M3.includes(x.c) || !Number.isInteger(x.n) || x.n < 1) || new Set(T.map((x) => x.c)).size !== T.length) return mal("Elige una o dos m\u00e1quinas y pon cu\u00e1ntas piezas a cada una.");
+      if (!mt) return mal("Pon el motivo.");
+      const o = await DB.prepare("SELECT o.mo_id, o.item, o.orden, m.numero, m.estado FROM mo_operaciones o JOIN mo m ON m.id = o.mo_id WHERE o.id = ?").bind(Number(b.op) || 0).first();
+      if (!o) return mal("Esa operaci\u00f3n no existe.");
+      if (!["abierta", "liberada"].includes(o.estado)) return mal("La MO " + o.numero + " ya no est\u00e1 en producci\u00f3n.");
+      const G = (await DB.prepare("SELECT o.id, o.secuencia, o.hechas, o.piezas, o.min_pz, e.codigo, e.nombre, (SELECT count(*) FROM est_lapsos l WHERE l.op_id = o.id AND l.fin IS NULL) ab, (SELECT q.de FROM mo_maquina q WHERE q.op_id = o.id ORDER BY q.id LIMIT 1) ori, (SELECT q.min_ant FROM mo_maquina q WHERE q.op_id = o.id ORDER BY q.id LIMIT 1) mo0 FROM mo_operaciones o JOIN estaciones e ON e.id = o.estacion_id WHERE o.mo_id = ? AND o.item = ? AND o.orden = ? ORDER BY o.id").bind(o.mo_id, o.item, o.orden).all()).results;
+      if (G.some((x) => !M3.includes(x.codigo))) return mal("Solo se cambian de m\u00e1quina las operaciones de TM-2P, M65 y Fresadora.");
+      const pend = G.reduce((a, x) => a + Math.max(0, x.piezas - x.hechas), 0);
+      if (!pend) return mal("Esa operaci\u00f3n ya est\u00e1 terminada.");
+      if (T.reduce((a, x) => a + x.n, 0) !== pend) return mal("Ahorita faltan " + pend + " piezas y lo repartido no suma eso. Vuelve a abrir la ventana.");
+      const otra = await DB.prepare("SELECT e.nombre FROM mo_operaciones x JOIN estaciones e ON e.id = x.estacion_id WHERE x.mo_id = ? AND x.item = ? AND x.orden <> ? AND e.codigo IN (" + T.map(() => "?").join(",") + ") LIMIT 1").bind(o.mo_id, o.item, o.orden, ...T.map((x) => x.c)).first();
+      if (otra) return mal("Esta MO ya trae otro paso en " + otra.nombre + ".");
+      const fuera = G.filter((x) => x.hechas < x.piezas && !T.some((t) => t.c === x.codigo)), ab = fuera.find((x) => x.ab);
+      if (ab) return mal("Est\u00e1n trabajando esta MO en " + ab.nombre + ". Primero hay que cerrar el lapso en la tableta.");
+      const r0 = await DB.prepare("SELECT ori, min_ori FROM mo_reparto WHERE mo_id = ? AND item = ? AND orden = ? ORDER BY id LIMIT 1").bind(o.mo_id, o.item, o.orden).first();
+      const ori = r0 ? r0.ori : G[0].ori || G[0].codigo, minOri = r0 ? r0.min_ori : G[0].ori ? G[0].mo0 : G[0].min_pz;
+      const FIRMA = "(SELECT group_concat(f, ',') FROM (SELECT o.id || ':' || o.estacion_id || ':' || CAST(o.hechas AS INTEGER) || ':' || CAST(o.piezas AS INTEGER) || ':' || (SELECT count(*) FROM est_lapsos l WHERE l.op_id = o.id AND l.fin IS NULL) f FROM mo_operaciones o WHERE o.mo_id = ? AND o.item = ? AND o.orden = ? ORDER BY o.id))";
+      const firma = (await DB.prepare("SELECT " + FIRMA + " f").bind(o.mo_id, o.item, o.orden).first()).f;
+      const clave = crypto.randomUUID(), SI = " AND EXISTS (SELECT 1 FROM mo_reparto WHERE clave = ?)", quien = "u" + u.id;
+      const antes = JSON.stringify(G.map((x) => ({ c: x.codigo, h: x.hechas, p: x.piezas }))), det = JSON.stringify(T.map((x) => ({ c: x.c, n: x.n })));
+      const st = [DB.prepare("INSERT INTO mo_reparto (clave, mo_id, item, orden, secuencia, ori, min_ori, antes, detalle, piezas, motivo, comentario, quien) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE " + FIRMA + " = ? AND EXISTS (SELECT 1 FROM mo WHERE id = ? AND estado IN ('abierta', 'liberada'))").bind(clave, o.mo_id, o.item, o.orden, G[0].secuencia, ori, minOri, antes, det, pend, mt, cm, quien, o.mo_id, o.item, o.orden, firma, o.mo_id)];
+      const libres = fuera.filter((x) => !x.hechas), queda = [];
+      for (const x of fuera) if (x.hechas) { st.push(DB.prepare("UPDATE mo_operaciones SET piezas = hechas, actualizado = datetime('now') WHERE id = ?" + SI).bind(x.id, clave)); queda.push(x.id); }
+      for (const t of T) {
+        const x = G.find((g) => g.codigo === t.c);
+        if (x) {
+          st.push(DB.prepare("UPDATE mo_operaciones SET piezas = hechas + ?, actualizado = datetime('now') WHERE id = ?" + SI).bind(t.n, x.id, clave));
+          queda.push(x.id);
+          continue;
+        }
+        const min = t.c === ori ? minOri : null, l = libres.shift();
+        if (l) {
+          st.push(DB.prepare("UPDATE mo_operaciones SET estacion_id = (SELECT id FROM estaciones WHERE codigo = ?), piezas = ?, min_pz = ?, actualizado = datetime('now') WHERE id = ?" + SI).bind(t.c, t.n, min, l.id, clave));
+          queda.push(l.id);
+        } else st.push(DB.prepare("INSERT INTO mo_operaciones (mo_id, secuencia, item, pieza, estacion_id, orden, piezas_pz, piezas, min_pz) SELECT mo_id, secuencia, item, pieza, (SELECT id FROM estaciones WHERE codigo = ?), orden, piezas_pz, ?, ? FROM mo_operaciones WHERE id = ?" + SI).bind(t.c, t.n, min, G[0].id, clave));
+      }
+      for (const l of libres) {
+        for (const tb of ["est_lapsos", "mo_maquina"]) st.push(DB.prepare("UPDATE " + tb + " SET op_id = ? WHERE op_id = ?" + SI).bind(queda[0], l.id, clave));
+        st.push(DB.prepare("DELETE FROM mo_operaciones WHERE id = ? AND hechas = 0" + SI).bind(l.id, clave));
+      }
+      const r = await DB.batch(st);
+      if (!r[0].meta || !r[0].meta.changes) return mal("Alguien m\u00e1s movi\u00f3 o captur\u00f3 en esta MO. Vuelve a abrirla.");
+      await kdmLog(env, u, "MO m\u00e1quina", "MO " + o.numero + " \u00b7 " + T.map((x) => x.n + " pz en " + x.c).join(" y ") + " \u00b7 " + mt).run();
+      return kdmJ({ ok: true });
+    }
+    `;
+const HERM = "NOT EXISTS (SELECT 1 FROM mo_operaciones y WHERE y.mo_id = mo_operaciones.mo_id AND y.item = mo_operaciones.item AND y.orden = mo_operaciones.orden AND y.id < mo_operaciones.id)";
 const PARCHES = [
   {
     nombre: "Trazabilidad y Embarques en las reglas de escritura",
@@ -77,6 +132,81 @@ const PARCHES = [
     nuevo: `a === o.ori ? o.mo0 : null`,
   },
   { marca: MARCA3, nombre: "Aviso con las tres máquinas", viejo: `mal("Elige M65 o Fresadora.")`, nuevo: `mal("Elige TM-2P, M65 o Fresadora.")` },
+  { marca: MARCA4, nombre: "Una MO en dos máquinas a la vez", viejo: ANCLA, nuevo: REPARTO + ANCLA },
+  {
+    marca: MARCA4,
+    nombre: "Rechazo: las piezas a reponer van una sola vez aunque el paso esté en dos máquinas",
+    viejo: String.raw`UPDATE mo_operaciones SET piezas = piezas + ? * piezas_pz, actualizado = datetime('now') WHERE mo_id = ?"`,
+    nuevo: "UPDATE mo_operaciones SET piezas = piezas + ? * piezas_pz, actualizado = datetime('now') WHERE mo_id = ? AND " + HERM + '"',
+  },
+  {
+    marca: MARCA4,
+    nombre: "Lo disponible se comparte entre las dos máquinas",
+    viejo: String.raw`  const lim = Math.min(...prev.filter((x) => x.orden === mx).map((x) => Math.floor(Math.min(x.hechas, x.piezas) * o.piezas / (x.piezas || 1))));
+  return Math.max(0, Math.min(o.piezas, lim));`,
+    nuevo: String.raw`  const ant = prev.filter((x) => x.orden === mx), her = todas.filter((x) => x.item === o.item && x.orden === o.orden && x.id !== o.id), tot = her.reduce((a, x) => a + x.piezas, o.piezas);
+  const lim = Math.floor(ant.reduce((a, x) => a + Math.min(x.hechas, x.piezas), 0) * tot / (ant.reduce((a, x) => a + x.piezas, 0) || 1)) - her.reduce((a, x) => a + Math.min(x.hechas, x.piezas), 0);
+  return Math.max(0, Math.min(o.piezas, lim));`,
+  },
+  {
+    marca: MARCA4,
+    nombre: "La estación que sigue ve la suma de las dos máquinas",
+    viejo: "const ant = todas.filter((x) => x.item === fila.item && x.orden < fila.orden).pop();",
+    nuevo: String.raw`const junta = [];
+    for (const x of todas) {
+      if (x.item === fila.item && x.orden === fila.orden && x.id !== fila.id) continue;
+      const j = junta.find((y) => y.item === x.item && y.orden === x.orden);
+      if (!j) {
+        junta.push({ ...x, sts: [kdmStOp(x)] });
+        continue;
+      }
+      j.est += " y " + x.est;
+      j.hechas = Math.min(j.hechas, j.piezas) + Math.min(x.hechas, x.piezas);
+      j.piezas += x.piezas;
+      j.sts.push(kdmStOp(x));
+    }
+    const stJ = (j) => j.sts.length === 1 ? j.sts[0] : j.sts.every((s) => s === "COMPLETED") ? "COMPLETED" : j.sts.includes("IN_PROGRESS") ? "IN_PROGRESS" : j.sts.some((s) => s !== "NOT_STARTED") ? "PAUSED" : "NOT_STARTED";
+    const ant = junta.filter((x) => x.item === fila.item && x.orden < fila.orden).pop();`,
+  },
+  {
+    marca: MARCA4,
+    nombre: "Notas de avance con las dos máquinas juntas",
+    viejo: String.raw`todas.filter((x) => x.item === fila.item && x.orden < fila.orden).map((x) => x.est + " "`,
+    nuevo: String.raw`junta.filter((x) => x.item === fila.item && x.orden < fila.orden).map((x) => x.est + " "`,
+  },
+  {
+    marca: MARCA4,
+    nombre: "Ruta con las dos máquinas juntas",
+    viejo: "ruta: todas.map((o) => ({ nombre: o.est, paso: o.est, recurso: o.est, status: kdmStOp(o) })),",
+    nuevo: "ruta: junta.map((o) => ({ nombre: o.est, paso: o.est, recurso: o.est, status: stJ(o) })),",
+  },
+  {
+    marca: MARCA4,
+    nombre: "Si una máquina hizo más de lo que le tocaba, se le pasan de la otra",
+    viejo: "    let dispE = o.piezas;\n",
+    nuevo: String.raw`    if (o.hechas + pz > o.piezas) {
+      const h = await DB.prepare("SELECT y.id, y.piezas - CASE WHEN y.hechas > 0 THEN y.hechas WHEN EXISTS (SELECT 1 FROM est_lapsos l WHERE l.op_id = y.id AND l.fin IS NULL) THEN 1 ELSE 0 END q, y.piezas yp FROM mo_operaciones y JOIN mo_operaciones x ON x.mo_id = y.mo_id AND x.item = y.item AND x.orden = y.orden AND x.id <> y.id WHERE x.id = ? AND y.hechas < y.piezas ORDER BY q DESC LIMIT 1").bind(rowId).first(), mv = h ? Math.min(o.hechas + pz - o.piezas, h.q) : 0;
+      if (mv > 0) {
+        const quita = mv >= h.yp ? [...["est_lapsos", "mo_maquina"].map((t) => DB.prepare("UPDATE " + t + " SET op_id = ? WHERE op_id = ?").bind(rowId, h.id)), DB.prepare("DELETE FROM mo_operaciones WHERE id = ? AND hechas = 0").bind(h.id)] : [DB.prepare("UPDATE mo_operaciones SET piezas = piezas - ? WHERE id = ?").bind(mv, h.id)];
+        await DB.batch([...quita, DB.prepare("UPDATE mo_operaciones SET piezas = piezas + ? WHERE id = ?").bind(mv, rowId)]);
+        o.piezas += mv;
+      }
+    }
+    let dispE = o.piezas;
+`,
+  },
+  {
+    marca: MARCA4,
+    nombre: "Hojas de captura: lo que llega suma las dos máquinas y descuenta lo que ya hizo la otra",
+    viejo: "(SELECT x.hechas FROM mo_operaciones x WHERE x.mo_id = o.mo_id AND x.item = o.item AND x.orden < o.orden ORDER BY x.orden DESC LIMIT 1) prev,",
+    nuevo: "(SELECT max(0, sum(x.hechas) - COALESCE((SELECT sum(h.hechas) FROM mo_operaciones h WHERE h.mo_id = o.mo_id AND h.item = o.item AND h.orden = o.orden AND h.id <> o.id), 0)) FROM mo_operaciones x WHERE x.mo_id = o.mo_id AND x.item = o.item AND x.orden = (SELECT max(z.orden) FROM mo_operaciones z WHERE z.mo_id = o.mo_id AND z.item = o.item AND z.orden < o.orden) HAVING count(*) > 0) prev,",
+  },
+  {
+    marca: MARCA4,
+    nombre: "Hojas de captura: nombre de la estación anterior",
+    viejo: "(SELECT e2.nombre FROM mo_operaciones x JOIN estaciones e2 ON e2.id = x.estacion_id WHERE x.mo_id = o.mo_id AND x.item = o.item AND x.orden < o.orden ORDER BY x.orden DESC LIMIT 1) prevn,",
+    nuevo: "(SELECT group_concat(e2.nombre, ' y ') FROM mo_operaciones x JOIN estaciones e2 ON e2.id = x.estacion_id WHERE x.mo_id = o.mo_id AND x.item = o.item AND x.orden = (SELECT max(z.orden) FROM mo_operaciones z WHERE z.mo_id = o.mo_id AND z.item = o.item AND z.orden < o.orden)) prevn,",
+  },
 ];
 
 function parchar(codigo) {
@@ -132,7 +262,7 @@ if (!up.ok || !uj.success) throw new Error(`Cloudflare no aceptó el cambio: HTT
 console.log("Subido.");
 
 const despues = await bajar();
-if (!despues.includes(MARCA) || !despues.includes(MARCA2) || !despues.includes(MARCA3)) throw new Error("Después de subir, el servidor no muestra el cambio.");
+if (!despues.includes(MARCA) || !despues.includes(MARCA2) || !despues.includes(MARCA3) || !despues.includes(MARCA4)) throw new Error("Después de subir, el servidor no muestra el cambio.");
 const app = await fetch("https://dimaco-estaciones.moises-pena.workers.dev/kdm/app");
 console.log("Revisión: el servidor tiene el cambio · /kdm/app responde", app.status);
 if (app.status >= 500) throw new Error("La página responde con error " + app.status);
