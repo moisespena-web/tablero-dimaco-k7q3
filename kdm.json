@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-21T23:39:45-06:00",
+  "stamp": "2026-12-21T23:50:09-06:00",
   "hoy": "2026-12-21",
   "estaciones": [
    {
@@ -108,7 +108,7 @@
      ]
     ],
     "av": {
-     "Corte": "156/504"
+     "Corte": "224/504"
     },
     "grp": "sig",
     "prio": false,
@@ -747,7 +747,7 @@
     ],
     "av": {
      "Corte": "100/100",
-     "TM-2P": "16/100"
+     "TM-2P": "57/100"
     },
     "grp": "sig",
     "prio": false,
@@ -763,9 +763,9 @@
    {
     "p": "Corte",
     "c": "M01",
-    "h": 3455,
+    "h": 3523,
     "t": 3813,
-    "pct": 90
+    "pct": 92
    },
    {
     "p": "Fresado",
@@ -777,9 +777,9 @@
    {
     "p": "TM-2P",
     "c": "M04",
-    "h": 1005,
+    "h": 1046,
     "t": 1089,
-    "pct": 92
+    "pct": 96
    },
    {
     "p": "M65",
@@ -814,7 +814,7 @@
   "material": [
    {
     "sku": "MT-SCU-012",
-    "barras": 512,
+    "barras": 507,
     "un": "tramos"
    },
    {
@@ -899,10 +899,10 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 582.39,
+    "req": 577.55,
     "stock": 70.9,
     "pedido": 0,
-    "falta": 512,
+    "falta": 507,
     "ots": "2640, 2641, 2648, 2649, 2650"
    },
    {
@@ -1250,7 +1250,7 @@
   "hoyPz": {
    "Corte": 256,
    "Fresado": 32,
-   "TM-2P": 16,
+   "TM-2P": 57,
    "M65": 223,
    "Doblez": 1075,
    "Limpieza": 1429,
