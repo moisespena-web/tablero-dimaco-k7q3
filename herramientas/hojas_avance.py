@@ -14,7 +14,8 @@ try:
     from dimaco_brand import logo_reader; LOGO=logo_reader()
 except Exception as e: LOGO=None; print('sin logo',e)
 AP=argparse.ArgumentParser(); AP.add_argument('--repo',default='/home/claude/tablero-dimaco-k7q3'); AP.add_argument('--out',default='/home/claude/hojas/out'); AP.add_argument('--fs',default=''); AP.add_argument('--racks',action='store_true'); AP.add_argument('--tv',default='',help='tv_datos.json de build_entregas (trae reqCorte, MATCORTE15OCT)')
-ARGS=AP.parse_args(); REPO=ARGS.repo
+AP.add_argument('--kdm',default='',help='estaciones.json de reportes_kdm (datos de KDM; sustituye a los index.html de cada estación)')
+ARGS=AP.parse_args(); REPO=ARGS.repo; KDM=json.load(open(ARGS.kdm)) if ARGS.kdm else None
 # TALTM11OCT (Moisés, 11-oct-2026, regla): Taladro y TM-2P van en UNA sola hoja — misma área y mismo líder (Fernando).
 # SINDOBLEZ15OCT (Moisés, 15-oct-2026): "para doblez, ya no es necesario la hoja de avance".
 # SOLO2_15OCT (Moisés, 15-oct-2026): solo Corte y Taladro y TM-2P (Limpieza & SQA ya no lleva hoja).
@@ -30,7 +31,7 @@ def arr(t,key):
         elif c==']':
             d-=1
             if d==0: return json.loads(t[i:j+1].replace(',"st":nuevo()',''))
-TV={r['mo']:r for r in json.load(open(REPO+'/datos.json'))['datos']['rows']}
+TV={} if KDM is not None else {r['mo']:r for r in json.load(open(REPO+'/datos.json'))['datos']['rows']}
 def avN(s):
     m=re.search(r'(\d+)\s*/\s*(\d+)',s or ''); return (int(m.group(1)),int(m.group(2))) if m else None
 def nota_pz(notas,clave):
@@ -118,8 +119,8 @@ def hoja(app,est,proy,out,hoy,hora):
     SURT=surtido() if est=='Corte' else {}; ped={}
     mos=[]; apps=app.split('+')
     for a_ in apps:
-        t=open('%s/%s/index.html'%(REPO,a_)).read()
-        ms=arr(t,'var DATA=[') if 'var DATA=[' in t else arr(t[t.index('mos:[{'):],'mos:[')
+        t='' if KDM is not None else open('%s/%s/index.html'%(REPO,a_)).read()
+        ms=KDM.get(a_,[]) if KDM is not None else arr(t,'var DATA=[') if 'var DATA=[' in t else arr(t[t.index('mos:[{'):],'mos:[')
         for m_ in ms: m_['_est']='TM-2P' if a_=='app-tm2p' else ('Taladro' if a_=='app-taladro' else est)
         mos+=ms
     if len(apps)>1: mos.sort(key=lambda m_:(int(m_.get('sec') or 999),m_['_est']!='TM-2P'))   # orden de la TV; en la misma MO primero TM-2P
@@ -139,7 +140,7 @@ def hoja(app,est,proy,out,hoy,hora):
             if me_: return False
             if e_=='Corte' and s_!='done': return True
         return False
-    def _cu(m_): return (m_.get('ingSku') or '').upper().startswith('CU') or ' CU ' in ' '+(m_.get('nombre') or '').upper().replace('.',' ')+' '
+    def _cu(m_): return m_['cu'] if 'cu' in m_ else (m_.get('ingSku') or '').upper().startswith('CU') or ' CU ' in ' '+(m_.get('nombre') or '').upper().replace('.',' ')+' '
     def _grp(m_): return 0 if m_.get('prio') else (1 if _cu(m_) else 2)
     BLOQ=len(apps)>1
     if BLOQ:
@@ -157,7 +158,7 @@ def hoja(app,est,proy,out,hoy,hora):
         t1='Hoja de avance · Estación '; partes=[(t1,INK)]+([('Taladro',colors.HexColor(CEST_P['Taladro'])),(' y ',INK),('TM-2P',colors.HexColor(CEST_P['TM-2P']))] if est=='Taladro y TM-2P' else [(est,colors.HexColor(CEST_P.get(est,'#1F2A37')))])
         xt=W/2-sum(c.stringWidth(p_,'Helvetica-Bold',17) for p_,_ in partes)/2; c.setFont('Helvetica-Bold',17)
         for p_,col_ in partes: c.setFillColor(col_); c.drawString(xt,y-8,p_); xt+=c.stringWidth(p_,'Helvetica-Bold',17)
-        c.setFont('Helvetica',9); c.setFillColor(MUT); c.drawCentredString(W/2,y-21,'%s · MOs de Katana al %s %s · hoja %d'%(proy,hoy,hora,pag[0]))
+        c.setFont('Helvetica',9); c.setFillColor(MUT); c.drawCentredString(W/2,y-21,'%s · MOs de KDM al %s %s · hoja %d'%(proy,hoy,hora,pag[0]))
         c.setFillColor(INK); c.setFont('Helvetica',10)
         c.drawRightString(x0+TW,y-6,'Fecha: ____ / ____ / ______'); c.drawRightString(x0+TW,y-22,'Operador: ______________________')
         y-=44
@@ -194,7 +195,7 @@ def hoja(app,est,proy,out,hoy,hora):
         for k,(v,(fn,fs)) in enumerate(zip(vals,fonts)):
             if est=='Corte' and k==4:
                 sku,n,tot,uom=sol(m); c.setFillColor(INK)
-                if not sku: c.setFont('Helvetica',7.4); c.drawString(xs+3,ty,'— sin material en Katana')
+                if not sku: c.setFont('Helvetica',7.4); c.drawString(xs+3,ty,'— sin material en KDM')
                 else:
                     c.setFont('Courier-Bold',7.2); c.drawString(xs+3,ty,ell(c,sku,'Courier-Bold',7.2,ws[k]-6))
                     # CORTEPEND15OCT (Moisés, 15-oct-2026): mientras la MO no termine Corte, el material SIGUE haciendo falta.
@@ -288,7 +289,7 @@ def hoja(app,est,proy,out,hoy,hora):
             c.setFont('Helvetica',7.4); c.setFillColor(MUT); c.drawString(x0+190,yy,'%s %s · %s'%(f"{tot:,.1f}".rstrip('0').rstrip('.'),uom,', '.join(mlist))); c.setFillColor(INK); yy-=12
         y-=hh
     c.setFont('Helvetica',7); c.setFillColor(MUT)
-    c.drawString(x0,24,'DIMACO METALMECANICA · Hoja temporal mientras se aprende a usar la estación en la tablet. Lo anotado aquí se captura en Katana.')
+    c.drawString(x0,24,'DIMACO METALMECANICA · Hoja temporal mientras se aprende a usar la estación en la tablet. Lo anotado aquí se captura en la estación.')
     c.save(); return len(mos)
 if __name__=='__main__':
     now=dt.datetime.now(dt.timezone.utc)-dt.timedelta(hours=6); hoy='%d-%s'%(now.day,MES[now.month-1]); hora=now.strftime('%H:%M')

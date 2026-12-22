@@ -29,6 +29,7 @@ CAT = os.path.join(AQUI, 'catalogo.json')
 ENV = os.path.join(AQUI, 'enviadas.json')
 PEND = os.path.join(AQUI, 'registro_pendiente.json')
 REC = os.path.join(AQUI, 'recortes')
+REPO = os.path.dirname(os.path.dirname(AQUI))
 
 
 def cargar(p, d):
@@ -38,6 +39,21 @@ def cargar(p, d):
         return d
 
 
+def de_estacion(cat, skus):
+    """SKU sin recorte de plano: usa la vista que ya enseñan las tabletas (app-tm2p/piezas.js y piezas-extra.js)."""
+    import base64, re, tempfile
+    falta = {s for s in skus if s not in cat}; W = None
+    for f in ('app-tm2p/piezas.js', 'piezas-extra.js'):
+        p = os.path.join(REPO, f)
+        if not falta or not os.path.exists(p):
+            continue
+        for k, b in re.findall(r'"([0-9A-Z][0-9A-Za-z.\-]+)"\s*:\s*"data:image/[a-z]+;base64,([A-Za-z0-9+/=]+)"', open(p).read()):
+            if k in falta:
+                W = W or tempfile.mkdtemp(); n = os.path.join(W, k + '.png')
+                open(n, 'wb').write(base64.b64decode(b)); falta.discard(k)
+                cat[k] = {'desc': '', 'plano': 'Vista de la tableta (sin recorte de plano)', 'imgs': [n], 'nota': ''}
+
+
 def observaciones(m, cat):
     obs = []
     ops = m['ops']
@@ -45,14 +61,16 @@ def observaciones(m, cat):
     for i, (op, res, t, st) in enumerate(ops):
         if float(t) == 0:
             antes = [o for o in ops[:i] if o[1] == 'TM-2P']
+            if op == 'Inspección':
+                continue   # KDM reparte limpieza e inspección; inspección sin tiempo no es un error
             if op == 'Taladro' and antes:
                 obs.append('Taladro con 0 s/pz después de la TM-2P: ¿lo hace la TM-2P y sobra Taladro?')
             else:
-                obs.append('%s con 0 s/pz en Katana.' % op)
+                obs.append('%s con 0 s/pz en KDM.' % op)
     if ops and all(o[3] == 'COMPLETED' for o in ops) and m['falt'] > 0:
-        obs.append('Las %d operaciones están completas en Katana, pero la MO sigue abierta con %s pz.' % (len(ops), '{:,}'.format(m['falt'])))
+        obs.append('Las %d operaciones están completas en KDM, pero la MO sigue abierta con %s pz.' % (len(ops), '{:,}'.format(m['falt'])))
     if len(set(nombres)) != len(nombres):
-        obs.append('Operación repetida en la ruta de Katana.')
+        obs.append('Operación repetida en la ruta de KDM.')
     c = cat.get(m['sku'])
     if c and c.get('nota'):
         obs.append(c['nota'])
@@ -66,6 +84,7 @@ def armar(a):
     env = set(cargar(ENV, {}).get('mos', []))
     mos = json.load(open(a.mos))
     nuevas = [m for m in mos if m['mo'] not in env and m.get('falt', 0) > 0]
+    de_estacion(cat, [m['sku'] for m in nuevas])
     nuevas.sort(key=lambda m: int(''.join(ch for ch in m['mo'] if ch.isdigit()) or 0))
     if not nuevas:
         json.dump({'mos': []}, open(PEND, 'w'))
@@ -97,7 +116,7 @@ def armar(a):
         c.setFillColor(GREY); c.setFont('Helvetica-Bold', 7.5)
         c.drawString(X_MO + 3, top - 8, 'MO / SKU')
         c.drawString(X_IMG + 3, top - 8, 'PIEZA (PLANO)')
-        c.drawString(X_RUTA + 3, top - 8, 'PROCESO EN KATANA (en orden · seg/pz · verde = terminada)')
+        c.drawString(X_RUTA + 3, top - 8, 'PROCESO EN KDM (en orden · seg/pz · verde = terminada)')
         y = top - 12
         rh = (y - 22) / PER
         for i, m in enumerate(rows):
@@ -149,7 +168,7 @@ def armar(a):
             for j, (op, res, t, st) in enumerate(ops):
                 lab = ('TM-2P · ' + op) if res == 'TM-2P' else op
                 done = st == 'COMPLETED'
-                zero = float(t) == 0
+                zero = float(t) == 0 and op != 'Inspección'
                 c.setFont('Helvetica-Bold', 8.5)
                 wl = c.stringWidth(lab, 'Helvetica-Bold', 8.5) + 10 + (8 if done else 0)
                 if rx + wl > W - M - 3:

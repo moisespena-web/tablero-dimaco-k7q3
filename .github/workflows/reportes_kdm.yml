@@ -1,0 +1,56 @@
+name: Reportes MAFESA desde KDM (noche, L-V)
+# Moisés, 22-dic-2026: sustituye a la regla nocturna que leía Katana. Lee KDM (solo lectura), arma MO en proceso (PDF y Excel),
+# hojas de avance, Piezas Faltantes + RFQ y dibujos de MO nuevas, y los sube a Dropbox (Dimaco/Mafesa/MO en proceso).
+# No toca estaciones ni TV. El cron de GitHub se atrasa horas: hay varios intentos y el candado ultimo.json deja pasar uno por día.
+# El repo y estos logs son públicos: no imprimir datos ni publicar los archivos.
+on:
+  schedule:
+    - cron: "37 1,2,3,4,5,7 * * 2-6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: reportes-kdm
+  cancel-in-progress: false
+jobs:
+  reportes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: ¿Ya salió hoy?
+        id: dia
+        run: |
+          DIA=$(date -u -d '-14 hours' +%F)   # hasta las 08:00 de México cuenta como el día anterior
+          echo "dia=$DIA" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -qs "$DIA" herramientas/reportes_kdm/ultimo.json; then echo "listo=1" >> "$GITHUB_OUTPUT"; echo "Ya salió el $DIA"; fi
+      - uses: actions/setup-python@v5
+        if: steps.dia.outputs.listo != '1'
+        with:
+          python-version: "3.12"
+      - name: Armar los reportes
+        if: steps.dia.outputs.listo != '1'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          pip install -q reportlab==5.0.1 openpyxl==3.1.5 pillow
+          python3 herramientas/reportes_kdm/correr.py --out "$RUNNER_TEMP/rep" --guardar > "$RUNNER_TEMP/log" 2>&1 || { grep -oE '^[A-Za-z.]*(Error|Exception)|File "[^"]*", line [0-9]+' "$RUNNER_TEMP/log" | tail -5; exit 1; }
+          tail -1 "$RUNNER_TEMP/log"
+      - name: Subir a Dropbox y marcar el día
+        if: steps.dia.outputs.listo != '1'
+        env:
+          PRIV: ${{ secrets.SUBIR_PRIV }}
+          DROPBOX_K: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_S: ${{ secrets.DROPBOX_APP_SECRET }}
+          DIA: ${{ steps.dia.outputs.dia }}
+        run: |
+          set -eu
+          python3 herramientas/reportes_kdm/subir.py "$RUNNER_TEMP/rep"
+          printf '{"dia": "%s", "hora_utc": "%s"}\n' "$DIA" "$(date -u +%FT%H:%M)" > herramientas/reportes_kdm/ultimo.json
+          git config user.name "Reportes DIMACO"; git config user.email "actions@users.noreply.github.com"
+          git add herramientas/reportes_kdm/ultimo.json herramientas/dibujos_mo/enviadas.json herramientas/material_surtido/surtido.json
+          git commit -qm "Reportes KDM $DIA"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
