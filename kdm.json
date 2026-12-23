@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-23T11:13:27-06:00",
+  "stamp": "2026-12-23T11:18:38-06:00",
   "hoy": "2026-12-23",
   "estaciones": [
    {
@@ -855,7 +855,7 @@
      ],
      [
       "Inspección",
-      "PAUSED"
+      "NOT_STARTED"
      ]
     ],
     "av": {
@@ -866,13 +866,12 @@
     },
     "grp": "limp",
     "prio": false,
-    "nota": "EN PAUSA",
+    "nota": "",
     "so": "OT 2649 · OC 0003425",
     "ot": 2649,
     "oc": "0003425",
     "cu": false,
-    "estadoKDM": "liberada",
-    "pausaMotivo": "Otro"
+    "estadoKDM": "liberada"
    },
    {
     "id": 13,
@@ -2983,14 +2982,6 @@
      "o": "estacion Limpieza & SQA (Evelyn)",
      "mo": "2643-01",
      "it": "37A14329-0001"
-    },
-    {
-     "c": "M03",
-     "n": 240,
-     "r": "2026-12-21 17:17:01",
-     "o": "estacion Doblez (Miguel)",
-     "mo": "2641-02",
-     "it": "37A14279-0001"
     }
    ],
    "mo": [
