@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-23T14:58:38-06:00",
+  "stamp": "2026-12-23T15:03:52-06:00",
   "hoy": "2026-12-23",
   "estaciones": [
    {
@@ -846,7 +846,7 @@
     "ops": [
      [
       "Corte",
-      "PAUSED"
+      "NOT_STARTED"
      ],
      [
       "Fresado",
@@ -864,13 +864,12 @@
     "av": {},
     "grp": "sig",
     "prio": false,
-    "nota": "EN PAUSA",
+    "nota": "",
     "so": "OT 2647 · OC 0003323",
     "ot": 2647,
     "oc": "0003323",
     "cu": true,
-    "estadoKDM": "liberada",
-    "pausaMotivo": "Falta material"
+    "estadoKDM": "liberada"
    },
    {
     "id": 11,
