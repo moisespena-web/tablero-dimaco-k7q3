@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-23T17:28:51-06:00",
+  "stamp": "2026-12-23T17:39:12-06:00",
   "hoy": "2026-12-23",
   "estaciones": [
    {
@@ -3185,30 +3185,6 @@
      "o": "Armado y Soldadura 1",
      "mo": null,
      "it": "ARM"
-    },
-    {
-     "c": "M01",
-     "n": 77,
-     "r": "2026-12-21 23:38:43",
-     "o": "estacion Corte (Operador)",
-     "mo": "2640-02",
-     "it": "37A14277-0001"
-    },
-    {
-     "c": "M05",
-     "n": 520,
-     "r": "2026-12-21 23:35:55",
-     "o": "estacion Limpieza & SQA (Evelyn)",
-     "mo": "2641-02",
-     "it": "37A14279-0001"
-    },
-    {
-     "c": "M06",
-     "n": 220,
-     "r": "2026-12-21 23:35:41",
-     "o": "estacion Inspección (Cynthia)",
-     "mo": "2641-02",
-     "it": "37A14279-0001"
     }
    ],
    "mo": [
