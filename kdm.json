@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-23T10:47:34-06:00",
+  "stamp": "2026-12-23T10:52:44-06:00",
   "hoy": "2026-12-23",
   "estaciones": [
    {
@@ -147,7 +147,7 @@
     "ops": [
      [
       "Corte",
-      "NOT_STARTED"
+      "IN_PROGRESS"
      ],
      [
       "M65",
@@ -162,7 +162,9 @@
       "NOT_STARTED"
      ]
     ],
-    "av": {},
+    "av": {
+     "Corte": "125/1160"
+    },
     "grp": "sig",
     "prio": false,
     "nota": "",
@@ -924,9 +926,9 @@
    {
     "p": "Corte",
     "c": "M01",
-    "h": 4267,
+    "h": 4392,
     "t": 5437,
-    "pct": 78
+    "pct": 80
    },
    {
     "p": "Fresado",
@@ -1060,8 +1062,8 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 557.28,
-    "stock": 45.79,
+    "req": 548.38,
+    "stock": 36.89,
     "pedido": 0,
     "falta": 512,
     "ots": "2640, 2648, 2649, 2650"
@@ -1409,7 +1411,7 @@
    }
   },
   "hoyPz": {
-   "Corte": 4,
+   "Corte": 129,
    "Fresado": 5,
    "TM-2P": 69,
    "M65": 0,
@@ -1604,6 +1606,14 @@
     }
    ],
    "cap": [
+    {
+     "c": "M01",
+     "n": 125,
+     "r": "2026-12-23 16:50:24",
+     "o": "estacion Corte (Operador)",
+     "mo": "2640-03",
+     "it": "37A14277-0001"
+    },
     {
      "c": "M05",
      "n": 10,
@@ -3477,7 +3487,7 @@
      "ec": "M01",
      "s": 10,
      "p": 1160,
-     "h": 0
+     "h": 125
     },
     {
      "mo": "2640-03",
