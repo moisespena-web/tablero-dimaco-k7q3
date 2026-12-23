@@ -70,7 +70,7 @@ const ESTACIONES = {
   // cada uno con su renglón en las notas. Las MOs con un solo paso "Armado y Soldadura" siguen igual.
   armado1:  { nombre: 'Armado y Soldadura 1', recursos: ['Armado y Soldadura'], etiqueta: r => { const n = ((r && r.operation_name) || '').trim(); return n === 'Armado' || n === 'Soldadura' ? n : 'Armado y Soldadura'; }, conPin: false, operador: 'Arturo' },
   taladro:  { nombre: 'Taladro', recursos: ['Taladro Mafesa', 'Ø'], etiqueta: () => 'Taladro', conPin: false, operador: 'Operador' },
-  m65:      { nombre: 'M65', recursos: ['M65'], etiqueta: () => 'M65', conPin: false, operador: 'Mario y Miguel' },   // 16-oct-2026 (Moisés): estación nueva, sustituye a Taladro en 37A9755-0004
+  m65:      { nombre: 'M65', recursos: ['M65'], etiqueta: () => 'M65', conPin: false, operador: 'Loreto' },   // 16-oct-2026 (Moisés): estación nueva, sustituye a Taladro en 37A9755-0004
 };
 
 export default {
