@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-23T20:54:20-06:00",
+  "stamp": "2026-12-23T21:04:38-06:00",
   "hoy": "2026-12-23",
   "estaciones": [
    {
@@ -3384,14 +3384,6 @@
      "o": "hoja Emiliano turno tarde 21-dic (capturó Moisés)",
      "mo": "2642-02",
      "it": "37A14325-0001"
-    },
-    {
-     "c": "M03",
-     "n": 23,
-     "r": "2026-12-22 03:01:27",
-     "o": "estacion Doblez (Miguel)",
-     "mo": "2647-05",
-     "it": "37A14254-0001"
     }
    ],
    "mo": [
