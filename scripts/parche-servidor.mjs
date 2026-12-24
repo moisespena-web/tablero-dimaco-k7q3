@@ -13,11 +13,14 @@
 //   7) 22-dic-2026: la misma MO en dos máquinas a la vez (TM-2P, M65, Fresadora). La operación se parte en un renglón por máquina
 //      (mismo orden) que juntos suman lo mismo. Queda en la tabla mo_reparto. Las dos comparten lo que ya se cortó, y la estación
 //      que sigue ve la suma de las dos.
+//   8) 24-dic-2026: cuando una estación de Racks pica ▶ / pausa / termina, el servidor también lo anota en KDM (tabla est_ahora),
+//      para que "Estaciones ahorita" salga en verde. Antes solo quedaba en la memoria del servidor. Las apps no cambian.
 // Uso: node scripts/parche-servidor.mjs [--local archivo.js] (con --local solo prueba, no sube).
 import fs from "node:fs";
 
 const MARCA = "/* KDM21DIC */";
 const MARCA2 = "/* MAQ22DIC */";
+const MARCA5 = "/* PLAY24DIC */";
 const MARCA3 = "/* MAQ3-22DIC */";
 const ANCLA = String.raw`if (ruta === "/kdm/api/mo/accion") {`;
 const MAQUINA = String.raw`if (ruta === "/kdm/api/mo/maquina") { ${MARCA2}
@@ -207,6 +210,53 @@ const PARCHES = [
     viejo: "(SELECT e2.nombre FROM mo_operaciones x JOIN estaciones e2 ON e2.id = x.estacion_id WHERE x.mo_id = o.mo_id AND x.item = o.item AND x.orden < o.orden ORDER BY x.orden DESC LIMIT 1) prevn,",
     nuevo: "(SELECT group_concat(e2.nombre, ' y ') FROM mo_operaciones x JOIN estaciones e2 ON e2.id = x.estacion_id WHERE x.mo_id = o.mo_id AND x.item = o.item AND x.orden = (SELECT max(z.orden) FROM mo_operaciones z WHERE z.mo_id = o.mo_id AND z.item = o.item AND z.orden < o.orden)) prevn,",
   },
+  {
+    marca: MARCA5,
+    nombre: "El ▶ de Racks también queda en KDM",
+    viejo: String.raw`    await env.TV.put("ahora", JSON.stringify(s));
+  } catch (e) {
+    console.error("AHORA8DIC guardar`,
+    nuevo: String.raw`    await playKdm(env, dep, key, b.accion === "start" ? s.rows[key] : null);
+    await env.TV.put("ahora", JSON.stringify(s));
+  } catch (e) {
+    console.error("AHORA8DIC guardar`,
+  },
+  {
+    marca: MARCA5,
+    nombre: "Función que anota el ▶ en KDM",
+    viejo: "async function ahoraGuardar(env, est, row, mo, b) {",
+    nuevo: String.raw`${MARCA5}
+var PLAY_EST = { "Corte Cizalla": "R01", "Cizalla": "R01", "Sierra": "R02", "Corte": "R02", "Doblez": "R04", "Plasma": "R06", "L\xE1ser": "R07", "Corte Laser": "R07", "Router": "R08", "Armado": "R09", "Soldadura": "R10", "Pintura": "R11", "Vestido": "R12" };
+var PLAY_DEP = { "Habilitado": "R02", "L\xE1ser": "R07", "Router": "R08", "Armado 1": "R09", "Pintura": "R11", "Vestido": "R12" };
+async function playKdm(env, dep, key, v) {
+  if (!env.KDM || !PLAY_DEP[dep]) return;
+  try {
+    if (!v) await env.KDM.prepare("DELETE FROM est_ahora WHERE k = ?").bind(key).run();
+    else await env.KDM.prepare("INSERT OR REPLACE INTO est_ahora (k, estacion, dep, mo, llave, item, item_nom, paso, operador, inicio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))").bind(key, PLAY_EST[v.itemPaso] || PLAY_EST[v.paso] || PLAY_DEP[dep], dep, v.mo || "", v.compKey || "", v.item || "", v.itemNom || "", v.itemPaso || v.paso || "", v.operador || "").run();
+  } catch (e) {
+    console.log("PLAYKDM", e && e.message);
+  }
+}
+async function ahoraGuardar(env, est, row, mo, b) {`,
+  },
+  {
+    marca: MARCA5,
+    nombre: "Si el teléfono dice que ya no corre, también se quita de KDM",
+    viejo: String.raw`      if (n) await env.TV.put("ahora", JSON.stringify(s));`,
+    nuevo: String.raw`      if (n) await env.TV.put("ahora", JSON.stringify(s));
+      if (env.KDM) try {
+        await env.KDM.prepare("DELETE FROM est_ahora WHERE llave = ? AND dep IN (SELECT value FROM json_each(?)) AND item || '|' || paso NOT IN (SELECT value FROM json_each(?))").bind(ck, JSON.stringify([...deps]), JSON.stringify([...vivos])).run();
+      } catch (e) {
+        console.log("PLAYKDM", e && e.message);
+      }`,
+  },
+  {
+    marca: MARCA5,
+    nombre: "Los ▶ olvidados de Racks se quitan solos con la misma regla de MAFESA",
+    viejo: String.raw`    WHERE fin IS NULL AND (inicio <= datetime('now', '-12 hours') OR ?)` + "`" + String.raw`).bind(madrugada ? 1 : 0).run();`,
+    nuevo: String.raw`    WHERE fin IS NULL AND (inicio <= datetime('now', '-12 hours') OR ?)` + "`" + String.raw`).bind(madrugada ? 1 : 0).run();
+  await env.KDM.prepare("DELETE FROM est_ahora WHERE inicio <= datetime('now', '-12 hours') OR ?").bind(madrugada ? 1 : 0).run();`,
+  },
 ];
 
 function parchar(codigo) {
@@ -262,7 +312,7 @@ if (!up.ok || !uj.success) throw new Error(`Cloudflare no aceptó el cambio: HTT
 console.log("Subido.");
 
 const despues = await bajar();
-if (!despues.includes(MARCA) || !despues.includes(MARCA2) || !despues.includes(MARCA3) || !despues.includes(MARCA4)) throw new Error("Después de subir, el servidor no muestra el cambio.");
+if (!despues.includes(MARCA) || !despues.includes(MARCA2) || !despues.includes(MARCA3) || !despues.includes(MARCA4) || !despues.includes(MARCA5)) throw new Error("Después de subir, el servidor no muestra el cambio.");
 const app = await fetch("https://dimaco-estaciones.moises-pena.workers.dev/kdm/app");
 console.log("Revisión: el servidor tiene el cambio · /kdm/app responde", app.status);
 if (app.status >= 500) throw new Error("La página responde con error " + app.status);
