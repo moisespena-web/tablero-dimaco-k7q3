@@ -3,8 +3,8 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-23T21:20:03-06:00",
-  "hoy": "2026-12-23",
+  "stamp": "2026-12-24T06:19:11-06:00",
+  "hoy": "2026-12-24",
   "estaciones": [
    {
     "c": "M01",
@@ -1510,13 +1510,13 @@
    }
   },
   "hoyPz": {
-   "Corte": 679,
-   "Fresado": 12,
-   "TM-2P": 131,
-   "M65": 229,
-   "Doblez": 260,
-   "Limpieza": 876,
-   "Inspección": 606
+   "Corte": 0,
+   "Fresado": 0,
+   "TM-2P": 0,
+   "M65": 0,
+   "Doblez": 0,
+   "Limpieza": 0,
+   "Inspección": 0
   },
   "vivo": {
    "est": [
@@ -3392,22 +3392,6 @@
      "o": "Armado y Soldadura 1",
      "mo": null,
      "it": "LP"
-    },
-    {
-     "c": "M01",
-     "n": 68,
-     "r": "2026-12-22 05:00:00",
-     "o": "hoja Emiliano turno tarde 21-dic (capturó Moisés)",
-     "mo": "2640-02",
-     "it": "37A14277-0001"
-    },
-    {
-     "c": "M04",
-     "n": 57,
-     "r": "2026-12-22 05:00:00",
-     "o": "hoja Emiliano turno tarde 21-dic (capturó Moisés)",
-     "mo": "2642-02",
-     "it": "37A14325-0001"
     }
    ],
    "mo": [
