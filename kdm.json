@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-24T09:45:14-06:00",
+  "stamp": "2026-12-24T10:00:42-06:00",
   "hoy": "2026-12-24",
   "estaciones": [
    {
@@ -3336,54 +3336,6 @@
      "o": "estacion Doblez (Miguel)",
      "mo": "2647-02",
      "it": "37A14301-0001"
-    },
-    {
-     "c": "R10",
-     "n": 8,
-     "r": "2026-12-22 15:59:49",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "ARM"
-    },
-    {
-     "c": "R10",
-     "n": 8,
-     "r": "2026-12-22 15:59:48",
-     "o": "Armado y Soldadura 1",
-     "mo": "2639-02",
-     "it": "LP"
-    },
-    {
-     "c": "R10",
-     "n": 5,
-     "r": "2026-12-22 15:59:43",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "LP"
-    },
-    {
-     "c": "R09",
-     "n": 8,
-     "r": "2026-12-22 15:59:32",
-     "o": "Armado y Soldadura 1",
-     "mo": "2639-02",
-     "it": "LP"
-    },
-    {
-     "c": "R09",
-     "n": 8,
-     "r": "2026-12-22 15:59:32",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "ARTH"
-    },
-    {
-     "c": "R09",
-     "n": 1,
-     "r": "2026-12-22 15:59:24",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "LP"
     }
    ],
    "mo": [
