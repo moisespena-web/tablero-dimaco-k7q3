@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-24T13:27:07-06:00",
+  "stamp": "2026-12-24T13:37:26-06:00",
   "hoy": "2026-12-24",
   "estaciones": [
    {
@@ -3160,22 +3160,6 @@
      "o": "Habilitado",
      "mo": null,
      "it": "23"
-    },
-    {
-     "c": "M06",
-     "n": 16,
-     "r": "2026-12-22 19:35:07",
-     "o": "estacion Inspección (Cynthia)",
-     "mo": "2643-01",
-     "it": "37A14329-0001"
-    },
-    {
-     "c": "M06",
-     "n": 108,
-     "r": "2026-12-22 19:34:33",
-     "o": "estacion Inspección (Cynthia)",
-     "mo": "2642-01",
-     "it": "37A14325-0001"
     }
    ],
    "mo": [
