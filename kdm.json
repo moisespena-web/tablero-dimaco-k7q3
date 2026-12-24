@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-24T11:28:28-06:00",
+  "stamp": "2026-12-24T11:43:57-06:00",
   "hoy": "2026-12-24",
   "estaciones": [
    {
@@ -3288,14 +3288,6 @@
      "o": "estacion Limpieza & SQA (Evelyn)",
      "mo": "2641-02",
      "it": "37A14279-0001"
-    },
-    {
-     "c": "M05",
-     "n": 109,
-     "r": "2026-12-22 17:38:55",
-     "o": "estacion Limpieza & SQA (Evelyn)",
-     "mo": "2642-01",
-     "it": "37A14325-0001"
     }
    ],
    "mo": [
