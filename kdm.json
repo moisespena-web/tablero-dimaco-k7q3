@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-24T15:46:17-06:00",
+  "stamp": "2026-12-24T15:51:28-06:00",
   "hoy": "2026-12-24",
   "estaciones": [
    {
@@ -2984,14 +2984,6 @@
      "o": "estacion Doblez (Miguel)",
      "mo": "2641-02",
      "it": "37A14279-0001"
-    },
-    {
-     "c": "M06",
-     "n": 70,
-     "r": "2026-12-22 21:46:27",
-     "o": "estacion Inspección (Cynthia)",
-     "mo": "2647-04",
-     "it": "37A14302-0001"
     }
    ],
    "mo": [
