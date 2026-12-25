@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-24T19:29:36-06:00",
+  "stamp": "2026-12-24T19:45:01-06:00",
   "hoy": "2026-12-24",
   "estaciones": [
    {
@@ -2688,38 +2688,6 @@
      "o": "estacion Corte (Operador)",
      "mo": "2642-03",
      "it": "37A14325-0001"
-    },
-    {
-     "c": "R10",
-     "n": 3,
-     "r": "2026-12-23 01:42:24",
-     "o": "Armado y Soldadura 1",
-     "mo": "2639-02",
-     "it": "LP"
-    },
-    {
-     "c": "R10",
-     "n": 3,
-     "r": "2026-12-23 01:42:24",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "MIS"
-    },
-    {
-     "c": "R09",
-     "n": 3,
-     "r": "2026-12-23 01:42:01",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "SAM"
-    },
-    {
-     "c": "R09",
-     "n": 3,
-     "r": "2026-12-23 01:42:00",
-     "o": "Armado y Soldadura 1",
-     "mo": "2639-02",
-     "it": "LP"
     }
    ],
    "mo": [
