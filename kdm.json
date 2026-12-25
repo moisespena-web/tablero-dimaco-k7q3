@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-25T11:50:32-06:00",
+  "stamp": "2026-12-25T12:00:51-06:00",
   "hoy": "2026-12-25",
   "estaciones": [
    {
@@ -2415,14 +2415,6 @@
      "o": "Armado y Soldadura 1",
      "mo": null,
      "it": "SAM"
-    },
-    {
-     "c": "M01",
-     "n": 221,
-     "r": "2026-12-23 17:59:56",
-     "o": "estacion Corte (Operador)",
-     "mo": "2640-03",
-     "it": "37A14277-0001"
     }
    ],
    "mo": [
