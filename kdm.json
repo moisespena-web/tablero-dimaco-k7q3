@@ -3,8 +3,8 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-24T23:41:08-06:00",
-  "hoy": "2026-12-24",
+  "stamp": "2026-12-25T00:04:28-06:00",
+  "hoy": "2026-12-25",
   "estaciones": [
    {
     "c": "M01",
@@ -1508,15 +1508,6 @@
      "rango": "14-20 dic"
     }
    }
-  },
-  "hoyPz": {
-   "Corte": 0,
-   "Fresado": 0,
-   "TM-2P": 0,
-   "M65": 0,
-   "Doblez": 0,
-   "Limpieza": 0,
-   "Inspección": 0
   },
   "vivo": {
    "est": [
