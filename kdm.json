@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-25T12:00:51-06:00",
+  "stamp": "2026-12-25T12:16:19-06:00",
   "hoy": "2026-12-25",
   "estaciones": [
    {
@@ -2335,86 +2335,6 @@
      "o": "Habilitado",
      "mo": null,
      "it": "23"
-    },
-    {
-     "c": "R10",
-     "n": 2,
-     "r": "2026-12-23 18:14:58",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "MIS"
-    },
-    {
-     "c": "R10",
-     "n": 2,
-     "r": "2026-12-23 18:14:57",
-     "o": "Armado y Soldadura 1",
-     "mo": "2636-01",
-     "it": "LP"
-    },
-    {
-     "c": "R10",
-     "n": 1,
-     "r": "2026-12-23 18:14:55",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "LP"
-    },
-    {
-     "c": "R10",
-     "n": 2,
-     "r": "2026-12-23 18:14:53",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "ARM"
-    },
-    {
-     "c": "R10",
-     "n": 2,
-     "r": "2026-12-23 18:14:52",
-     "o": "Armado y Soldadura 1",
-     "mo": "2636-01",
-     "it": "LP"
-    },
-    {
-     "c": "R09",
-     "n": 3,
-     "r": "2026-12-23 18:14:23",
-     "o": "Armado y Soldadura 1",
-     "mo": "2636-01",
-     "it": "LP"
-    },
-    {
-     "c": "R09",
-     "n": 3,
-     "r": "2026-12-23 18:14:23",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "ARTH"
-    },
-    {
-     "c": "R09",
-     "n": 1,
-     "r": "2026-12-23 18:14:20",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "LP"
-    },
-    {
-     "c": "R09",
-     "n": 3,
-     "r": "2026-12-23 18:14:17",
-     "o": "Armado y Soldadura 1",
-     "mo": "2636-01",
-     "it": "LP"
-    },
-    {
-     "c": "R09",
-     "n": 3,
-     "r": "2026-12-23 18:14:17",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "SAM"
     }
    ],
    "mo": [
