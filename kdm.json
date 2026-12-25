@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-25T10:12:31-06:00",
+  "stamp": "2026-12-25T10:33:07-06:00",
   "hoy": "2026-12-25",
   "estaciones": [
    {
@@ -2511,14 +2511,6 @@
      "o": "estacion Limpieza & SQA (Evelyn)",
      "mo": "2649-01",
      "it": "37A10685-0002"
-    },
-    {
-     "c": "M02",
-     "n": 4,
-     "r": "2026-12-23 16:32:16",
-     "o": "estacion Taladro (Operador)",
-     "mo": "2641-03",
-     "it": "37A14277-0002"
     }
    ],
    "mo": [
