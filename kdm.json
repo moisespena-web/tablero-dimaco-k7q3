@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-25T07:32:44-06:00",
+  "stamp": "2026-12-25T07:37:54-06:00",
   "hoy": "2026-12-25",
   "estaciones": [
    {
@@ -2653,14 +2653,6 @@
      "n": 69,
      "r": "2026-12-23 14:05:19",
      "o": "hoja Emiliano turno tarde 22-dic (CNC, capturó Moisés)",
-     "mo": "2640-02",
-     "it": "37A14277-0001"
-    },
-    {
-     "c": "M04",
-     "n": 69,
-     "r": "2026-12-23 13:36:47",
-     "o": "estacion TM-2P (Operador)",
      "mo": "2640-02",
      "it": "37A14277-0001"
     }
