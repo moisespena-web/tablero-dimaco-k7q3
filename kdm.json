@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-25T16:36:13-06:00",
+  "stamp": "2026-12-25T16:56:46-06:00",
   "hoy": "2026-12-25",
   "estaciones": [
    {
@@ -2119,14 +2119,6 @@
      "o": "Habilitado",
      "mo": null,
      "it": "1"
-    },
-    {
-     "c": "M06",
-     "n": 206,
-     "r": "2026-12-23 22:56:26",
-     "o": "estacion Inspección (Cynthia)",
-     "mo": "2640-02",
-     "it": "37A14277-0001"
     }
    ],
    "mo": [
