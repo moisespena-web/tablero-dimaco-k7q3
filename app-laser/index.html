@@ -66,6 +66,9 @@ button:disabled{cursor:not-allowed}
 "use strict";
 var JORNADA=[7.5,18.6], MAQ='Láser y Router', OPERADOR='Luis', KEY='dimaco_laser_v1';
 var PZ=window.PIEZAS||{}, PZD={}, LOGO=null;
+/* KAT26DIC: dibujos por SKU de Katana; los productos de KDM equivalen a estos */
+var PZ_ALIAS={'SE-0001':'2636LP01','SE-0002':'2639LP01','SE-0003':'2636LS32'};
+function pzKey(s){return PZ[s]?s:(PZ_ALIAS[s]||s);}
 function nuevo(){return {status:'none',done:0,worked:0,runStart:null,pauseStart:null,paused:0,motivos:[],op:null,tramoStart:null,log:[]};}
 var TIPOS=[["Tipo 1",["Corte","Limpieza & SQA"],"#17A67F"],["Tipo 2",["Corte","Taladro","Limpieza & SQA"],"#3E8FD8"],["Tipo 3",["Corte","Taladro","Doblez","Limpieza & SQA"],"#7C74D6"],["Tipo 4",["Corte","CNC","Limpieza & SQA"],"#D1663C"],["Tipo 5",["Corte","CNC","Doblez","Limpieza & SQA"],"#D19A2E"]];
 var DATA=[{"mo": "2636 / 1 / 2", "sec": 5, "nombre": "Bota item 32 placa 3/16 - D2UC Rack", "sku": "2636LS32", "piezas": 1668, "ent": "2026-12-08", "deadline": "2026-12-08", "prio": false, "grupo": null, "tipo": "RACK", "color": null, "paso": "Láser", "opName": "Corte Laser", "recurso": "Corte Laser", "planeado": 42.0, "recursoMal": false, "rowId": 33260780, "ruta": [["Láser", "prog", true], ["Doblez", "none", false]], "ingSku": "", "ingNombre": "Sin receta en Katana", "ingTot": 0, "ingUom": "", "notas": "Laser (Luis): item 32 BOTA placa 3/16\", 1,668 PIEZAS (4 por rack) para 2636 / 1. Item 31 tapa pendiente de medida.\nCorte Laser: Luis 0/1668 (03/12/2026) · 0 min 2 s", "hechas": 0, "cliente": "OpMobility USA", "entregadas": 0, "so": "2636"}, {"mo": "2636 / 6 / 1", "sec": 7, "nombre": "Placa item 18 cal 10 3.25x6.125 - D2UC Dolly Rear Lower / Rear Skid Plate", "sku": "2636DL18B", "piezas": 1284, "ent": "2026-12-08", "deadline": "2026-12-08", "prio": false, "grupo": null, "tipo": "RACK", "color": null, "paso": "Láser", "opName": "Corte Laser", "recurso": "Corte Laser", "planeado": 47.0, "recursoMal": false, "rowId": 33320931, "ruta": [["Láser", "none", true]], "ingSku": "", "ingNombre": "Sin receta en Katana", "ingTot": 0, "ingUom": "", "notas": "Corte Laser: Luis 80/1284 (3-dic-2026)\nLaser (Luis): item 18 placa cal 10 3.25x6.125, 1,284 PIEZAS = 18 por dolly Rear Lower (38) + 12 por dolly Rear Skid Plate (50). Sale en la cola de la lamina de los items 20 y 21 del rack.", "hechas": 80, "cliente": "OpMobility USA", "entregadas": 0, "so": "2636"}, {"mo": "2636 / 3 / 1", "sec": 8, "nombre": "Placa item 18 cal 10 3.25x6.25 - D2UC Dolly Front Upper / Rear Upper", "sku": "2636DL18A", "piezas": 534, "ent": "2026-12-08", "deadline": "2026-12-08", "prio": false, "grupo": null, "tipo": "RACK", "color": null, "paso": "Láser", "opName": "Corte Laser", "recurso": "Corte Laser", "planeado": 47.0, "recursoMal": false, "rowId": 33320930, "ruta": [["Láser", "none", true]], "ingSku": "", "ingNombre": "Sin receta en Katana", "ingTot": 0, "ingUom": "", "notas": "Corte Laser: Luis 110/534 (3-dic-2026)\nLaser (Luis): item 18 placa cal 10 3.25x6.25, 534 PIEZAS = 18 por dolly Front Upper (23) + 6 por dolly Rear Upper (20). Sale en la cola de la lamina de los items 20 y 21 del rack.", "hechas": 110, "cliente": "OpMobility USA", "entregadas": 0, "so": "2636"}];
@@ -239,7 +242,7 @@ function vLista(){
   (st.status==='none'?'<span class="st" style="background:'+pv[1]+';border:1px solid '+pv[2]+';color:'+pv[3]+'">'+pv[0]+'</span>':'')+'</div></button>';}).join('');}).join('')+
  '<div style="font-size:12px;color:var(--tx2);margin:6px 0 10px;line-height:1.4">'+(enLinea()?'CONECTADA A KATANA · la cola se actualiza sola.':'PILOTO · MOs de Katana en vivo (3-dic-2026 4:55 PM). Lo capturado se guarda en este teléfono; todavía no escribe en Katana: el Ing. Moisés lo registra con el Resumen del turno.')+(enLinea()?'':'<button type="button" '+act('abrirConx')+' style="display:block;width:100%;margin-top:8px;min-height:52px;border-radius:12px;border:0;background:#3E8FD8;color:#fff;font-size:18px;font-weight:700">Conectar a Katana</button>')+'</div>';}
 function bigBtn(bg,fg,on){return 'background:'+bg+';color:'+fg+';opacity:'+(on?1:.25);}
-function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st.tramoStart?trab(st):0,img=PZ[m.sku],pv=previa(m);
+function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st.tramoStart?trab(st):0,img=PZ[pzKey(m.sku)],pv=previa(m);
  var noStart=!(st.status==='none'||st.status==='pausa'),noPausa=st.status!=='prog',noFin=!(st.status==='prog'||st.status==='pausa');
  var ruta=m.ruta.map(function(r){var est=r[2]?(st.status==='done'?'done':(st.status==='none'?'none':'prog')):r[1];
   var c={done:['#0E3628','#1B7A56','#7FE3BC','✓ '],prog:['#3A2A0C','#8A6413','#FFD37A','● '],none:['#0E1723','#22344A','#8FA3BA','']}[est];
@@ -252,7 +255,7 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
   '<div style="display:flex;justify-content:space-between;align-items:baseline"><span><span class="mono" style="font-size:30px;font-weight:700">'+m.mo+'</span>'+cliTag(m,17)+'</span><span><span class="ks">Faltan </span><b style="font-size:26px">'+fmtN(m.piezas)+'</b><span class="ks"> '+uomTxt(m)+' de '+fmtN(m.plan)+'</span></span></div>'+
   '<div style="font-size:12px;color:var(--tx2);margin:2px 0 6px">#'+m.sec+' <b class="pill" style="background:'+m.color+'">'+m.tipo+'</b>'+rackTag(m)+'</div>'+
   '<div style="font-size:17px">'+E(nomC(m))+'</div><div style="margin-top:6px"><span class="mono sku">'+m.sku+'</span></div></div>'+
- /* BOM3DIC (Moisés): el botón BOM va en la MO madre del rack D2UC */(/^2636(OP01|LS)/.test(m.sku)?'<button type="button" style="display:block;width:100%;min-height:62px;margin-top:10px;border:0;border-radius:12px;background:#F5A623;color:#111;font-size:21px;font-weight:800" '+act('bom')+'>🔩 BOM<div style="font-size:12px;font-weight:600">items del rack por subensamble, dibujos y subir lo terminado</div></button>':'')+
+ /* BOM3DIC (Moisés): el botón BOM va en la MO madre del rack D2UC */((/^2636(OP01|LS)/.test(m.sku)||/^2636-/.test(m.mo))?'<button type="button" style="display:block;width:100%;min-height:62px;margin-top:10px;border:0;border-radius:12px;background:#F5A623;color:#111;font-size:21px;font-weight:800" '+act('bom')+'>🔩 BOM<div style="font-size:12px;font-weight:600">items del rack por subensamble, dibujos y subir lo terminado</div></button>':'')+
  '<div class="card" style="padding:12px;margin-top:10px">'+
   '<div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">TU OPERACIÓN</span><span class="st" style="'+estStyM(m)+'">'+E(estTxtM(m))+'</span></div>'+
   '<div style="font-size:26px;font-weight:800;margin:4px 0">'+E(m.paso)+'</div>'+
@@ -279,7 +282,7 @@ function esBOM(m){return /^2636(OP01|LS)/.test(m.sku);}
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
 function vModal(){if(!S.modal)return '';var m=cur()||armar({mo:'',paso:'Láser',piezas:0,ent:'',deadline:'',ruta:[],hechas:0}),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();
- if(S.modal==='pieza'){var img=PZ[m.sku],imd=PZD[m.sku],z=S.zoom;
+ if(S.modal==='pieza'){var img=PZ[pzKey(m.sku)],imd=PZD[pzKey(m.sku)],z=S.zoom;
   var cuerpo;
   if(imd){cuerpo='<div style="padding:10px 12px">'+
     '<div style="display:inline-block;background:#1D4F7A;color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;border-radius:6px;padding:2px 10px;margin-bottom:6px">VISTA DE LÁSER Y ROUTER</div>'+
@@ -437,14 +440,16 @@ function colR(o){var n=String(o.nombre||o.paso||'').trim(),r=String(o.recurso||'
  if(/L[AÁ]SER/.test(u))return 'Láser';if(/ROUTER/.test(u))return 'Router';if(/^CORTE|SIERRA/.test(u))return 'Corte';if(/^ARMADO|SOLDADURA/.test(u))return 'Armado';
  if(/VESTIDO|ROTULADO|DUNNAGE/.test(u))return 'Vestido';if(/PINTURA/.test(u))return 'Pintura';if(/DOBLEZ/.test(u))return 'Doblez';return n||r;}
 function stR(s){return s==='COMPLETED'?'done':(s==='IN_PROGRESS'||s==='PAUSED')?'prog':'none';}
+/* KAT26DIC: MOs de KDM (2636-01) no están en racks/datos.json; cliente por OT */
+var CLI_OT={'2636':'OpMobility USA','2639':'Antolin Tlaxcala','2634':'GM','2635':'4G Ingeniería','2527':'GM'};
 function mapaR(k,row,idx){var cols=[],ruta=[];(k.ruta||[]).forEach(function(o){var c=colR(o);if(cols.indexOf(c)<0)cols.push(c);});
  var mia=colR({nombre:k.op.paso,recurso:k.op.recurso});
  cols.forEach(function(c){var ops=(k.ruta||[]).filter(function(o){return colR(o)===c;}),s=ops.every(function(o){return o.status==='COMPLETED';})?'done':(ops.some(function(o){return o.status!=='NOT_STARTED'&&o.status!=='COMPLETED';})?'prog':'none');ruta.push([c,s,c===mia]);});
  var ing=(k.ingredientes||[])[0]||{},hoy=diaKey(Date.now()),paso=(true)?(mia==='Router'?'Router':'Láser'):(BASE0.paso||k.op.paso);
- return armar({mo:k.mo,sec:idx>=0?idx+1:'–',nombre:k.nombre||'',sku:k.sku||'—',piezas:k.piezas,entregadas:(k.entregadas!=null?k.entregadas:(row&&row.entr)),so:((row&&row.so)||'').split(' · ')[0],ent:(row&&row.entrega)||k.deadline||hoy,deadline:k.deadline||hoy,
+ return armar({mo:k.mo,sec:idx>=0?idx+1:'–',nombre:k.nombre||'',sku:k.sku||'—',piezas:k.piezas,entregadas:(k.entregadas!=null?k.entregadas:(row&&row.entr)),so:((row&&row.so)||String(k.mo).split(/[ -]/)[0]).split(' · ')[0],ent:(row&&row.entrega)||k.deadline||hoy,deadline:k.deadline||hoy,
   prio:!!(row&&(row.prio||row.grp==='urge')),grupo:BASE0.grupo,tipo:BASE0.tipo||'RACK',color:BASE0.color,paso:paso,opName:k.op.paso,recurso:k.op.recurso,planeado:k.op.planeado||0,recursoMal:false,
-  rowId:k.op.rowId,tiempoReal:k.op.tiempoReal,ruta:ruta,ingSku:ing.sku||'',ingNombre:ing.nombre||'Sin receta en Katana',ingTot:ing.total||0,ingUom:ing.uom||'',
-  notas:k.notas||'Sin notas.',hechas:k.hechas||0,uom:k.uom||'',cliente:(row&&row.cliente)||''});}
+  rowId:k.op.rowId,tiempoReal:k.op.tiempoReal,ruta:ruta,ingSku:ing.sku||'',ingNombre:ing.nombre||'Sin receta',ingTot:ing.total||0,ingUom:ing.uom||'',
+  notas:k.notas||'Sin notas.',hechas:k.hechas||0,uom:k.uom||'',cliente:(row&&row.cliente)||CLI_OT[String(k.mo).split(/[ -]/)[0]]||''});}
 function racksJSON(){return fetch('../racks/datos.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;});}
 function conTiempoR(p,ms,d){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(d);},ms);})]);}
 /* PZRACK2DIC (Moisés, 2-dic-2026): cuántas piezas lleva cada rack (cantidad de la MO entre la del rack, la MO de arriba "2636 / 1"),
