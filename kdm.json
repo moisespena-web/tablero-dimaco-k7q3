@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-26T12:04:17-06:00",
+  "stamp": "2026-12-26T12:24:50-06:00",
   "hoy": "2026-12-26",
   "estaciones": [
    {
@@ -1636,6 +1636,12 @@
      "n": "Corte sierra SOCO (ángulos)",
      "l": "R",
      "o": 14
+    },
+    {
+     "c": "R15",
+     "n": "Reparación y Refurbish",
+     "l": "R",
+     "o": 15
     }
    ],
    "lap": [],
