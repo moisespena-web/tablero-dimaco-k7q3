@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-25T20:32:32-06:00",
+  "stamp": "2026-12-25T20:53:10-06:00",
   "hoy": "2026-12-25",
   "estaciones": [
    {
@@ -1663,14 +1663,6 @@
      "o": "Armado y Soldadura 1",
      "mo": null,
      "it": "LP"
-    },
-    {
-     "c": "R10",
-     "n": 3,
-     "r": "2026-12-24 02:52:44",
-     "o": "Armado y Soldadura 1",
-     "mo": null,
-     "it": "MIS"
     }
    ],
    "mo": [
