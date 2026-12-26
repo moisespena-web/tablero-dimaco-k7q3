@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-26T13:21:22-06:00",
+  "stamp": "2026-12-26T13:41:55-06:00",
   "hoy": "2026-12-26",
   "estaciones": [
    {
@@ -2108,6 +2108,28 @@
      "s": 11,
      "p": 1200,
      "h": 0
+    },
+    {
+     "mo": "2636-03",
+     "cli": "OPU",
+     "pn": "D2UC-2 Placa item 18A cal 10 3.25x6.25 (dolly Front Upper / Rear Upper)",
+     "q": 534,
+     "fr": null,
+     "ec": "R07",
+     "s": 10,
+     "p": 534,
+     "h": 289
+    },
+    {
+     "mo": "2636-04",
+     "cli": "OPU",
+     "pn": "D2UC-2 Placa item 18B cal 10 3.25x6.125 (dolly Rear Lower / Rear Skid Plate)",
+     "q": 1284,
+     "fr": null,
+     "ec": "R07",
+     "s": 10,
+     "p": 1284,
+     "h": 340
     },
     {
      "mo": "2639-02",
