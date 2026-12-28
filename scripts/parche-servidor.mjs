@@ -15,6 +15,10 @@
 //      que sigue ve la suma de las dos.
 //   8) 24-dic-2026: cuando una estación de Racks pica ▶ / pausa / termina, el servidor también lo anota en KDM (tabla est_ahora),
 //      para que "Estaciones ahorita" salga en verde. Antes solo quedaba en la memoria del servidor. Las apps no cambian.
+//   9) 27-dic-2026: Habilitado de Racks también puede leer de KDM (cizalla, sierras, doblez y plasma). Ve las MO liberadas y las
+//      abiertas que ya tienen llave de estación (al subir la primera pieza la MO se libera sola). En esas MO "piezas" son racks,
+//      porque lo cortado se cuenta por item en la pantalla BOM. Todas las estaciones reciben la llave (2639LP7, 2639ES1…).
+//      Se prende y se apaga con el renglón "Habilitado" de la tabla est_fuente.
 // Uso: node scripts/parche-servidor.mjs [--local archivo.js] (con --local solo prueba, no sube).
 import fs from "node:fs";
 
@@ -22,6 +26,7 @@ const MARCA = "/* KDM21DIC */";
 const MARCA2 = "/* MAQ22DIC */";
 const MARCA5 = "/* PLAY24DIC */";
 const MARCA3 = "/* MAQ3-22DIC */";
+const MARCA6 = "/* HAB27DIC */";
 const ANCLA = String.raw`if (ruta === "/kdm/api/mo/accion") {`;
 const MAQUINA = String.raw`if (ruta === "/kdm/api/mo/maquina") { ${MARCA2}
       if (!kdmPuede(u, "mo", "ver") || !u.admin && !u.p.a.mo_mover) return no();
@@ -257,10 +262,52 @@ async function ahoraGuardar(env, est, row, mo, b) {`,
     nuevo: String.raw`    WHERE fin IS NULL AND (inicio <= datetime('now', '-12 hours') OR ?)` + "`" + String.raw`).bind(madrugada ? 1 : 0).run();
   await env.KDM.prepare("DELETE FROM est_ahora WHERE inicio <= datetime('now', '-12 hours') OR ?").bind(madrugada ? 1 : 0).run();`,
   },
+  {
+    marca: MARCA6,
+    nombre: "Habilitado de Racks lee KDM",
+    viejo: String.raw`"Armado y Soldadura 1": ["R09", "R10"] };`,
+    nuevo: String.raw`"Armado y Soldadura 1": ["R09", "R10"], ${MARCA6} "Habilitado": ["R01", "R02", "R03", "R04", "R06"] };`,
+  },
+  {
+    marca: MARCA6,
+    nombre: "La cola trae la llave de estación de cada MO",
+    viejo: "m.producto_id, m.bom_rev, p.sku, p.nombre FROM mo m JOIN productos p ON p.id = m.producto_id\n    JOIN mo_operaciones o",
+    nuevo: "m.producto_id, m.bom_rev, p.sku, p.nombre, (SELECT group_concat(z.llave) FROM mo_llaves z WHERE z.mo_id = m.id) llave FROM mo m JOIN productos p ON p.id = m.producto_id\n    JOIN mo_operaciones o",
+  },
+  {
+    marca: MARCA6,
+    nombre: "Habilitado también ve las MO abiertas que tienen llave",
+    viejo: "WHERE m.estado = 'liberada' AND e.codigo IN (${ph}) AND o.hechas < o.piezas ORDER BY m.fecha_req IS NULL, m.fecha_req, m.numero`).bind(...cods)",
+    nuevo: "WHERE (m.estado = 'liberada'${est.nombre === \"Habilitado\" ? \" OR m.estado = 'abierta' AND EXISTS (SELECT 1 FROM mo_llaves z WHERE z.mo_id = m.id)\" : \"\"}) AND e.codigo IN (${ph}) AND o.hechas < o.piezas ORDER BY m.fecha_req IS NULL, m.fecha_req, m.numero`).bind(...cods)",
+  },
+  {
+    marca: MARCA6,
+    nombre: "En Habilitado las MO con llave se cuentan en racks",
+    viejo: "      piezas: fila.disp,\n      entregadas: 0,\n      hechas: fila.hechas,\n      piezasMO: fila.piezas,",
+    nuevo: "      llave: m.llave || \"\",\n      piezas: porBom ? m.cantidad : fila.disp,\n      entregadas: 0,\n      hechas: porBom ? 0 : fila.hechas,\n      piezasMO: porBom ? m.cantidad : fila.piezas,",
+  },
+  {
+    marca: MARCA6,
+    nombre: "Sin aviso de un solo item en las MO que se cuentan en racks",
+    viejo: "const aviso = fila.disp < fila.piezas ?",
+    nuevo: "const porBom = est.nombre === \"Habilitado\" && !!m.llave;\n    const aviso = !porBom && fila.disp < fila.piezas ?",
+  },
 ];
 
+// 27-dic-2026: el 26-dic el servidor se subió por otra vía y se borraron los comentarios que sirven de marca (los cambios siguen ahí).
+// Por eso cada grupo también se reconoce por un texto propio de su código.
+const HUELLA = {
+  [MARCA]: 'rem: lvl("remisiones") > 1',
+  [MARCA2]: 'ruta === "/kdm/api/mo/maquina"',
+  [MARCA3]: "Elige TM-2P, M65 o Fresadora.",
+  [MARCA4]: 'ruta === "/kdm/api/mo/reparto"',
+  [MARCA5]: "PLAYKDM",
+  [MARCA6]: '"Habilitado": ["R01"',
+};
+const tiene = (codigo, marca) => codigo.includes(marca) || codigo.includes(HUELLA[marca]);
+
 function parchar(codigo) {
-  const faltan = PARCHES.filter((p) => !codigo.includes(p.marca || MARCA));
+  const faltan = PARCHES.filter((p) => !tiene(codigo, p.marca || MARCA));
   if (!faltan.length) return { codigo, ya: true };
   for (const p of faltan) {
     const n = codigo.split(p.viejo).length - 1;
@@ -312,7 +359,7 @@ if (!up.ok || !uj.success) throw new Error(`Cloudflare no aceptó el cambio: HTT
 console.log("Subido.");
 
 const despues = await bajar();
-if (!despues.includes(MARCA) || !despues.includes(MARCA2) || !despues.includes(MARCA3) || !despues.includes(MARCA4) || !despues.includes(MARCA5)) throw new Error("Después de subir, el servidor no muestra el cambio.");
+if (!Object.keys(HUELLA).every((m) => tiene(despues, m))) throw new Error("Después de subir, el servidor no muestra el cambio.");
 const app = await fetch("https://dimaco-estaciones.moises-pena.workers.dev/kdm/app");
 console.log("Revisión: el servidor tiene el cambio · /kdm/app responde", app.status);
 if (app.status >= 500) throw new Error("La página responde con error " + app.status);

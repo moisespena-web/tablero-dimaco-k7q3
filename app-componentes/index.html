@@ -55,10 +55,11 @@ var Q=new URLSearchParams(location.search);
 var EST=(Q.get('e')||'habilitado').toLowerCase();
 var PRUEBA=Q.get('prueba')==='1';
 /* VW38LP10DIC (Moisés, 10-dic-2026): la misma pantalla BOM para la base low profile VW38 (OT 2639, MO por lote de 11). ?p=2639LP; sin p = D2UC */
-var PROY=(Q.get('p')||'').toUpperCase()==='2639LP'?'2639LP':'2636LP',VW=PROY==='2639LP';        // 3-dic-2026: Moisés lo pasó a real; ?prueba=1 usa la llave de prueba
+/* HAB27DIC (Moy, 27-dic-2026): ?p=2639ES&l=N = estructura VW38 (hoja 8), lote N, producto SE-0006 de KDM. &mo= es la MO de KDM que se abrió */
+var PROY=({'2639LP':1,'2639ES':1})[(Q.get('p')||'').toUpperCase()]?Q.get('p').toUpperCase():'2636LP',VW=PROY==='2639LP',ES=PROY==='2639ES',MOK=/^2639-\d+$/.test(Q.get('mo')||'')?Q.get('mo'):'';        // 3-dic-2026: Moisés lo pasó a real; ?prueba=1 usa la llave de prueba
 var RACKS=417;
 /* LOTE16DIC (Moy): el lote de la VW38 sale de la MO que abre la estación (?l=3 = MO 2639 / LP / 3); sin l, el lote vigente */
-var LOTEVW=parseInt(Q.get('l'),10)||3;
+var LOTEVW=parseInt(Q.get('l'),10)||(ES?1:3);
 /* LOTE17DIC (Moy): el lote 4 se adelanta en la sierra 1 mientras el 3 sigue; el aviso verde solo da por terminados los lotes antes del vigente */
 var LOTEVIG=3;
 /* META300 (Moy, 16-dic-2026): meta de corte y armado = 300 racks sin mover la MO (sigue en 417). Se emparejan los pasos a 300 antes de comprar más material. */
@@ -99,7 +100,23 @@ if(VW){   // VW38LP10DIC: solo PTR 2" y soleras (items 3,4,5,6,22,23) y el armad
   {it:'23',nm:'Solera 1/2" x 2"',med:'49 13/16" DL',nota:'2 dobleces a 45°',q:4,ruta:['Sierra','Doblez'],dib:'2639SL23'},
   {it:'LP',nm:'Base low profile VW38',med:'1 juego',q:1,ruta:['Armado','Soldadura'],dib:'2639LP01',sub:'AR'}
  ];OTROS=[];}
-   /* KDM18DIC (Moisés, 18-dic-2026): KDM es el origen. Los items del low profile (pieza, medida, piezas y ruta) se toman de KDM (servidor GET /kdm/bom?sku=SE-0001, BOM vigente). Si KDM no responde o trae algo que no se entiende, se queda la lista de arriba. Los conteos no se mueven: la llave sigue siendo item|paso. El dibujo sigue saliendo de la lista local (KDM aún no guarda dibujos). */ var KDM={ok:false,rev:0,err:''},KDMSKU=VW?'':'SE-0001',KDMPASO={R01:'Cizalla',R02:'Sierra',R03:'Sierra',R04:'Doblez',R06:'Plasma',R07:'Láser',R08:'Router',R09:'Armado',R10:'Soldadura'}; function kdmCargar(){if(!KDMSKU)return;fetch(WORKER+'/kdm/bom?sku='+KDMSKU+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ if(!j||!j.ok||!j.items||!j.items.length){KDM.err=(j&&j.error)||'sin datos';render();return;} var loc={},nuevos=[],mal='';ITEMS.forEach(function(x){if(lp(x))loc[x.it]=x;}); j.items.forEach(function(b){var ru=String(b.ruta||'').split('>').filter(Boolean).map(function(k){return KDMPASO[k];}); if(!ru.length||ru.some(function(p){return !p;})){mal=mal||('item '+b.item);return;} var pz=String(b.pieza||''),i=pz.indexOf('·'),l=loc[b.item]||{}; nuevos.push({it:String(b.item),nm:l.nm||(i>=0?pz.slice(0,i):pz).trim(),med:b.medida||l.med||'',nota:i>=0?pz.slice(i+1).trim():'',q:+b.piezas||1,ruta:ru,dib:l.dib||'',kdm:1});}); if(mal||!nuevos.length){KDM.err='KDM trae una ruta que no se entiende ('+mal+')';render();return;} ITEMS=nuevos.concat(ITEMS.filter(function(x){return !lp(x);}));KDM={ok:true,rev:j.bom_rev,err:''};render();}).catch(function(){KDM.err='KDM no respondió';render();});}
+if(ES){   // HAB27DIC: lista de respaldo; la buena se baja de KDM (SE-0006). Los barrenos (items 2, 25, 26 y 27) no se capturan hasta que se confirmen las lonas
+ RACKS=11;P={clave:'2639ES'+LOTEVW,titulo:'Estructura VW38 · lote '+LOTEVW,racks:RACKS,mo:MOK||('2639 / ES / '+LOTEVW),sku:'SE-0006'};
+ var SB='solo cortar, sin barrenar';
+ ITEMS=[
+  {it:'1', nm:'PTR 2x2 verde',med:'103 1/4"',q:4,ruta:['Sierra']},
+  {it:'2', nm:'PTR 2x1 verde',med:'95 1/2"',nota:SB,q:2,ruta:['Sierra']},
+  {it:'3', nm:'PTR 2x2 verde',med:'91 15/16"',q:2,ruta:['Sierra']},
+  {it:'4', nm:'PTR 2x2 verde',med:'53"',q:2,ruta:['Sierra']},
+  {it:'8', nm:'PTR 2x1 verde',med:'53"',q:2,ruta:['Sierra']},
+  {it:'13',nm:'Perfil 1x1 cal 18',med:'94"',q:1,ruta:['Sierra']},
+  {it:'14',nm:'Perfil 1x1 cal 18',med:'25 7/8"',q:6,ruta:['Sierra']},
+  {it:'25',nm:'Solera 1/8 x 1',med:'95 1/2"',nota:SB,q:6,ruta:['Cizalla']},
+  {it:'26',nm:'Solera 1/8 x 1',med:'90"',nota:SB,q:2,ruta:['Cizalla']},
+  {it:'27',nm:'Solera 1/8 x 1',med:'51"',nota:SB,q:4,ruta:['Cizalla']},
+  {it:'LP',nm:'Estructura VW38',med:'1 juego',q:1,ruta:['Armado','Soldadura'],dib:'',sub:'AR'}
+ ];OTROS=[];}
+   /* KDM18DIC (Moisés, 18-dic-2026): KDM es el origen. Los items del low profile (pieza, medida, piezas y ruta) se toman de KDM (servidor GET /kdm/bom?sku=SE-0001, BOM vigente). Si KDM no responde o trae algo que no se entiende, se queda la lista de arriba. Los conteos no se mueven: la llave sigue siendo item|paso. El dibujo sigue saliendo de la lista local (KDM aún no guarda dibujos). */ var KDM={ok:false,rev:0,err:''},KDMSKU=VW?'':(ES?'SE-0006':'SE-0001'),KDMPASO={R01:'Cizalla',R02:'Sierra',R03:'Sierra',R04:'Doblez',R06:'Plasma',R07:'Láser',R08:'Router',R09:'Armado',R10:'Soldadura'}; function kdmCargar(){if(!KDMSKU)return;fetch(WORKER+'/kdm/bom?sku='+KDMSKU+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ if(!j||!j.ok||!j.items||!j.items.length){KDM.err=(j&&j.error)||'sin datos';render();return;} var loc={},nuevos=[],mal='';ITEMS.forEach(function(x){if(lp(x))loc[x.it]=x;}); j.items.forEach(function(b){var ru=String(b.ruta||'').split('>').filter(function(k){return k&&!(ES&&k==='R05');}).map(function(k){return KDMPASO[k];}); if(!ru.length||ru.some(function(p){return !p;})){mal=mal||('item '+b.item);return;} var pz=String(b.pieza||''),i=pz.indexOf('·'),l=loc[b.item]||{}; nuevos.push({it:String(b.item),nm:l.nm||(i>=0?pz.slice(0,i):pz).trim(),med:b.medida||l.med||'',nota:i>=0?pz.slice(i+1).trim():((ES&&l.nota)||''),q:+b.piezas||1,ruta:ru,dib:l.dib||'',kdm:1});}); if(mal||!nuevos.length){KDM.err='KDM trae una ruta que no se entiende ('+mal+')';render();return;} ITEMS=nuevos.concat(ITEMS.filter(function(x){return !lp(x);}));KDM={ok:true,rev:j.bom_rev,err:''};render();}).catch(function(){KDM.err='KDM no respondió';render();});}
 
 var CONX=null;try{CONX=JSON.parse(localStorage.getItem('dimaco_'+EST+'_conx')||'null');}catch(e){}
 /* VER8DIC (Moisés, 8-dic-2026): ?ver=1 = SOLO VER desde la TV de su oficina: sin botones, sin enviar nada; lo que corre sale del servidor (GET /ahora) */
@@ -137,7 +154,7 @@ function disp(x,i){var prev=i===0?(x.sub==='AR'?juegos():total(x)):c(x.it,x.ruta
    operación de su MO en Katana con el mismo POST /evento de las estaciones. */
 var LLAVET=LLAVE+'T';
 var BOMSKU=VW?['2639LP01']:['2636OP01','2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21','2636LS32'];
-var CRK='dimaco_crono_'+EST+(VW?'_'+PROY:'');var CR={mos:{},st:{},cola:[],env:false,err:''};S.tcnt={};
+var CRK='dimaco_crono_'+EST+(ES?'_'+P.clave:VW?'_'+PROY:'');var CR={mos:{},st:{},cola:[],env:false,err:''};S.tcnt={};
 try{CR.st=JSON.parse(localStorage.getItem(CRK)||'{}');}catch(e){}
 try{CR.cola=JSON.parse(localStorage.getItem(CRK.replace('crono_','crono_cola_'))||'[]');}catch(e){}
 try{S.tcnt=JSON.parse(localStorage.getItem('dimaco_comp_ult_'+LLAVET)||'{}');}catch(e){}
@@ -165,7 +182,7 @@ function crEv(x,accion,ms,p){if(!CR.listo){CR.cola.push({espera:true,x:{it:x.it,
  var sk=skDe(x,p),m=CR.mos[sk];if(!m){crLibre(x,accion,p);return;}   // ARMSOL7DIC: Armado y Soldadura van cada uno a su paso de 2636 / 1 / 1   // la Bota tiene MO propia: nunca se carga a la madre   // sin MO propia: a la operación de la MO madre en esta estación
  CR.cola.push({sku:sk,rowId:m.rowId,mo:m.mo,accion:accion,segundos:Math.round(Math.max(0,ms)/1000),item:x.it,itemNom:x.nm+' · '+x.med,paso:p,compKey:LLAVE,itemTotal:total(x)});   /* AHORA8DIC: el tablero de la oficina sabe qué item corre */crGuarda();crEnviar();}
 /* LIBRE8DIC (Moisés, 8-dic-2026): item sin MO propia ni paso en la madre (Láser): solo avisa al tablero qué item corre */
-function skDe(x,p){if(VW)return P.sku+'|'+({Sierra:'Corte',Cizalla:'Corte Cizalla'}[p]||p);   // VW38LP10DIC: todo va a su paso de la MO del lote
+function skDe(x,p){if(VW||ES)return P.sku+'|'+({Sierra:'Corte',Cizalla:'Corte Cizalla'}[p]||p);   // VW38LP10DIC: todo va a su paso de la MO del lote
  return x.sub==='AR'?x.dib+'|'+p:(CR.mos[x.dib]?x.dib:(x.dib==='2636LS32'?'':'2636OP01'));}
 function crLibre(x,accion,p){CR.cola.push({libre:true,sku:'',rowId:null,mo:(P.mo||'2636 / 1'),accion:accion,segundos:0,item:x.it,itemNom:x.nm+' · '+x.med,paso:p,compKey:LLAVE,itemTotal:total(x)});crGuarda();crEnviar();}
 function crEnviar(){if(CR.env||!CR.cola.length||!CONX||!CONX.codigo||CR.cola[0].espera)return;CR.env=true;var e=CR.cola[0],m=CR.mos[e.sku];
@@ -210,9 +227,9 @@ function ultAct(t){if(!t)return '<span style="color:#8FA3BA">Actualizando…</sp
  if(min<=10)return '<span style="color:#4FE0A6;font-weight:700">Actualizado '+hm+'</span>';
  return '<span style="color:'+(min>30?'#FF6369':'#FFC45C')+';font-weight:700">'+(min>30?'✖':'⚠')+' Actualizado '+hm+' · hace '+hace+'</span>';}
 function render(){
- var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(VW?'MO '+P.mo+' · Base VW38 lote '+LOTEVW:'MO madre 2636 / 1 · D2UC')+' · '+(VW?f(P.racks)+' racks':'<b>meta '+f(P.racks)+' racks</b> (MO '+f(RACKS_MO)+')')+'</small>'+(KDMSKU?'<small style="display:block;margin-top:2px;color:'+(KDM.ok?'#5CE0A8':'#f5b942')+'">'+(KDM.ok?'Items desde KDM · BOM rev '+KDM.rev:'Items de la lista local'+(KDM.err?' · '+E(KDM.err):''))+'</small>':'')+'</div>'+
+ var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(ES?'MO '+E(P.mo)+' · Estructura VW38 lote '+LOTEVW:VW?'MO '+E(MOK||P.mo)+' · Base VW38 lote '+LOTEVW:'MO madre 2636 / 1 · D2UC')+' · '+(VW||ES?f(P.racks)+' racks':'<b>meta '+f(P.racks)+' racks</b> (MO '+f(RACKS_MO)+')')+'</small>'+(KDMSKU?'<small style="display:block;margin-top:2px;color:'+(KDM.ok?'#5CE0A8':'#f5b942')+'">'+(KDM.ok?'Items desde KDM · BOM rev '+KDM.rev:'Items de la lista local'+(KDM.err?' · '+E(KDM.err):''))+'</small>':'')+'</div>'+
   '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span><br>':'')+ultAct(S.horaT)+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
- h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base lote '+LOTEVW]].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(o[0]==='2639LP'?'&l='+LOTEVW:'')+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
+ h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base'+(ES?'':' lote '+LOTEVW)],['2639ES','VW38 · estructura'+(ES?' lote '+LOTEVW:'')]].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(o[0]===PROY&&(VW||ES)?'&l='+LOTEVW+(MOK?'&mo='+MOK:''):'')+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
  if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';
  /* LOTE15DIC (Moisés): que se lea de qué lote son los conteos; el lote 1 (racks 1 al 11) ya se terminó */
@@ -227,25 +244,25 @@ function render(){
    '<div class="s">Habilitados '+f(J)+' · Armados '+f(ARx)+(fr?' · frena el item '+E(fr.it)+' por '+E(frPaso(fr)):'')+'</div></div>';}
  /* ARMSOL7DIC (Moisés): en Armado 1 que se lea claro que los juegos completos vienen HABILITADOS (piezas de Habilitado y Láser), no armados */
  if(EST==='armado1'){var AR=c('LP','Armado'),SO=c('LP','Soldadura'),tile=function(t,n,col,sub){return '<div style="flex:1;background:var(--c1);border-radius:9px;padding:8px 6px;text-align:center"><div style="font-size:11.5px;color:var(--tx2);font-weight:bold;letter-spacing:.4px">'+t+'</div><div style="font-size:30px;font-weight:bold;color:'+col+'">'+f(n)+'</div><div style="font-size:11px;color:var(--tx2)">'+sub+'</div></div>';};
-  h+='<div class="res"><div class="t">'+(VW?'Lote '+LOTEVW+' (racks '+((LOTEVW-1)*11+1)+' al '+(LOTEVW*11)+')':'Low profile')+' · '+f(P.racks)+' racks</div><div style="display:flex;gap:7px;margin-top:8px">'+
+  h+='<div class="res"><div class="t">'+(VW||ES?'Lote '+LOTEVW+' (racks '+((LOTEVW-1)*11+1)+' al '+(LOTEVW*11)+')':'Low profile')+' · '+f(P.racks)+' racks</div><div style="display:flex;gap:7px;margin-top:8px">'+
    tile('HABILITADOS',J,'#5b8def','juegos completos que llegaron de Habilitado y Láser')+tile('ARMADOS',AR,'#ffd166','por armar: '+f(Math.max(0,J-AR)))+tile('SOLDADOS',SO,'#3ecf6e','por soldar: '+f(Math.max(0,AR-SO)))+'</div>'+
    '<div class="s" style="margin-top:7px">Hoy · armaron: '+PERS.Armado.map(function(q){return '<b>'+E(q[1])+'</b> '+f(S.qhoy[q[0]+'|Armado']||0);}).join(', ')+' &nbsp;|&nbsp; soldaron: '+PERS.Soldadura.map(function(q){return '<b>'+E(q[1])+'</b> '+f(S.qhoy[q[0]+'|Soldadura']||0);}).join(', ')+'</div>'+
    '<div class="s" style="margin-top:7px">Piezas habilitadas: '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div></div>';}
- else h+='<div class="res"><div class="t">'+(VW?'Lote '+LOTEVW+' · juegos completos':'Juegos completos de low profile')+'</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
-  '<div class="s">Piezas terminadas'+(VW?' del lote '+LOTEVW:'')+': '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
+ else h+='<div class="res"><div class="t">'+(VW||ES?'Lote '+LOTEVW+' · juegos completos':'Juegos completos de low profile')+'</div><div class="big">'+f(J)+' <span style="font-size:15px;color:var(--tx2);font-weight:normal">de '+f(P.racks)+'</span></div>'+
+  '<div class="s">Piezas terminadas'+(VW||ES?' del lote '+LOTEVW:'')+': '+f(hec)+' de '+f(tot)+' ('+Math.floor(hec*100/tot)+'%)'+(fr&&J<P.racks?' · frena: <b>item '+E(fr.it)+' '+E(fr.nm.split(' ')[0])+' '+E(fr.med)+' por '+E(frPaso(fr))+'</b>':'')+'</div><div class="bar"><i style="width:'+Math.floor(J*100/P.racks)+'%"></i></div>'+
   '</div>';
- if(EST==='armado1'){h+='<div class="sub">Armado y Soldadura · low profile<span>'+f(c('LP','Soldadura'))+' soldados de '+f(P.racks)+'</span></div>';   // ARMSOL7DIC
+ if(EST==='armado1'){h+='<div class="sub">Armado y Soldadura · '+(ES?'estructura':'low profile')+'<span>'+f(c('LP','Soldadura'))+' soldados de '+f(P.racks)+'</span></div>';   // ARMSOL7DIC
   h+=secItems(function(x){return x.sub==='AR';},'');}
- h+='<div class="sub"'+(EST==='armado1'?' style="margin-top:12px"':'')+'>'+(VW?'Base VW38 · PTR 2" y soleras':'Subensamble 01 · Low profile')+(EST==='armado1'?' · piezas habilitadas':'')+'<span>'+f(J)+' juegos'+(EST==='armado1'?' habilitados':'')+'</span></div>';
+ h+='<div class="sub"'+(EST==='armado1'?' style="margin-top:12px"':'')+'>'+(ES?'Estructura VW38 · hoja 8':VW?'Base VW38 · PTR 2" y soleras':'Subensamble 01 · Low profile')+(EST==='armado1'?' · piezas habilitadas':'')+'<span>'+f(J)+' juegos'+(EST==='armado1'?' habilitados':'')+'</span></div>';
  h+=secItems(lp,'Esta estación no tiene items del low profile.');
- if(!VW){h+='<div class="sub" style="margin-top:12px">Subensamble 02 · Botas<span>item 31 por definir</span></div>';
+ if(!VW&&!ES){h+='<div class="sub" style="margin-top:12px">Subensamble 02 · Botas<span>item 31 por definir</span></div>';
  h+=secItems(function(x){return x.sub==='02';},'Esta estación no tiene items de las botas.');
  h+='<div class="sub" style="margin-top:12px">Tarjetero<span>lo pide el cliente</span></div>';
  h+=secItems(function(x){return x.sub==='TJ';},'Esta estación no tiene el tarjetero.');
  h+='<div class="sub" style="margin-top:12px">Por confirmar en diseño<span>no cuenta para el juego</span></div>';
  h+=secItems(function(x){return x.sub==='PC';},'Esta estación no tiene items por confirmar.');
  OTROS.forEach(function(o){h+='<div class="sub" style="margin-top:12px">Subensamble '+E(o[0])+'<span>por definir</span></div><div class="otro">'+E(o[1])+' · se agregan cuando se definan sus rutas</div>';});}
- h+='<div class="nota">▶ / ⏸ = empezar o pausar el tiempo de ese item · ■ = terminar el lapso y subir las piezas · 📐 = dibujo de la pieza · + = subir lo terminado. Un item cuenta para el juego cuando pasa su último paso. '+(VW?'Medidas y piezas por rack del plano [VW380-VW382] GRUPO ANTOLIN (PROTO), hojas 5 a 7; lámina y metal desplegado van después.':'Medidas y piezas por rack del plano P1 (DME-OT26).')+'</div>';
+ h+='<div class="nota">▶ / ⏸ = empezar o pausar el tiempo de ese item · ■ = terminar el lapso y subir las piezas · 📐 = dibujo de la pieza · + = subir lo terminado. Un item cuenta para el juego cuando pasa su último paso. '+(ES?'Medidas y piezas por rack de KDM (hoja 8 del plano PROTO). No barrenar los items 2, 25, 26 y 27 hasta que se confirmen las lonas; FE-17 y FE-30 van aparte.':VW?'Medidas y piezas por rack del plano [VW380-VW382] GRUPO ANTOLIN (PROTO), hojas 5 a 7; lámina y metal desplegado van después.':'Medidas y piezas por rack del plano P1 (DME-OT26).')+'</div>';
  if(S.modal==='mas')h+=modalMas();
  if(S.modal==='dib')h+='<div class="ov" style="align-items:center" onclick="cerrar()"><div class="dib">'+(window.PIEZAS&&PIEZAS[S.sel.x.dib]?'<img src="'+PIEZAS[S.sel.x.dib]+'">':'<div style="color:#111;padding:20px">Sin dibujo todavía</div>')+'<div class="cx">Cerrar</div></div></div>';
  document.getElementById('app').innerHTML=h;

@@ -66,6 +66,12 @@ button:disabled{cursor:not-allowed}
 "use strict";
 var JORNADA=[7.5,18.6], MAQ='Habilitado', OPERADOR='Mario', KEY='dimaco_habilitado_v1';
 var PZ=window.PIEZAS||{}, PZD={}, LOGO=null;
+/* HAB27DIC (Moy, 27-dic-2026): Habilitado lee KDM. Dibujos por SKU anterior; los productos de KDM equivalen a estos */
+var PZ_ALIAS={'SE-0001':'2636LP01','SE-0002':'2639LP01','SE-0003':'2636LS32'};
+function pzKey(s){return PZ[s]?s:(PZ_ALIAS[s]||s);}
+var CLI_OT={'2636':'OpMobility USA','2639':'Antolin Tlaxcala','2634':'GM','2635':'4G Ingeniería','2527':'GM'};
+/* llave de estación de la MO (la manda KDM): 2639LP7 = base lote 7 · 2639ES1 = estructura hoja 8 lote 1. El número de MO no es el lote. */
+function llaveM(m){var x=/2639(LP|ES)(\d+)$/.exec((m&&m.llave)||''),y=/^2639 \/ LP \/ (\d+)$/.exec((m&&m.mo)||'');return x?{t:x[1],l:x[2],p:'2639'+x[1]+x[2]}:(y?{t:'LP',l:y[1],p:'2639LP'+y[1]}:null);}
 function nuevo(){return {status:'none',done:0,worked:0,runStart:null,pauseStart:null,paused:0,motivos:[],op:null,tramoStart:null,log:[]};}
 var TIPOS=[["Tipo 1",["Corte","Limpieza & SQA"],"#17A67F"],["Tipo 2",["Corte","Taladro","Limpieza & SQA"],"#3E8FD8"],["Tipo 3",["Corte","Taladro","Doblez","Limpieza & SQA"],"#7C74D6"],["Tipo 4",["Corte","CNC","Limpieza & SQA"],"#D1663C"],["Tipo 5",["Corte","CNC","Doblez","Limpieza & SQA"],"#D19A2E"]];
 var DATA=[{"mo": "2636 / 1", "sec": 6, "nombre": "D2UC-2 Rack A to B Front Upper Fascia 26349530", "sku": "2636OP01", "piezas": 417, "ent": "2026-12-08", "deadline": "2026-12-08", "prio": false, "grupo": "Habilitado de Material", "tipo": "RACK", "color": "#8A93A6", "paso": "Corte", "opName": "Corte", "recurso": "Corte Sierra", "planeado": 4774.0, "recursoMal": false, "rowId": 33239608, "ruta": [["Corte", "prog", true], ["Doblez", "none", false], ["Armado", "none", false], ["Pintura", "none", false], ["Vestido", "none", false]], "ingSku": "", "ingNombre": "Sin receta en Katana", "ingTot": 0, "ingUom": "", "notas": "Corte: Mario 0/417 (03/12/2026) · 17 h 14 min 33 s", "hechas": 0, "cliente": "OpMobility USA", "entregadas": 0, "so": "2636"}, {"mo": "2637 / 1", "sec": 10, "nombre": "Tubo Galvanizado 1/2\" C-40 x 52 3/4\"", "sku": "542P0069", "piezas": 412, "ent": "2026-12-08", "deadline": "2026-12-08", "prio": false, "grupo": "Habilitado de Material", "tipo": "RACK", "color": "#8A93A6", "paso": "Corte", "opName": "Corte", "recurso": "Corte Sierra", "planeado": 0.0, "recursoMal": false, "rowId": 33268209, "ruta": [["Corte", "prog", true]], "ingSku": "", "ingNombre": "Sin receta en Katana", "ingTot": 0, "ingUom": "", "notas": "Corte: Mario 360/412 (02/12/2026) · 17 h 14 min 6 s", "hechas": 360, "cliente": "Pine Valley", "entregadas": 0, "so": "2637"}];
@@ -86,7 +92,7 @@ function uomTxt(m){var u=String(m.uom||'').trim().toLowerCase();return !u||u==='
 function armar(k){var t=[k.tipo,k.color],hoy=diaKey(Date.now()),venc=k.deadline<hoy;
  return Object.assign({},k,{tipo:t[0],color:t[1],entrega:fechaCorta(k.ent),venc:venc,badge:venc?'VENCIDA '+fechaCorta(k.deadline):(k.prio?'URGE':''),st:nuevo()});}
 /* BOM3DIC (Moisés): las piezas del low profile D2UC se cuentan en la pantalla BOM, ya no como MOs sueltas */
-var BOMSKU=['2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21','2636LS32'];function noBOM(m){return BOMSKU.indexOf(m.sku)<0;}
+var BOMSKU=['2636LP01','2636HS01','2636PT22','2636PT32','2636LS20','2636LS21','2636LS32','SE-0003'];function noBOM(m){return BOMSKU.indexOf(m.sku)<0;}
 var S={pantalla:'lista',sel:0,modal:null,fin:'',finErr:'',pendiente:null,zoom:1,tramos:[],resDia:null,cola:[],tReal:{},errores:[],sync:'off',cod:'',conxMsg:'',stK:{},mos:DATA.map(armar).filter(noBOM)};
 
 function cur(){return S.mos[S.sel];}
@@ -141,8 +147,9 @@ function vFalta(){var h='';S.mos.forEach(function(m){var g=armMargen(m);if(!g||g
   '<div style="font-size:19px;font-weight:700;margin-top:4px">'+(g.n===0?'Armado ya no tiene juegos para armar.':'A Armado le quedan solo '+g.n+' juego'+(g.n===1?'':'s')+' por armar.')+' Captura en BOM lo que ya tengas.</div>'+
   '<div style="font-size:13px;margin-top:4px;opacity:.9">Habilitados '+g.a.J+' · Armados '+g.a.AR+(g.a.fr?' · frena el item '+E(g.a.fr):'')+'</div></div>';});return h;}
 var BOMIT={D2UC:[['1',1,'Plasma'],['1B',1,'Plasma'],['2',2,'Sierra'],['3',2,'Sierra'],['8',8,'Sierra'],['12',2,'Sierra'],['20',1,'Doblez'],['21',2,'Doblez'],['22',2,'Doblez']],
- VW:[['3',5,'Sierra'],['4',2,'Sierra'],['5',15,'Sierra'],['6',16,'Sierra'],['22',2,'Cizalla'],['23',4,'Doblez']]};
-function bomDef(m){if(m.sku==='2636OP01')return {p:'2636LP',it:BOMIT.D2UC};var x=/^2639 \/ LP \/ (\d+)$/.exec(m.mo||'');return x?{p:'2639LP'+x[1],it:BOMIT.VW}:null;}
+ VW:[['3',5,'Sierra'],['4',2,'Sierra'],['5',15,'Sierra'],['6',16,'Sierra'],['22',2,'Cizalla'],['23',4,'Doblez']],
+ ES:[['1',4,'Sierra'],['2',2,'Sierra'],['3',2,'Sierra'],['4',2,'Sierra'],['8',2,'Sierra'],['13',1,'Sierra'],['14',6,'Sierra'],['25',6,'Cizalla'],['26',2,'Cizalla'],['27',4,'Cizalla']]};
+function bomDef(m){if(m.sku==='2636OP01'||m.sku==='SE-0001')return {p:'2636LP',it:BOMIT.D2UC};var x=llaveM(m);return x?{p:x.p,it:x.t==='ES'?BOMIT.ES:BOMIT.VW}:null;}
 function leerBOM(){var ps={};S.mos.forEach(function(m){var d=bomDef(m);if(d)ps[m.mo]=d;});
  Object.keys(ps).forEach(function(mo){var d=ps[mo];fetch(SRV_URL+'/comp?p='+d.p+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){var c=(j&&j.cnt)||{},J=Infinity;
   var fr='';d.it.forEach(function(x){var j=Math.floor((+c[x[0]+'|'+x[2]]||0)/x[1]);if(j<J){J=j;fr=x[0];}});BOMJ[mo]=J===Infinity?0:J;BOMA[mo]={J:BOMJ[mo],AR:+c['LP|Armado']||0,fr:fr};avisoArmado();S.mos.forEach(pendEnt);if(!S.modal)render();}).catch(function(){});});}
@@ -153,14 +160,14 @@ function hoyMX(){return new Date().toLocaleDateString('en-CA',{timeZone:'America
 function leerHoy(){var ks={'2636LP':1};S.mos.forEach(function(m){var d=bomDef(m);if(d)ks[d.p]=1;});var d=hoyMX(),rows=[],ult={},ps=Object.keys(ks);
  Promise.all(ps.map(function(p){return Promise.all([fetch(SRV_URL+'/comp?p='+p+'&d='+d+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}),fetch(SRV_URL+'/comp?p='+p+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})]).then(function(a){
   ((a[1]&&a[1].log)||[]).forEach(function(x){var k=p+'|'+x.it+'|'+x.paso,t=Date.parse(x.t);if(x.est==='Habilitado'&&(!ult[k]||t>ult[k]))ult[k]=t;});
-  ((a[0]&&a[0].items)||[]).forEach(function(x){if(x.est==='Habilitado'&&x.pz)rows.push({p:p,pr:p.slice(0,4),it:x.it,paso:x.paso,pz:+x.pz,ult:ult[p+'|'+x.it+'|'+x.paso]||0});});}).catch(function(){});})).then(function(){
+  ((a[0]&&a[0].items)||[]).forEach(function(x){if(x.est==='Habilitado'&&x.pz)rows.push({p:p,pr:p.slice(0,4)+(/^2639ES/.test(p)?'E':''),it:x.it,paso:x.paso,pz:+x.pz,ult:ult[p+'|'+x.it+'|'+x.paso]||0});});}).catch(function(){});})).then(function(){
   /* JUNTOS16DIC (Moy): en Sierra el 1 y 1B son el mismo corte (88"): un solo renglón, 2 pz por juego */
   var jn=null;rows=rows.filter(function(r){if(r.pr==='2636'&&r.paso==='Sierra'&&(r.it==='1'||r.it==='1B')){if(!jn){jn={p:r.p,pr:r.pr,it:'1·1B',its:['1','1B'],paso:'Sierra',pz:0,ult:0};}jn.pz+=r.pz;jn.ult=Math.max(jn.ult,r.ult);return false;}return true;});if(jn)rows.push(jn);
   var ORD=['Sierra','Cizalla','Plasma','Doblez'];rows.sort(function(a,b){return a.pr.localeCompare(b.pr)||ORD.indexOf(a.paso)-ORD.indexOf(b.paso)||(parseInt(a.it)||0)-(parseInt(b.it)||0);});
   HOY={rows:rows,t:Date.now()};if(!S.modal&&S.pantalla==='lista')render();});}
 /* MEJORA15DIC (Moisés): juegos equivalentes, hora de la última captura (rojo si pasa 1 h sin capturar con ▶ en marcha) y el item que frena a Armado en rojo */
-var QPR={'2636':{'1·1B':2,'1':1,'1B':1,'2':2,'3':2,'8':8,'12':2,'20':1,'21':2,'22':2,'27':1},'2639':{'3':5,'4':2,'5':15,'6':16,'22':2,'23':4}};
-function bomEnMarcha(r){try{var o=JSON.parse(localStorage.getItem('dimaco_crono_habilitado'+(r.pr==='2639'?'_2639LP':''))||'{}');return (r.its||[r.it]).some(function(it){var st=o[it+'|'+r.paso];return !!(st&&st.status==='prog');});}catch(e){return false;}}
+var QPR={'2636':{'1·1B':2,'1':1,'1B':1,'2':2,'3':2,'8':8,'12':2,'20':1,'21':2,'22':2,'27':1},'2639':{'3':5,'4':2,'5':15,'6':16,'22':2,'23':4},'2639E':{'1':4,'2':2,'3':2,'4':2,'8':2,'13':1,'14':6,'25':6,'26':2,'27':4}};
+function bomEnMarcha(r){try{var o=JSON.parse(localStorage.getItem('dimaco_crono_habilitado'+(r.pr==='2639E'?'_'+r.p:r.pr==='2639'?'_2639LP':''))||'{}');return (r.its||[r.it]).some(function(it){var st=o[it+'|'+r.paso];return !!(st&&st.status==='prog');});}catch(e){return false;}}
 function frenaArm(r){var f=null;S.mos.forEach(function(m){var d=bomDef(m),a=BOMA[m.mo];if(d&&a&&d.p===r.p&&a.J<(m.plan||0))f=a.fr;});return r.its?r.its.indexOf(f)>=0:f===r.it;}
 function hm2(t){return new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Mexico_City'});}
 setTimeout(leerHoy,1200);setInterval(leerHoy,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')leerHoy();});
@@ -225,14 +232,14 @@ function enviarCola(){if(!enLinea()||enviando||!S.cola.length){if(!S.cola.length
   else{S.sync='err';guardar();render();otraVez();return;}
   S.sync=S.cola.length?'pend':'ok';guardar();if(!S.modal)render();if(S.cola.length)setTimeout(enviarCola,300);})
  .catch(function(){enviando=false;S.sync='err';if(!S.modal)render();otraVez();});}
-function syncTxt(){if(!enLinea())return S.cola.length?['⚠ SIN CONECTAR · '+S.cola.length+' por enviar a Katana','#FF6369']:['Modo teléfono','#8FA3BA'];
- return {ok:['● Katana al día','#4FE0A6'],pend:['● Enviando ('+S.cola.length+')','#FFC45C'],err:['● Sin red · '+S.cola.length+' por enviar','#FF6369'],off:['● Conectando…','#8FA3BA']}[S.sync]||['','#8FA3BA'];}
+function syncTxt(){if(!enLinea())return S.cola.length?['⚠ SIN CONECTAR · '+S.cola.length+' por enviar a KDM','#FF6369']:['Modo teléfono','#8FA3BA'];
+ return {ok:['● KDM al día','#4FE0A6'],pend:['● Enviando ('+S.cola.length+')','#FFC45C'],err:['● Sin red · '+S.cola.length+' por enviar','#FF6369'],off:['● Conectando…','#8FA3BA']}[S.sync]||['','#8FA3BA'];}
 
 /* ================================ VISTAS ================================ */
 /* ULTACT 17-dic-2026 (Moisés): "Actualizado HH:MM" (hora de México) = última vez que la estación leyó Katana bien.
    Verde ≤10 min · amarillo >10 min · rojo >30 min (no confiar para reportes). */
 function ultActPill(){var b='display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:7px;';
- if(!enLinea())return '<div><span style="'+b+'color:#8FA3BA;background:#121C29;border:1px solid #22344A">Sin conexión a Katana · lista fija</span></div>';
+ if(!enLinea())return '<div><span style="'+b+'color:#8FA3BA;background:#121C29;border:1px solid #22344A">Sin conexión a KDM · lista fija</span></div>';
  var t=S.actHora;if(!t)return '<div><span style="'+b+'color:#8FA3BA;background:#121C29;border:1px solid #22344A">Actualizando…</span></div>';
  var d=new Date(t-6*3600000),hm=d.getUTCHours()+':'+('0'+d.getUTCMinutes()).slice(-2),min=Math.floor((Date.now()-t)/60000);
  var hace=min<60?min+' min':Math.floor(min/60)+' h '+(min%60)+' min';
@@ -278,9 +285,9 @@ function vLista(){
   '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px"><span class="mono sku">'+m.sku+'</span><span style="text-align:right;white-space:nowrap"><span class="ks">Faltan </span><b style="font-size:22px">'+fmtN(m.piezas)+'</b><span class="ks"> '+uomTxt(m)+' de '+fmtN(m.plan)+'</span></span></div>'+barraPz(m)+
   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><span class="st" style="'+estStyM(m)+'">'+E(estTxtM(m))+'</span>'+
   (st.status==='none'?'<span class="st" style="background:'+pv[1]+';border:1px solid '+pv[2]+';color:'+pv[3]+'">'+pv[0]+'</span>':'')+'</div></button>';}).join('');}).join('')+
- '<div style="font-size:12px;color:var(--tx2);margin:6px 0 10px;line-height:1.4">'+(enLinea()?'CONECTADA A KATANA · la cola se actualiza sola.':'PILOTO · MOs de Katana en vivo (3-dic-2026 4:55 PM). Lo capturado se guarda en este teléfono; todavía no escribe en Katana: el Ing. Moisés lo registra con el Resumen del turno.')+(enLinea()?'':'<button type="button" '+act('abrirConx')+' style="display:block;width:100%;margin-top:8px;min-height:52px;border-radius:12px;border:0;background:#3E8FD8;color:#fff;font-size:18px;font-weight:700">Conectar a Katana</button>')+'</div>';}
+ '<div style="font-size:12px;color:var(--tx2);margin:6px 0 10px;line-height:1.4">'+(enLinea()?'CONECTADA A KDM · la cola se actualiza sola.':'PILOTO · MOs de Katana en vivo (3-dic-2026 4:55 PM). Lo capturado se guarda en este teléfono; todavía no escribe en Katana: el Ing. Moisés lo registra con el Resumen del turno.')+(enLinea()?'':'<button type="button" '+act('abrirConx')+' style="display:block;width:100%;margin-top:8px;min-height:52px;border-radius:12px;border:0;background:#3E8FD8;color:#fff;font-size:18px;font-weight:700">Conectar a KDM</button>')+'</div>';}
 function bigBtn(bg,fg,on){return 'background:'+bg+';color:'+fg+';opacity:'+(on?1:.25);}
-function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st.tramoStart?trab(st):0,img=PZ[m.sku],pv=previa(m);
+function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st.tramoStart?trab(st):0,img=PZ[pzKey(m.sku)],pv=previa(m);
  var noStart=!(st.status==='none'||st.status==='pausa'),noPausa=st.status!=='prog',noFin=!(st.status==='prog'||st.status==='pausa');
  var ruta=m.ruta.map(function(r){var est=r[2]?(st.status==='done'?'done':(st.status==='none'?'none':'prog')):r[1];
   var c={done:['#0E3628','#1B7A56','#7FE3BC','✓ '],prog:['#3A2A0C','#8A6413','#FFD37A','● '],none:['#0E1723','#22344A','#8FA3BA','']}[est];
@@ -297,7 +304,7 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
  '<div class="card" style="padding:12px;margin-top:10px">'+
   '<div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">TU OPERACIÓN</span><span class="st" style="'+estStyM(m)+'">'+E(estTxtM(m))+'</span></div>'+
   '<div style="font-size:26px;font-weight:800;margin:4px 0">'+E(m.paso)+'</div>'+
-  '<div style="font-size:13px;color:var(--tx2)">Resource: <b style="color:var(--tx)">'+E(m.recurso)+'</b> · '+(m.fuenteT==='medido'?'TRM medido ':'Planeado Katana ')+m.planeado+' s/pz · Faltan ≈ '+durTxt(faltanMs(m))+'</div>'+
+  '<div style="font-size:13px;color:var(--tx2)">Resource: <b style="color:var(--tx)">'+E(m.recurso)+'</b> · '+(m.fuenteT==='medido'?'TRM medido ':'Planeado ')+m.planeado+' s/pz · Faltan ≈ '+durTxt(faltanMs(m))+'</div>'+
   (m.recursoMal?'<div style="font-size:13px;color:#FFC45C;margin-top:4px">⚠ En Katana esta operación está en otro Resource.</div>':'')+
   (st.status==='none'?'<div style="margin-top:8px"><span class="st" style="background:'+pv[1]+';border:1px solid '+pv[2]+';color:'+pv[3]+'">'+pv[0]+'</span></div>':'')+
   '<div style="display:flex;justify-content:space-between;font-size:16px;margin-top:10px"><span>Ya cortadas <b style="font-size:22px">'+fmtN(hz(m))+'</b></span><span>Por cortar <b style="font-size:22px">'+fmtN(falt)+'</b></span></div>'+barraPz(m)+
@@ -316,12 +323,12 @@ function vDetalle(){var m=cur(),st=m.st,falt=Math.max(0,m.piezas-hz(m)),tramo=st
   '<button type="button" class="big" '+act('start')+(noStart?' disabled':'')+' style="'+bigBtn('#25C083','#07121B',!noStart)+'">▶<br>START</button>'+
   '<button type="button" class="big" '+act('pausa')+(noPausa?' disabled':'')+' style="'+bigBtn('#F2A93B','#07121B',!noPausa)+'">❚❚<br>PAUSA</button>'+
   '<button type="button" class="big" '+act('fin')+(noFin?' disabled':'')+' style="'+bigBtn('#3E8FD8','#FFFFFF',!noFin)+'">■<br>FIN</button></div>');}
-function esBOM(m){return m.sku==='2636OP01'||m.sku==='2639LP01';}   // VW38LP10DIC: base VW38 (OT 2639) también va por BOM
-function bomP(){var m=cur(),l=/^2639 \/ LP \/ (\d+)$/.exec((m&&m.mo)||'');return '&p='+(m&&m.sku==='2639LP01'?'2639LP'+(l?'&l='+l[1]:''):'2636LP');}   /* LOTE16DIC: el BOM abre el lote de la MO */
+function esBOM(m){return m.sku==='2636OP01'||m.sku==='SE-0001'||m.sku==='2639LP01'||!!llaveM(m);}   // VW38LP10DIC: base VW38 (OT 2639) también va por BOM
+function bomP(){var m=cur(),x=llaveM(m);return '&p='+(x?'2639'+x.t+'&l='+x.l+(/^2639-/.test(m.mo)?'&mo='+encodeURIComponent(m.mo):''):'2636LP');}   /* LOTE16DIC: el BOM abre el lote de la MO */
 function teclado(campo){return '<div class="g3">'+['1','2','3','4','5','6','7','8','9','Borrar','0','⌫'].map(function(t){return '<button type="button" class="key" '+act('tecla',campo+'|'+t)+(t==='Borrar'?' style="font-size:16px"':'')+'>'+t+'</button>';}).join('')+'</div>';}
 function vModal(){if(!S.modal)return '';var m=cur()||armar({mo:'',paso:'Láser',piezas:0,ent:'',deadline:'',ruta:[],hechas:0}),st=m.st,falt=Math.max(0,m.piezas-hz(m)),h='';
  if(S.modal==='resumen')return vResumen();
- if(S.modal==='pieza'){var img=PZ[m.sku],imd=PZD[m.sku],z=S.zoom;
+ if(S.modal==='pieza'){var img=PZ[pzKey(m.sku)],imd=PZD[pzKey(m.sku)],z=S.zoom;
   var cuerpo;
   if(imd){cuerpo='<div style="padding:10px 12px">'+
     '<div style="display:inline-block;background:#1D4F7A;color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;border-radius:6px;padding:2px 10px;margin-bottom:6px">VISTA DE HABILITADO</div>'+
@@ -343,7 +350,7 @@ function vModal(){if(!S.modal)return '';var m=cur()||armar({mo:'',paso:'Láser',
  else if(S.modal==='cero'){h='<div class="ttl">No terminaste piezas en este lapso. ¿Por qué?</div><div class="g2">'+['Se acabó el turno','Problema con la pieza','Ajuste de máquina','Otro'].map(function(t){return '<button type="button" '+act('motCero',t)+' style="min-height:70px;border-radius:12px;border:2px solid #22344A;background:#18263A;font-size:17px;font-weight:700">'+t+'</button>';}).join('')+'</div>';}
  else if(S.modal==='confirma'){h='<div class="ttl">¿Terminaste las '+m.piezas+' piezas?</div><div style="font-size:16px;line-height:1.4;color:#C9D6E6">El paso '+E(m.paso)+' de <b>'+m.mo+'</b> se marca <b style="color:#7FE3BC">TERMINADO</b> y aparece en el Resumen del turno para que el Ing. Moisés lo registre en Katana.</div>'+
   '<div style="display:flex;gap:10px"><button type="button" '+act('confSi')+' style="flex-grow:1;min-height:60px;border-radius:12px;border:0;background:#25C083;color:#07121B;font-size:20px;font-weight:700">Sí, terminé</button><button type="button" class="sec" style="flex-grow:1;min-height:60px" '+act('confNo')+'>No, corregir</button></div>';}
- else if(S.modal==='conx'){h='<div class="ttl">Conexión con Katana</div><div style="font-size:14px;color:var(--tx2);line-height:1.4">Estado: <b style="color:'+syncTxt()[1]+'">'+E(syncTxt()[0])+'</b><br>Teclea el código de este teléfono (lo da Moisés).</div>'+
+ else if(S.modal==='conx'){h='<div class="ttl">Conexión con KDM</div><div style="font-size:14px;color:var(--tx2);line-height:1.4">Estado: <b style="color:'+syncTxt()[1]+'">'+E(syncTxt()[0])+'</b><br>Teclea el código de este teléfono (lo da Moisés).</div>'+
   '<div class="mono" style="font-size:34px;font-weight:700;text-align:center;background:#0A1018;border:2px solid #3E8FD8;border-radius:12px;padding:4px;letter-spacing:5px">'+(S.cod?S.cod.replace(/./g,'•'):'&nbsp;')+'</div>'+
   '<div style="min-height:20px;font-size:15px;font-weight:700;color:#FFC45C">'+E(S.conxMsg)+'</div>'+teclado('cod')+
   '<div style="display:flex;gap:10px"><button type="button" '+act('codOk')+' style="flex-grow:1;min-height:56px;border-radius:12px;border:0;background:#3E8FD8;color:#fff;font-size:18px;font-weight:700">Guardar y probar</button>'+(CONX?'<button type="button" class="sec" '+act('desconectar')+'>Desconectar</button>':'')+'<button type="button" class="sec" '+act('cerrar')+'>Cerrar</button></div>';}
@@ -421,7 +428,7 @@ function vMaq(){var d=MQ.d;if(!d)return '';var a=d.asig,dia=d.dia||{},ex=Object.
  return h+'</div>';}
 A.maqAbrir=function(){MQ.abierto=!MQ.abierto;MQ.msg='';var a=MQ.d&&MQ.d.asig;MQ.selP=a?a.p:'';MQ.selOp=a&&a.op?a.op.k:'';};
 A.maqSelP=function(v){MQ.selP=v||'';};A.maqSelOp=function(v){MQ.selOp=v||'';};
-A.maqAsig=function(){var p=MQ.selP;if(VER)return;if(p&&!MQ.selOp){MQ.msg='Elige al operador';return;}if(!CONX){MQ.msg='Conecta la estación a Katana primero.';return;}MQ.msg='Guardando…';
+A.maqAsig=function(){var p=MQ.selP;if(VER)return;if(p&&!MQ.selOp){MQ.msg='Elige al operador';return;}if(!CONX){MQ.msg='Conecta la estación a KDM primero.';return;}MQ.msg='Guardando…';
  fetch(SRV_URL.replace(/\/$/,'')+'/maq/asignar',{method:'POST',headers:{'X-Tablet':CONX.codigo,'Content-Type':'application/json'},body:JSON.stringify({m:'sierra2',p:p||null,op:MQ.selOp||''}),cache:'no-store'})
  .then(function(r){return r.json();}).then(function(j){if(j.ok){MQ.d=j;MQ.abierto=false;MQ.msg='';}else MQ.msg=j.error||'No se pudo';}).catch(function(){MQ.msg='Sin conexión, intenta otra vez';}).then(render);};
 function upd(fn){fn(cur().st);}
@@ -456,7 +463,7 @@ var toques=[];
 A.logo=function(){var n=Date.now();toques=toques.filter(function(t){return n-t<3000;});toques.push(n);if(toques.length>=5){toques=[];S.modal='conx';S.cod='';S.conxMsg='';}};
 A.codOk=function(){if(S.cod.length<6){S.conxMsg='El código tiene al menos 6 dígitos';return;}CONX={codigo:S.cod};try{localStorage.setItem('dimaco_habilitado_conx',JSON.stringify(CONX));}catch(e){}
  S.conxMsg=SRV_URL?'Probando…':'Código guardado. El servidor todavía no está configurado en esta versión.';
- if(SRV_URL)api('GET','/estado').then(function(r){S.conxMsg=r.ok?'✓ Conectado a Katana':'✗ '+(r.error||'No autorizado');render();if(r.ok){enviarCola();cargarColaR();}}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
+ if(SRV_URL)api('GET','/estado').then(function(r){S.conxMsg=r.ok?'✓ Conectado a KDM':'✗ '+(r.error||'No autorizado');render();if(r.ok){enviarCola();cargarColaR();}}).catch(function(){S.conxMsg='✗ Sin conexión';render();});};
 A.abrirConx=function(){S.modal='conx';S.cod='';S.conxMsg='';};
 A.bom=function(){location.href='../app-componentes/?e=habilitado'+bomP()+'&v='+Date.now();};
 A.desconectar=function(){CONX=null;try{localStorage.removeItem('dimaco_habilitado_conx');}catch(e){}S.conxMsg='Teléfono desconectado.';S.sync='off';};
@@ -527,10 +534,10 @@ function mapaR(k,row,idx){var cols=[],ruta=[];(k.ruta||[]).forEach(function(o){v
  var mia=colR({nombre:k.op.paso,recurso:k.op.recurso});
  cols.forEach(function(c){var ops=(k.ruta||[]).filter(function(o){return colR(o)===c;}),s=ops.every(function(o){return o.status==='COMPLETED';})?'done':(ops.some(function(o){return o.status!=='NOT_STARTED'&&o.status!=='COMPLETED';})?'prog':'none');ruta.push([c,s,c===mia]);});
  var ing=(k.ingredientes||[])[0]||{},hoy=diaKey(Date.now()),paso=('habilitado'==='laser')?(mia==='Router'?'Router':'Láser'):(BASE0.paso||k.op.paso);
- return armar({mo:k.mo,sec:idx>=0?idx+1:'–',nombre:k.nombre||'',sku:k.sku||'—',piezas:k.piezas,entregadas:(k.entregadas!=null?k.entregadas:(row&&row.entr)),so:((row&&row.so)||'').split(' · ')[0],ent:(row&&row.entrega)||k.deadline||hoy,deadline:k.deadline||hoy,
+ return armar({mo:k.mo,sec:idx>=0?idx+1:'–',nombre:k.nombre||'',sku:k.sku||'—',piezas:k.piezas,entregadas:(k.entregadas!=null?k.entregadas:(row&&row.entr)),llave:k.llave||'',so:((row&&row.so)||String(k.mo).split(/[ -]/)[0]).split(' · ')[0],ent:(row&&row.entrega)||k.deadline||hoy,deadline:k.deadline||hoy,
   prio:!!(row&&(row.prio||row.grp==='urge')),grupo:BASE0.grupo,tipo:BASE0.tipo||'RACK',color:BASE0.color,paso:paso,opName:k.op.paso,recurso:k.op.recurso,planeado:k.op.planeado||0,recursoMal:false,
-  rowId:k.op.rowId,tiempoReal:k.op.tiempoReal,ruta:ruta,ingSku:ing.sku||'',ingNombre:ing.nombre||'Sin receta en Katana',ingTot:ing.total||0,ingUom:ing.uom||'',
-  notas:k.notas||'Sin notas.',hechas:k.hechas||0,uom:k.uom||'',cliente:(row&&row.cliente)||''});}
+  rowId:k.op.rowId,tiempoReal:k.op.tiempoReal,ruta:ruta,ingSku:ing.sku||'',ingNombre:ing.nombre||'Sin receta',ingTot:ing.total||0,ingUom:ing.uom||'',
+  notas:k.notas||'Sin notas.',hechas:k.hechas||0,uom:k.uom||'',cliente:(row&&row.cliente)||CLI_OT[String(k.mo).split(/[ -]/)[0]]||''});}
 function racksJSON(){return fetch('../racks/datos.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;});}
 function conTiempoR(p,ms,d){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(d);},ms);})]);}
 /* PZRACK2DIC (Moisés, 2-dic-2026): cuántas piezas lleva cada rack (cantidad de la MO entre la del rack, la MO de arriba "2636 / 1"),
