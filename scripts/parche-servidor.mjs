@@ -27,6 +27,9 @@ const MARCA2 = "/* MAQ22DIC */";
 const MARCA5 = "/* PLAY24DIC */";
 const MARCA3 = "/* MAQ3-22DIC */";
 const MARCA6 = "/* HAB27DIC */";
+// 10) 28-dic-2026: los ajustes por conteo físico (id CONTEO*/AJ* o ajuste:true) quedan como origen "Ajuste conteo":
+//     no cuentan como producción del día ni encienden "trabajando" en DIMACO en VIVO. Los totales sí se mueven.
+const MARCA7 = "/* AJUSTE28DIC */";
 const ANCLA = String.raw`if (ruta === "/kdm/api/mo/accion") {`;
 const MAQUINA = String.raw`if (ruta === "/kdm/api/mo/maquina") { ${MARCA2}
       if (!kdmPuede(u, "mo", "ver") || !u.admin && !u.p.a.mo_mover) return no();
@@ -292,6 +295,30 @@ async function ahoraGuardar(env, est, row, mo, b) {`,
     viejo: "const aviso = fila.disp < fila.piezas ?",
     nuevo: "const porBom = est.nombre === \"Habilitado\" && !!m.llave;\n    const aviso = !porBom && fila.disp < fila.piezas ?",
   },
+  {
+    marca: MARCA7,
+    nombre: "Ajuste por conteo físico: origen Ajuste conteo",
+    viejo: "const ev = { id: idE, it, paso, n, est: est.nombre, t:",
+    nuevo: "const ev = { id: idE, it, paso, n, est: b.ajuste === true || /^(CONTEO|AJ)/.test(idE) ? \"Ajuste conteo\" : est.nombre /* AJUSTE28DIC */, t:",
+  },
+  {
+    marca: MARCA7,
+    nombre: "Ajustes fuera de las piezas del día (GET /comp?d=)",
+    viejo: "if (!x.t || horaMX(new Date(x.t)).iso !== d) continue;\n            const k2",
+    nuevo: "if (!x.t || horaMX(new Date(x.t)).iso !== d) continue;\n            if (x.est === \"Ajuste conteo\" || /^(CONTEO|AJ)/.test(x.id || \"\")) continue;\n            const k2",
+  },
+  {
+    marca: MARCA7,
+    nombre: "Ajustes fuera del Resumen del día (GET /resumen)",
+    viejo: "if (!x.t || horaMX(new Date(x.t)).iso !== d) continue;\n          const k2",
+    nuevo: "if (!x.t || horaMX(new Date(x.t)).iso !== d) continue;\n          if (x.est === \"Ajuste conteo\" || /^(CONTEO|AJ)/.test(x.id || \"\")) continue;\n          const k2",
+  },
+  {
+    marca: MARCA7,
+    nombre: "Ajustes fuera de las piezas de hoy de KDM",
+    viejo: "FROM mo_capturas WHERE estacion = ? AND date(fecha, '-6 hours') = ?\").bind(c, hoy)",
+    nuevo: "FROM mo_capturas WHERE estacion = ? AND date(fecha, '-6 hours') = ? AND origen NOT LIKE 'Ajuste%'\").bind(c, hoy)",
+  },
 ];
 
 // 27-dic-2026: el 26-dic el servidor se subió por otra vía y se borraron los comentarios que sirven de marca (los cambios siguen ahí).
@@ -303,6 +330,7 @@ const HUELLA = {
   [MARCA4]: 'ruta === "/kdm/api/mo/reparto"',
   [MARCA5]: "PLAYKDM",
   [MARCA6]: '"Habilitado": ["R01"',
+  [MARCA7]: '"Ajuste conteo" : est.nombre',
 };
 const tiene = (codigo, marca) => codigo.includes(marca) || codigo.includes(HUELLA[marca]);
 

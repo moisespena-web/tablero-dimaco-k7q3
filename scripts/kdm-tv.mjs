@@ -220,9 +220,10 @@ async function main() {
     const vLap = await q("v_lap", `SELECT l.id,e.codigo c,l.inicio i,l.operador op,m.numero mo,p.nombre pn,x.hechas h,x.piezas pz,x.item it
       FROM est_lapsos l JOIN mo_operaciones x ON x.id=l.op_id JOIN estaciones e ON e.id=x.estacion_id JOIN mo m ON m.id=x.mo_id JOIN productos p ON p.id=m.producto_id
       WHERE l.fin IS NULL ORDER BY l.inicio`);
-    /* Armado y Soldadura 1 mandó capturas de miles (21-dic): no son piezas reales, no se cuentan */
+    /* Armado y Soldadura 1 mandó capturas de miles (21-dic): no son piezas reales, no se cuentan.
+       AJUSTE28DIC: los ajustes por conteo físico (origen "Ajuste conteo") tampoco: no son trabajo del momento. */
     const vCap = await q("v_cap", `SELECT c.estacion c,c.n,c.recibido r,c.origen o,m.numero mo,c.item it FROM mo_capturas c LEFT JOIN mo m ON m.id=c.mo_id
-      WHERE c.recibido>=datetime('now','-2 days') AND NOT (c.origen LIKE 'Armado y Soldadura%' AND c.n>=300) ORDER BY c.recibido DESC LIMIT 600`);
+      WHERE c.recibido>=datetime('now','-2 days') AND NOT (c.origen LIKE 'Armado y Soldadura%' AND c.n>=300) AND c.origen NOT LIKE 'Ajuste%' ORDER BY c.recibido DESC LIMIT 600`);
     const vMo = await q("v_mo", `SELECT m.numero mo,c.abreviatura cli,p.nombre pn,m.cantidad q,m.fecha_req fr,e.codigo ec,MIN(x.secuencia) s,SUM(x.piezas) p,SUM(MIN(x.hechas,x.piezas)) h
       FROM mo m JOIN productos p ON p.id=m.producto_id ${J_CLI} JOIN mo_operaciones x ON x.mo_id=m.id JOIN estaciones e ON e.id=x.estacion_id
       WHERE m.estado IN ('abierta','liberada') GROUP BY m.id,e.id ORDER BY m.numero,s`);
