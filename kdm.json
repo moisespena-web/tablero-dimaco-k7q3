@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-28T22:11:12-06:00",
+  "stamp": "2026-12-28T22:16:20-06:00",
   "hoy": "2026-12-28",
   "estaciones": [
    {
@@ -1220,7 +1220,7 @@
      "c": "R10",
      "n": 25,
      "r": "2026-12-29 04:04:26",
-     "o": "Armado y Soldadura 1",
+     "o": "Ajuste conteo",
      "mo": "2636-01",
      "it": "LP"
     },
@@ -1228,7 +1228,7 @@
      "c": "R09",
      "n": 10,
      "r": "2026-12-29 04:04:25",
-     "o": "Armado y Soldadura 1",
+     "o": "Ajuste conteo",
      "mo": "2636-01",
      "it": "LP"
     },
