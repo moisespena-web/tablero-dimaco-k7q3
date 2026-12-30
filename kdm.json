@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-29T18:33:59-06:00",
+  "stamp": "2026-12-29T18:39:09-06:00",
   "hoy": "2026-12-29",
   "estaciones": [
    {
@@ -250,7 +250,7 @@
      ],
      [
       "Limpieza",
-      "NOT_STARTED"
+      "IN_PROGRESS"
      ],
      [
       "Inspección",
@@ -260,7 +260,8 @@
     "av": {
      "Corte": "460/460",
      "TM-2P": "251/460",
-     "Doblez": "181/460"
+     "Doblez": "221/460",
+     "Limpieza": "181/460"
     },
     "grp": "sig",
     "prio": false,
@@ -517,7 +518,7 @@
      ],
      [
       "M65",
-      "NOT_STARTED"
+      "COMPLETED"
      ],
      [
       "Limpieza",
@@ -529,9 +530,10 @@
      ]
     ],
     "av": {
-     "Corte": "245/245"
+     "Corte": "245/245",
+     "M65": "245/245"
     },
-    "grp": "sig",
+    "grp": "limp",
     "prio": false,
     "nota": "",
     "so": "OT 2648 · OC 0003406",
@@ -826,23 +828,23 @@
    {
     "p": "M65",
     "c": "M08",
-    "h": 954,
+    "h": 1199,
     "t": 7095,
-    "pct": 13
+    "pct": 16
    },
    {
     "p": "Doblez",
     "c": "M03",
-    "h": 1292,
+    "h": 1332,
     "t": 1689,
-    "pct": 76
+    "pct": 78
    },
    {
     "p": "Limpieza",
     "c": "M05",
-    "h": 1144,
+    "h": 1325,
     "t": 8639,
-    "pct": 13
+    "pct": 15
    },
    {
     "p": "Inspección",
@@ -852,11 +854,11 @@
     "pct": 7
    }
   ],
-  "faltaPz": 46385,
+  "faltaPz": 43401,
   "material": [
    {
     "sku": "MT-SCU-012",
-    "barras": 564,
+    "barras": 512,
     "un": "tramos"
    },
    {
@@ -865,18 +867,18 @@
     "un": "tramos"
    },
    {
-    "sku": "MT-SCU-007",
-    "barras": 165,
-    "un": "tramos"
-   },
-   {
     "sku": "MT-SCU-002",
     "barras": 137,
     "un": "tramos"
    },
    {
+    "sku": "MT-SCU-007",
+    "barras": 126,
+    "un": "tramos"
+   },
+   {
     "sku": "MT-SCU-010",
-    "barras": 131,
+    "barras": 122,
     "un": "tramos"
    },
    {
@@ -891,12 +893,7 @@
    },
    {
     "sku": "MT-SAL-009",
-    "barras": 61,
-    "un": "tramos"
-   },
-   {
-    "sku": "MT-SAL-005",
-    "barras": 17,
+    "barras": 56,
     "un": "tramos"
    },
    {
@@ -915,13 +912,13 @@
     "un": "hoja"
    },
    {
-    "sku": "MT-SAL-012",
-    "barras": 9,
+    "sku": "MT-SCU-016",
+    "barras": 7,
     "un": "tramos"
    },
    {
-    "sku": "MT-SCU-016",
-    "barras": 7,
+    "sku": "MT-SAL-012",
+    "barras": 4,
     "un": "tramos"
    },
    {
@@ -946,10 +943,10 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 562.55,
+    "req": 510.73,
     "stock": -0.76,
     "pedido": 0,
-    "falta": 564,
+    "falta": 512,
     "ots": "2640, 2648, 2649, 2650"
    },
    {
@@ -964,17 +961,6 @@
     "ots": "2648, 2649, 2651"
    },
    {
-    "sku": "MT-SCU-007",
-    "nombre": "Solera de cobre C110 1/4\" x 1 1/2\"",
-    "fam": "Solera de cobre",
-    "un": "tramos",
-    "req": 173.05,
-    "stock": -1.66,
-    "pedido": 10,
-    "falta": 165,
-    "ots": "2641, 2649, 2651"
-   },
-   {
     "sku": "MT-SCU-002",
     "nombre": "Solera de cobre C110 1/8\" x 3/4\"",
     "fam": "Solera de cobre",
@@ -986,15 +972,26 @@
     "ots": "2648, 2649"
    },
    {
+    "sku": "MT-SCU-007",
+    "nombre": "Solera de cobre C110 1/4\" x 1 1/2\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 133.68,
+    "stock": -1.66,
+    "pedido": 10,
+    "falta": 126,
+    "ots": "2649, 2651"
+   },
+   {
     "sku": "MT-SCU-010",
     "nombre": "Solera de cobre C110 1/4\" x 4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 164.35,
+    "req": 155,
     "stock": 23.94,
     "pedido": 10,
-    "falta": 131,
-    "ots": "2642, 2645, 2647, 2648, 2649, 2650, 2651"
+    "falta": 122,
+    "ots": "2645, 2647, 2648, 2649, 2650, 2651"
    },
    {
     "sku": "MT-SCU-011",
@@ -1023,22 +1020,11 @@
     "nombre": "Solera de aluminio 6061 3/8\" x 2\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 105.19,
+    "req": 100.71,
     "stock": 45,
     "pedido": 0,
-    "falta": 61,
-    "ots": "2647, 2648, 2649"
-   },
-   {
-    "sku": "MT-SAL-005",
-    "nombre": "Solera de aluminio 6061 1/4\" x 2\"",
-    "fam": "Solera de aluminio",
-    "un": "tramos",
-    "req": 38.56,
-    "stock": 22,
-    "pedido": 0,
-    "falta": 17,
-    "ots": "2647, 2648, 2649"
+    "falta": 56,
+    "ots": "2648, 2649"
    },
    {
     "sku": "MT-SCU-013",
@@ -1074,17 +1060,6 @@
     "ots": "2644, 2645, 2646, 2647, 2648, 2649"
    },
    {
-    "sku": "MT-SAL-012",
-    "nombre": "Solera de aluminio 6061 1/2\" x 4\"",
-    "fam": "Solera de aluminio",
-    "un": "tramos",
-    "req": 7.62,
-    "stock": -1.22,
-    "pedido": 0,
-    "falta": 9,
-    "ots": "2643, 2648"
-   },
-   {
     "sku": "MT-SCU-016",
     "nombre": "Solera de cobre C110 1/2\" x 6\"",
     "fam": "Solera de cobre",
@@ -1093,6 +1068,17 @@
     "stock": 0,
     "pedido": 0,
     "falta": 7,
+    "ots": "2648"
+   },
+   {
+    "sku": "MT-SAL-012",
+    "nombre": "Solera de aluminio 6061 1/2\" x 4\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 2.75,
+    "stock": -1.22,
+    "pedido": 0,
+    "falta": 4,
     "ots": "2648"
    },
    {
@@ -1146,6 +1132,17 @@
     "un": "tramos",
     "req": 35.47,
     "stock": 90,
+    "pedido": 0,
+    "falta": 0,
+    "ots": "2648, 2649"
+   },
+   {
+    "sku": "MT-SAL-005",
+    "nombre": "Solera de aluminio 6061 1/4\" x 2\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 19.81,
+    "stock": 22,
     "pedido": 0,
     "falta": 0,
     "ots": "2648, 2649"
@@ -1274,15 +1271,15 @@
     },
     {
      "m": "2026-12",
-     "cu": 7331,
-     "al": 3267,
+     "cu": 10082,
+     "al": 3500,
      "otro": 0
     }
    ],
    "semanas": {
     "actual": {
-     "cu": 0,
-     "al": 0,
+     "cu": 2751,
+     "al": 233,
      "otro": 0,
      "rango": "28 dic-3 ene"
     },
@@ -1298,16 +1295,16 @@
    "Corte": 1285,
    "Fresado": 0,
    "TM-2P": 104,
-   "M65": 560,
-   "Doblez": 359,
-   "Limpieza": 662,
+   "M65": 805,
+   "Doblez": 399,
+   "Limpieza": 843,
    "Inspección": 350
   },
   "alertaLimpieza": {
-   "n": 8,
-   "skus": 6,
+   "n": 9,
+   "skus": 7,
    "total": 13,
-   "pct": 46
+   "pct": 54
   },
   "vivo": {
    "est": [
@@ -1444,42 +1441,32 @@
      "o": 15
     }
    ],
-   "lap": [
+   "lap": [],
+   "cap": [
     {
-     "id": 234,
-     "c": "M05",
-     "i": "2026-12-29 20:14:15",
-     "op": "Evelyn",
-     "mo": "2642-03",
-     "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
-     "h": 0,
-     "pz": 460,
-     "it": "37A14325-0001"
-    },
-    {
-     "id": 243,
      "c": "M08",
-     "i": "2026-12-29 22:32:25",
-     "op": "Loreto",
+     "n": 245,
+     "r": "2026-12-30 00:35:54",
+     "o": "estacion M65 (Loreto)",
      "mo": "2648-03",
-     "pn": "TERM CU 1/4\" x 2\" x 2\"",
-     "h": 0,
-     "pz": 245,
      "it": "37A9755-0004"
     },
     {
-     "id": 249,
      "c": "M03",
-     "i": "2026-12-29 23:54:38",
-     "op": "Miguel",
+     "n": 40,
+     "r": "2026-12-30 00:35:41",
+     "o": "estacion Doblez (Miguel)",
      "mo": "2642-03",
-     "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
-     "h": 181,
-     "pz": 460,
      "it": "37A14325-0001"
-    }
-   ],
-   "cap": [
+    },
+    {
+     "c": "M05",
+     "n": 181,
+     "r": "2026-12-30 00:34:06",
+     "o": "estacion Limpieza & SQA (Evelyn)",
+     "mo": "2642-03",
+     "it": "37A14325-0001"
+    },
     {
      "c": "R02",
      "n": 64,
@@ -4521,7 +4508,7 @@
      "ec": "M03",
      "s": 12,
      "p": 460,
-     "h": 181
+     "h": 221
     },
     {
      "mo": "2642-03",
@@ -4532,7 +4519,7 @@
      "ec": "M05",
      "s": 13,
      "p": 460,
-     "h": 0
+     "h": 181
     },
     {
      "mo": "2642-03",
@@ -4818,7 +4805,7 @@
      "ec": "M08",
      "s": 11,
      "p": 245,
-     "h": 0
+     "h": 245
     },
     {
      "mo": "2648-03",
