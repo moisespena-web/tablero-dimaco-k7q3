@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-30T11:55:58-06:00",
+  "stamp": "2026-12-30T12:01:10-06:00",
   "hoy": "2026-12-30",
   "estaciones": [
    {
@@ -387,7 +387,7 @@
      ],
      [
       "Doblez",
-      "IN_PROGRESS"
+      "COMPLETED"
      ],
      [
       "Limpieza",
@@ -400,9 +400,9 @@
     ],
     "av": {
      "Corte": "12/12",
-     "Doblez": "11/12"
+     "Doblez": "12/12"
     },
-    "grp": "sig",
+    "grp": "limp",
     "prio": false,
     "nota": "",
     "so": "OT 2647 · OC 0003323",
@@ -840,7 +840,7 @@
    {
     "p": "Doblez",
     "c": "M03",
-    "h": 1393,
+    "h": 1394,
     "t": 1689,
     "pct": 82
    },
@@ -1306,15 +1306,15 @@
    "Fresado": 0,
    "TM-2P": 20,
    "M65": 0,
-   "Doblez": 61,
+   "Doblez": 62,
    "Limpieza": 135,
    "Inspección": 0
   },
   "alertaLimpieza": {
-   "n": 9,
-   "skus": 7,
+   "n": 10,
+   "skus": 8,
    "total": 13,
-   "pct": 54
+   "pct": 62
   },
   "vivo": {
    "est": [
@@ -1608,6 +1608,14 @@
     }
    ],
    "cap": [
+    {
+     "c": "M03",
+     "n": 1,
+     "r": "2026-12-30 17:57:36",
+     "o": "estacion Doblez (Miguel)",
+     "mo": "2647-06",
+     "it": "37A14303-0002"
+    },
     {
      "c": "R02",
      "n": 22,
@@ -4835,7 +4843,7 @@
      "ec": "M03",
      "s": 11,
      "p": 12,
-     "h": 11
+     "h": 12
     },
     {
      "mo": "2647-06",
