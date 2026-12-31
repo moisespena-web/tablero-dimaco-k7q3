@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-30T18:08:20-06:00",
+  "stamp": "2026-12-30T18:18:39-06:00",
   "hoy": "2026-12-30",
   "estaciones": [
    {
@@ -3382,14 +3382,6 @@
      "o": "estacion Limpieza & SQA (Evelyn)",
      "mo": "2640-03",
      "it": "37A14277-0001"
-    },
-    {
-     "c": "M03",
-     "n": 60,
-     "r": "2026-12-29 00:14:33",
-     "o": "estacion Doblez (Miguel)",
-     "mo": "2642-03",
-     "it": "37A14325-0001"
     }
    ],
    "mo": [
