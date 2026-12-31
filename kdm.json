@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-30T18:39:20-06:00",
+  "stamp": "2026-12-30T18:44:30-06:00",
   "hoy": "2026-12-30",
   "estaciones": [
    {
@@ -81,153 +81,6 @@
     "estadoKDM": "liberada"
    },
    {
-    "id": 8,
-    "mo": "MO 2641-01",
-    "sku": "37A14277-0002",
-    "nombre": "TERM CU 3/8\" x 3\" x 12.125\"",
-    "piezas": 442,
-    "plan": 442,
-    "entr": 0,
-    "entrega": "2027-01-06",
-    "deadline": "2027-01-06",
-    "fr": "2027-01-06",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "TM-2P",
-      "COMPLETED"
-     ],
-     [
-      "Doblez",
-      "COMPLETED"
-     ],
-     [
-      "Limpieza",
-      "COMPLETED"
-     ],
-     [
-      "Inspección",
-      "COMPLETED"
-     ]
-    ],
-    "av": {
-     "Corte": "442/442",
-     "TM-2P": "442/442",
-     "Doblez": "442/442",
-     "Limpieza": "442/442",
-     "Inspección": "442/442"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2641 · OC 0002792",
-    "ot": 2641,
-    "oc": "0002792",
-    "cu": true,
-    "estadoKDM": "liberada"
-   },
-   {
-    "id": 28,
-    "mo": "MO 2641-03",
-    "sku": "37A14277-0002",
-    "nombre": "TERM CU 3/8\" x 3\" x 12.125\"",
-    "piezas": 4,
-    "plan": 4,
-    "entr": 0,
-    "entrega": "2027-01-06",
-    "deadline": "2027-01-06",
-    "fr": "2027-01-06",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "Fresado",
-      "COMPLETED"
-     ],
-     [
-      "Doblez",
-      "COMPLETED"
-     ],
-     [
-      "Limpieza",
-      "COMPLETED"
-     ],
-     [
-      "Inspección",
-      "COMPLETED"
-     ]
-    ],
-    "av": {
-     "Corte": "4/4",
-     "Fresado": "4/4",
-     "Doblez": "4/4",
-     "Limpieza": "4/4",
-     "Inspección": "4/4"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2641 · OC 0002792",
-    "ot": 2641,
-    "oc": "0002792",
-    "cu": true,
-    "estadoKDM": "liberada"
-   },
-   {
-    "id": 30,
-    "mo": "MO 2641-04",
-    "sku": "37A14279-0001",
-    "nombre": "TERM CU 1/4\" x 1-1/2\" x 3.125\"",
-    "piezas": 7,
-    "plan": 7,
-    "entr": 0,
-    "entrega": "2027-01-06",
-    "deadline": "2027-01-06",
-    "fr": "2027-01-06",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "Fresado",
-      "COMPLETED"
-     ],
-     [
-      "Doblez",
-      "COMPLETED"
-     ],
-     [
-      "Limpieza",
-      "COMPLETED"
-     ],
-     [
-      "Inspección",
-      "COMPLETED"
-     ]
-    ],
-    "av": {
-     "Corte": "7/7",
-     "Fresado": "7/7",
-     "Doblez": "7/7",
-     "Limpieza": "7/7",
-     "Inspección": "7/7"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2641 · OC 0002792",
-    "ot": 2641,
-    "oc": "0002792",
-    "cu": true,
-    "estadoKDM": "liberada"
-   },
-   {
     "id": 26,
     "mo": "MO 2642-03",
     "sku": "37A14325-0001",
@@ -274,55 +127,6 @@
     "ot": 2642,
     "oc": "0002841",
     "cu": true,
-    "estadoKDM": "liberada"
-   },
-   {
-    "id": 31,
-    "mo": "MO 2643-02",
-    "sku": "37A14329-0001",
-    "nombre": "TERM AL 1/2\" x 4\" x 43.875\"",
-    "piezas": 4,
-    "plan": 4,
-    "entr": 0,
-    "entrega": "2027-01-06",
-    "deadline": "2027-01-06",
-    "fr": "2027-01-06",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "TM-2P",
-      "COMPLETED"
-     ],
-     [
-      "Doblez",
-      "COMPLETED"
-     ],
-     [
-      "Limpieza",
-      "COMPLETED"
-     ],
-     [
-      "Inspección",
-      "COMPLETED"
-     ]
-    ],
-    "av": {
-     "Corte": "4/4",
-     "TM-2P": "4/4",
-     "Doblez": "4/4",
-     "Limpieza": "4/4",
-     "Inspección": "4/4"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2643 · OC 0002990",
-    "ot": 2643,
-    "oc": "0002990",
-    "cu": false,
     "estadoKDM": "liberada"
    },
    {
@@ -414,50 +218,6 @@
     "ot": 2647,
     "oc": "0003323",
     "cu": false,
-    "estadoKDM": "liberada"
-   },
-   {
-    "id": 20,
-    "mo": "MO 2647-07",
-    "sku": "37A13855-0003",
-    "nombre": "TERM CU 3/8\" x 4\" x 12.25\"",
-    "piezas": 10,
-    "plan": 10,
-    "entr": 0,
-    "entrega": "2027-01-06",
-    "deadline": "2027-01-06",
-    "fr": "2027-01-06",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "Fresado",
-      "COMPLETED"
-     ],
-     [
-      "Limpieza",
-      "COMPLETED"
-     ],
-     [
-      "Inspección",
-      "COMPLETED"
-     ]
-    ],
-    "av": {
-     "Corte": "10/10",
-     "Fresado": "10/10",
-     "Limpieza": "10/10",
-     "Inspección": "10/10"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2647 · OC 0003323",
-    "ot": 2647,
-    "oc": "0003323",
-    "cu": true,
     "estadoKDM": "liberada"
    },
    {
@@ -675,104 +435,6 @@
     "estadoKDM": "liberada"
    },
    {
-    "id": 11,
-    "mo": "MO 2649-01",
-    "sku": "37A10685-0002",
-    "nombre": "TERM AL 1/4\" x 1-1/2\" x 2.188\"",
-    "piezas": 10,
-    "plan": 10,
-    "entr": 0,
-    "entrega": "2027-01-06",
-    "deadline": "2027-01-06",
-    "fr": "2027-01-06",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "Fresado",
-      "COMPLETED"
-     ],
-     [
-      "Doblez",
-      "COMPLETED"
-     ],
-     [
-      "Limpieza",
-      "COMPLETED"
-     ],
-     [
-      "Inspección",
-      "COMPLETED"
-     ]
-    ],
-    "av": {
-     "Corte": "10/10",
-     "Fresado": "10/10",
-     "Doblez": "10/10",
-     "Limpieza": "10/10",
-     "Inspección": "10/10"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2649 · OC 0003425",
-    "ot": 2649,
-    "oc": "0003425",
-    "cu": false,
-    "estadoKDM": "liberada"
-   },
-   {
-    "id": 13,
-    "mo": "MO 2649-02",
-    "sku": "37A10685A-0002",
-    "nombre": "TERM AL 1/4\" x 1-1/2\" x 3.938\"",
-    "piezas": 5,
-    "plan": 5,
-    "entr": 0,
-    "entrega": "2027-01-06",
-    "deadline": "2027-01-06",
-    "fr": "2027-01-06",
-    "ops": [
-     [
-      "Corte",
-      "COMPLETED"
-     ],
-     [
-      "Fresado",
-      "COMPLETED"
-     ],
-     [
-      "Doblez",
-      "COMPLETED"
-     ],
-     [
-      "Limpieza",
-      "COMPLETED"
-     ],
-     [
-      "Inspección",
-      "COMPLETED"
-     ]
-    ],
-    "av": {
-     "Corte": "5/5",
-     "Fresado": "5/5",
-     "Doblez": "5/5",
-     "Limpieza": "5/5",
-     "Inspección": "5/5"
-    },
-    "grp": "sig",
-    "prio": false,
-    "nota": "",
-    "so": "OT 2649 · OC 0003425",
-    "ot": 2649,
-    "oc": "0003425",
-    "cu": false,
-    "estadoKDM": "liberada"
-   },
-   {
     "id": 79,
     "mo": "MO 2649-03",
     "sku": "37A9755-0004",
@@ -825,23 +487,23 @@
    {
     "p": "Corte",
     "c": "M01",
-    "h": 7077,
-    "t": 8639,
-    "pct": 81
+    "h": 6595,
+    "t": 8157,
+    "pct": 80
    },
    {
     "p": "Fresado",
     "c": "M02",
-    "h": 1452,
-    "t": 1637,
+    "h": 1416,
+    "t": 1601,
     "pct": 88
    },
    {
     "p": "TM-2P",
     "c": "M04",
-    "h": 1152,
-    "t": 1395,
-    "pct": 82
+    "h": 706,
+    "t": 949,
+    "pct": 74
    },
    {
     "p": "M65",
@@ -853,30 +515,30 @@
    {
     "p": "Doblez",
     "c": "M03",
-    "h": 1394,
-    "t": 1689,
-    "pct": 82
+    "h": 922,
+    "t": 1217,
+    "pct": 75
    },
    {
     "p": "Limpieza",
     "c": "M05",
-    "h": 2218,
-    "t": 8639,
-    "pct": 25
+    "h": 1736,
+    "t": 8157,
+    "pct": 21
    },
    {
     "p": "Inspección",
     "c": "M06",
-    "h": 1522,
-    "t": 8639,
-    "pct": 17
+    "h": 1040,
+    "t": 8157,
+    "pct": 12
    }
   ],
   "faltaPz": 49327,
   "material": [
    {
     "sku": "MT-SCU-012",
-    "barras": 564,
+    "barras": 601,
     "un": "tramos"
    },
    {
@@ -926,7 +588,7 @@
    },
    {
     "sku": "MT-SCU-013",
-    "barras": 14,
+    "barras": 15,
     "un": "tramos"
    },
    {
@@ -935,14 +597,14 @@
     "un": "tramos"
    },
    {
+    "sku": "MT-SAL-012",
+    "barras": 11,
+    "un": "tramos"
+   },
+   {
     "sku": "MT-LCU-001",
     "barras": 9,
     "un": "hoja"
-   },
-   {
-    "sku": "MT-SAL-012",
-    "barras": 9,
-    "un": "tramos"
    },
    {
     "sku": "MT-SCU-016",
@@ -966,11 +628,11 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 562.55,
+    "req": 600.1,
     "stock": -0.76,
     "pedido": 0,
-    "falta": 564,
-    "ots": "2640, 2648, 2649, 2650"
+    "falta": 601,
+    "ots": "2640, 2641, 2648, 2649, 2650"
    },
    {
     "sku": "MT-SCU-008",
@@ -988,7 +650,7 @@
     "nombre": "Solera de cobre C110 1/4\" x 1 1/2\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 173.05,
+    "req": 173.2,
     "stock": -1.66,
     "pedido": 10,
     "falta": 165,
@@ -1076,11 +738,11 @@
     "nombre": "Solera de cobre C110 3/8\" x 4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 12.76,
+    "req": 13.61,
     "stock": -0.61,
     "pedido": 0,
-    "falta": 14,
-    "ots": "2648"
+    "falta": 15,
+    "ots": "2647, 2648"
    },
    {
     "sku": "MT-SAL-011",
@@ -1094,6 +756,17 @@
     "ots": "2648"
    },
    {
+    "sku": "MT-SAL-012",
+    "nombre": "Solera de aluminio 6061 1/2\" x 4\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 8.84,
+    "stock": -1.22,
+    "pedido": 0,
+    "falta": 11,
+    "ots": "2643, 2648"
+   },
+   {
     "sku": "MT-LCU-001",
     "nombre": "Lámina de cobre C110 0.025\" (Cal. 22) 3' x 10'",
     "fam": "Lámina de cobre",
@@ -1103,17 +776,6 @@
     "pedido": 0,
     "falta": 9,
     "ots": "2644, 2645, 2646, 2647, 2648, 2649"
-   },
-   {
-    "sku": "MT-SAL-012",
-    "nombre": "Solera de aluminio 6061 1/2\" x 4\"",
-    "fam": "Solera de aluminio",
-    "un": "tramos",
-    "req": 7.62,
-    "stock": -1.22,
-    "pedido": 0,
-    "falta": 9,
-    "ots": "2643, 2648"
    },
    {
     "sku": "MT-SCU-016",
@@ -1164,7 +826,7 @@
     "nombre": "Solera de aluminio 6061 1/4\" x 1 1/2\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 38.18,
+    "req": 38.47,
     "stock": 90,
     "pedido": 0,
     "falta": 0,
@@ -1322,6 +984,12 @@
    "Doblez": 62,
    "Limpieza": 893,
    "Inspección": 833
+  },
+  "alertaLimpieza": {
+   "n": 3,
+   "skus": 3,
+   "total": 8,
+   "pct": 38
   },
   "vivo": {
    "est": [
@@ -4561,171 +4229,6 @@
      "h": 520
     },
     {
-     "mo": "2641-01",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 442,
-     "fr": "2027-01-06",
-     "ec": "M01",
-     "s": 10,
-     "p": 442,
-     "h": 442
-    },
-    {
-     "mo": "2641-01",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 442,
-     "fr": "2027-01-06",
-     "ec": "M04",
-     "s": 11,
-     "p": 442,
-     "h": 442
-    },
-    {
-     "mo": "2641-01",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 442,
-     "fr": "2027-01-06",
-     "ec": "M03",
-     "s": 12,
-     "p": 442,
-     "h": 442
-    },
-    {
-     "mo": "2641-01",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 442,
-     "fr": "2027-01-06",
-     "ec": "M05",
-     "s": 13,
-     "p": 442,
-     "h": 442
-    },
-    {
-     "mo": "2641-01",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 442,
-     "fr": "2027-01-06",
-     "ec": "M06",
-     "s": 14,
-     "p": 442,
-     "h": 442
-    },
-    {
-     "mo": "2641-03",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M01",
-     "s": 10,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2641-03",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M02",
-     "s": 11,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2641-03",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M03",
-     "s": 12,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2641-03",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M05",
-     "s": 13,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2641-03",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 3\" x 12.125\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M06",
-     "s": 14,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2641-04",
-     "cli": "MAF",
-     "pn": "TERM CU 1/4\" x 1-1/2\" x 3.125\"",
-     "q": 7,
-     "fr": "2027-01-06",
-     "ec": "M01",
-     "s": 10,
-     "p": 7,
-     "h": 7
-    },
-    {
-     "mo": "2641-04",
-     "cli": "MAF",
-     "pn": "TERM CU 1/4\" x 1-1/2\" x 3.125\"",
-     "q": 7,
-     "fr": "2027-01-06",
-     "ec": "M02",
-     "s": 11,
-     "p": 7,
-     "h": 7
-    },
-    {
-     "mo": "2641-04",
-     "cli": "MAF",
-     "pn": "TERM CU 1/4\" x 1-1/2\" x 3.125\"",
-     "q": 7,
-     "fr": "2027-01-06",
-     "ec": "M03",
-     "s": 12,
-     "p": 7,
-     "h": 7
-    },
-    {
-     "mo": "2641-04",
-     "cli": "MAF",
-     "pn": "TERM CU 1/4\" x 1-1/2\" x 3.125\"",
-     "q": 7,
-     "fr": "2027-01-06",
-     "ec": "M05",
-     "s": 13,
-     "p": 7,
-     "h": 7
-    },
-    {
-     "mo": "2641-04",
-     "cli": "MAF",
-     "pn": "TERM CU 1/4\" x 1-1/2\" x 3.125\"",
-     "q": 7,
-     "fr": "2027-01-06",
-     "ec": "M06",
-     "s": 14,
-     "p": 7,
-     "h": 7
-    },
-    {
      "mo": "2642-03",
      "cli": "MAF",
      "pn": "TERM CU 1/4\" x 4\" x 6.443\"",
@@ -4781,61 +4284,6 @@
      "h": 181
     },
     {
-     "mo": "2643-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/2\" x 4\" x 43.875\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M01",
-     "s": 10,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2643-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/2\" x 4\" x 43.875\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M04",
-     "s": 11,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2643-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/2\" x 4\" x 43.875\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M03",
-     "s": 12,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2643-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/2\" x 4\" x 43.875\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M05",
-     "s": 13,
-     "p": 4,
-     "h": 4
-    },
-    {
-     "mo": "2643-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/2\" x 4\" x 43.875\"",
-     "q": 4,
-     "fr": "2027-01-06",
-     "ec": "M06",
-     "s": 14,
-     "p": 4,
-     "h": 4
-    },
-    {
      "mo": "2647-05",
      "cli": "MAF",
      "pn": "TERM AL 1/2\" x 3\" x 8.25\"",
@@ -4933,50 +4381,6 @@
      "s": 13,
      "p": 12,
      "h": 0
-    },
-    {
-     "mo": "2647-07",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 4\" x 12.25\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M01",
-     "s": 10,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2647-07",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 4\" x 12.25\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M02",
-     "s": 11,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2647-07",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 4\" x 12.25\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M05",
-     "s": 12,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2647-07",
-     "cli": "MAF",
-     "pn": "TERM CU 3/8\" x 4\" x 12.25\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M06",
-     "s": 13,
-     "p": 10,
-     "h": 10
     },
     {
      "mo": "2648-02",
@@ -5219,116 +4623,6 @@
      "s": 13,
      "p": 44,
      "h": 0
-    },
-    {
-     "mo": "2649-01",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 2.188\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M01",
-     "s": 10,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2649-01",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 2.188\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M02",
-     "s": 11,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2649-01",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 2.188\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M03",
-     "s": 12,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2649-01",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 2.188\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M05",
-     "s": 13,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2649-01",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 2.188\"",
-     "q": 10,
-     "fr": "2027-01-06",
-     "ec": "M06",
-     "s": 14,
-     "p": 10,
-     "h": 10
-    },
-    {
-     "mo": "2649-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 3.938\"",
-     "q": 5,
-     "fr": "2027-01-06",
-     "ec": "M01",
-     "s": 10,
-     "p": 5,
-     "h": 5
-    },
-    {
-     "mo": "2649-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 3.938\"",
-     "q": 5,
-     "fr": "2027-01-06",
-     "ec": "M02",
-     "s": 11,
-     "p": 5,
-     "h": 5
-    },
-    {
-     "mo": "2649-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 3.938\"",
-     "q": 5,
-     "fr": "2027-01-06",
-     "ec": "M03",
-     "s": 12,
-     "p": 5,
-     "h": 5
-    },
-    {
-     "mo": "2649-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 3.938\"",
-     "q": 5,
-     "fr": "2027-01-06",
-     "ec": "M05",
-     "s": 13,
-     "p": 5,
-     "h": 5
-    },
-    {
-     "mo": "2649-02",
-     "cli": "MAF",
-     "pn": "TERM AL 1/4\" x 1-1/2\" x 3.938\"",
-     "q": 5,
-     "fr": "2027-01-06",
-     "ec": "M06",
-     "s": 14,
-     "p": 5,
-     "h": 5
     },
     {
      "mo": "2649-03",
