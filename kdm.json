@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-30T23:13:25-06:00",
+  "stamp": "2026-12-30T23:18:37-06:00",
   "hoy": "2026-12-30",
   "estaciones": [
    {
@@ -534,11 +534,11 @@
     "pct": 12
    }
   ],
-  "faltaPz": 49327,
+  "faltaPz": 48807,
   "material": [
    {
     "sku": "MT-SCU-012",
-    "barras": 601,
+    "barras": 564,
     "un": "tramos"
    },
    {
@@ -628,10 +628,10 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 600.1,
+    "req": 563.09,
     "stock": -0.76,
     "pedido": 0,
-    "falta": 601,
+    "falta": 564,
     "ots": "2640, 2641, 2648, 2649, 2650"
    },
    {
@@ -956,14 +956,14 @@
     },
     {
      "m": "2026-12",
-     "cu": 7331,
+     "cu": 7851,
      "al": 3267,
      "otro": 0
     }
    ],
    "semanas": {
     "actual": {
-     "cu": 0,
+     "cu": 520,
      "al": 0,
      "otro": 0,
      "rango": "28 dic-3 ene"
