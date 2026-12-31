@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2026-12-30T23:18:37-06:00",
+  "stamp": "2026-12-30T23:23:47-06:00",
   "hoy": "2026-12-30",
   "estaciones": [
    {
@@ -534,7 +534,7 @@
     "pct": 12
    }
   ],
-  "faltaPz": 48807,
+  "faltaPz": 48626,
   "material": [
    {
     "sku": "MT-SCU-012",
@@ -558,7 +558,7 @@
    },
    {
     "sku": "MT-SCU-010",
-    "barras": 131,
+    "barras": 123,
     "un": "tramos"
    },
    {
@@ -672,10 +672,10 @@
     "nombre": "Solera de cobre C110 1/4\" x 4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 164.35,
+    "req": 156.25,
     "stock": 23.94,
     "pedido": 10,
-    "falta": 131,
+    "falta": 123,
     "ots": "2642, 2645, 2647, 2648, 2649, 2650, 2651"
    },
    {
@@ -956,14 +956,14 @@
     },
     {
      "m": "2026-12",
-     "cu": 7851,
+     "cu": 8032,
      "al": 3267,
      "otro": 0
     }
    ],
    "semanas": {
     "actual": {
-     "cu": 520,
+     "cu": 701,
      "al": 0,
      "otro": 0,
      "rango": "28 dic-3 ene"
