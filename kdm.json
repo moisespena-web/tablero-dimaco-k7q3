@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2027-01-01T09:50:44-06:00",
+  "stamp": "2027-01-01T10:01:00-06:00",
   "hoy": "2027-01-01",
   "estaciones": [
    {
@@ -1814,14 +1814,6 @@
      "o": "Habilitado",
      "mo": null,
      "it": "23"
-    },
-    {
-     "c": "M04",
-     "n": 20,
-     "r": "2026-12-30 15:57:50",
-     "o": "estacion TM-2P (Operador)",
-     "mo": "2642-03",
-     "it": "37A14325-0001"
     }
    ],
    "mo": [
