@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2027-01-01T09:40:25-06:00",
+  "stamp": "2027-01-01T09:45:34-06:00",
   "hoy": "2027-01-01",
   "estaciones": [
    {
@@ -1846,14 +1846,6 @@
      "o": "Habilitado",
      "mo": null,
      "it": "1"
-    },
-    {
-     "c": "M03",
-     "n": 11,
-     "r": "2026-12-30 15:42:52",
-     "o": "estacion Doblez (Miguel)",
-     "mo": "2647-06",
-     "it": "37A14303-0002"
     }
    ],
    "mo": [
