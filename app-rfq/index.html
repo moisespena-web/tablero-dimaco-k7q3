@@ -157,7 +157,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-const APPVER='v51';
+const APPVER='kdm-02ene';
 const APPFECHA='17-dic-2026 20:00';
 // Lo cancelado ya no se muestra en ninguna vista (sigue guardado en el servidor)
 function sinCanc(rs){ return (rs||[]).map(r=>({...r,lines:(r.lines||[]).map((l,i)=>({...l,_i:i})).filter(l=>l.est!=='cancelado')})).filter(r=>r.lines.length); }
@@ -174,6 +174,8 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
     <img class="mg" alt="Marca Guanajuato Internacional" src="logo-mg.png">
   </div>
   <div id="quien"></div>
+  <div role="note" style="background:#F5C400;color:#111;border-radius:12px;padding:14px 16px;margin:10px 0;font-weight:700;line-height:1.45">Esta estación ya cerró. Pedir, comprar y recibir material se hace en KDM.<br>
+  <a style="color:#111" href="https://dimaco-estaciones.moises-pena.workers.dev/kdm/rfq">Almacén: recibir y pedir</a> &nbsp;·&nbsp; <a style="color:#111" href="https://dimaco-estaciones.moises-pena.workers.dev/kdm/app">Compras y Producción: KDM, Requerimientos</a><br><span style="font-weight:500">Aquí solo queda la consulta de lo anterior.</span></div>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
   <div id="view"></div>
 </div>
@@ -243,6 +245,8 @@ function tabsDe(u){
 function toast(t,ms){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),ms||2600); }
 
 async function api(path, body){
+  /* CIERRA-KDM (Moy, 2-ene-2027): pedir, comprar y recibir ya se hace en KDM; aquí solo consulta y marcar facturas en Bind */
+  if(path==='/accion' && body && body.tipo!=='bind') throw new Error('Esto ya se hace en KDM. Usa los botones de arriba.');
   const r = await fetch(API+path, { method: body?'POST':'GET', headers: Object.assign({'X-Pin':PIN}, body?{'Content-Type':'application/json'}:{}), body: body?JSON.stringify(body):undefined });
   let d=null; try{ d=await r.json(); }catch(e){}
   if(r.status===401){ salir('PIN incorrecto'); throw new Error('PIN incorrecto'); }
