@@ -1,6 +1,6 @@
 // NUMSEM01ENE (Moisés, 1-ene-2027): "Semana NN" (norma ISO, lunes a domingo, hora de México) junto al título de las páginas
-// que viven en su propio servidor: Herramienta, Calidad, Ingeniería y Remisiones. Las demás pantallas lo traen en su propio HTML.
-// Baja el código que está corriendo, agrega SOLO este script antes del <title> de la página principal y lo sube sin tocar
+// que viven en su propio servidor: Herramienta, Calidad, Ingeniería, Remisiones y Permisos (con Colaboradores y Control de Ausencia). Las demás pantallas lo traen en su propio HTML.
+// Baja el código que está corriendo, agrega SOLO este script antes del <title> de cada página y lo sube sin tocar
 // conexiones ni secretos. Si ya lo tiene, no hace nada. Si algo no cuadra, no sube nada de ese servidor.
 // Uso: node scripts/semana-servidores.mjs [--local archivo.js] (con --local solo prueba, no sube).
 import fs from "node:fs";
@@ -13,18 +13,22 @@ const SERVIDORES = {
   "dimaco-calidad": "<title>Estaci\\xF3n de Calidad MAFESA",
   "dimaco-ingenieria": "<title>Ingeniería DIMACO</title>",
   "dimaco-remisiones": "<title>Remisiones DIMACO</title>",
+  "dimaco-permisos": ["<title>Permisos · __TITULO__</title>", "<title>Permisos · Dirección</title>", "<title>Estación Colaboradores · DIMACO</title>", "<title>Estación Control de Ausencia · DIMACO</title>"],
 };
 
-function parchar(codigo, ancla) {
-  const n = codigo.split(ancla).length - 1;
-  if (n !== 1) throw new Error(`se esperaba 1 título y hay ${n}`);
-  return codigo.replace(ancla, () => SCRIPT + ancla);
+function parchar(codigo, anclas) {
+  for (const ancla of [anclas].flat()) {
+    const n = codigo.split(ancla).length - 1;
+    if (n !== 1) throw new Error(`se esperaba 1 vez ${ancla} y hay ${n}`);
+    codigo = codigo.replace(ancla, () => SCRIPT + ancla);
+  }
+  return codigo;
 }
 
 const i = process.argv.indexOf("--local");
 if (i > 0) {
   const c = fs.readFileSync(process.argv[i + 1], "utf8");
-  const a = Object.values(SERVIDORES).find((x) => c.includes(x));
+  const a = Object.values(SERVIDORES).find((x) => c.includes([x].flat()[0]));
   fs.writeFileSync(process.argv[i + 1] + ".parchado.mjs", parchar(c, a));
   process.exit(0);
 }
