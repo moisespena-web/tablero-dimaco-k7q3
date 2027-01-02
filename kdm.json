@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2027-01-02T09:59:57-06:00",
+  "stamp": "2027-01-02T10:05:08-06:00",
   "hoy": "2027-01-02",
   "estaciones": [
    {
@@ -534,21 +534,21 @@
     "pct": 12
    }
   ],
-  "faltaPz": 48626,
+  "faltaPz": 55986,
   "material": [
    {
     "sku": "MT-SCU-012",
-    "barras": 464,
+    "barras": 578,
     "un": "tramos"
    },
    {
     "sku": "MT-SCU-008",
-    "barras": 361,
+    "barras": 368,
     "un": "tramos"
    },
    {
     "sku": "MT-SCU-007",
-    "barras": 165,
+    "barras": 241,
     "un": "tramos"
    },
    {
@@ -558,7 +558,7 @@
    },
    {
     "sku": "MT-SCU-010",
-    "barras": 123,
+    "barras": 130,
     "un": "tramos"
    },
    {
@@ -568,12 +568,17 @@
    },
    {
     "sku": "MT-SCU-015",
-    "barras": 65,
+    "barras": 66,
     "un": "tramos"
    },
    {
     "sku": "MT-SAL-009",
-    "barras": 61,
+    "barras": 63,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SAL-005",
+    "barras": 60,
     "un": "tramos"
    },
    {
@@ -582,23 +587,28 @@
     "un": "tramos"
    },
    {
-    "sku": "MT-SAL-005",
-    "barras": 20,
-    "un": "tramos"
-   },
-   {
     "sku": "MT-SCU-013",
-    "barras": 15,
-    "un": "tramos"
-   },
-   {
-    "sku": "MT-SAL-011",
-    "barras": 11,
+    "barras": 26,
     "un": "tramos"
    },
    {
     "sku": "MT-SAL-012",
-    "barras": 11,
+    "barras": 22,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SAL-007",
+    "barras": 21,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SAL-011",
+    "barras": 16,
+    "un": "tramos"
+   },
+   {
+    "sku": "MT-SCU-016",
+    "barras": 12,
     "un": "tramos"
    },
    {
@@ -607,13 +617,8 @@
     "un": "hoja"
    },
    {
-    "sku": "MT-SCU-016",
-    "barras": 7,
-    "un": "tramos"
-   },
-   {
-    "sku": "MT-SAL-007",
-    "barras": 3,
+    "sku": "MT-SAL-013",
+    "barras": 1,
     "un": "tramos"
    },
    {
@@ -628,10 +633,10 @@
     "nombre": "Solera de cobre C110 3/8\" x 3\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 563.09,
+    "req": 676.5,
     "stock": -0.76,
     "pedido": 100,
-    "falta": 464,
+    "falta": 578,
     "ots": "2640, 2641, 2648, 2649, 2650"
    },
    {
@@ -639,43 +644,43 @@
     "nombre": "Solera de cobre C110 1/4\" x 2\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 295.3,
+    "req": 302.22,
     "stock": -75.33,
     "pedido": 10,
-    "falta": 361,
-    "ots": "2648, 2649, 2651"
+    "falta": 368,
+    "ots": "2645, 2647, 2648, 2649, 2651"
    },
    {
     "sku": "MT-SCU-007",
     "nombre": "Solera de cobre C110 1/4\" x 1 1/2\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 173.2,
+    "req": 248.68,
     "stock": -1.66,
     "pedido": 10,
-    "falta": 165,
-    "ots": "2641, 2649, 2651"
+    "falta": 241,
+    "ots": "2641, 2646, 2649, 2651"
    },
    {
     "sku": "MT-SCU-002",
     "nombre": "Solera de cobre C110 1/8\" x 3/4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 149.72,
+    "req": 149.95,
     "stock": 3,
     "pedido": 10,
     "falta": 137,
-    "ots": "2648, 2649"
+    "ots": "2646, 2647, 2648, 2649"
    },
    {
     "sku": "MT-SCU-010",
     "nombre": "Solera de cobre C110 1/4\" x 4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 156.25,
+    "req": 163.16,
     "stock": 23.94,
     "pedido": 10,
-    "falta": 123,
+    "falta": 130,
     "ots": "2642, 2645, 2647, 2648, 2649, 2650, 2651"
    },
    {
@@ -694,10 +699,10 @@
     "nombre": "Solera de cobre C110 1/2\" x 4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 74.31,
+    "req": 75.92,
     "stock": 0,
     "pedido": 10,
-    "falta": 65,
+    "falta": 66,
     "ots": "2640, 2648, 2649, 2651"
    },
    {
@@ -705,99 +710,110 @@
     "nombre": "Solera de aluminio 6061 3/8\" x 2\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 105.74,
+    "req": 107.74,
     "stock": 45,
     "pedido": 0,
-    "falta": 61,
-    "ots": "2647, 2648, 2649, 2656, 2658"
-   },
-   {
-    "sku": "MT-SCU-006",
-    "nombre": "Solera de cobre C110 1/4\" x 1\"",
-    "fam": "Solera de cobre",
-    "un": "tramos",
-    "req": 37.5,
-    "stock": 0,
-    "pedido": 0,
-    "falta": 38,
-    "ots": "2648, 2657, 2659, 2661"
+    "falta": 63,
+    "ots": "2645, 2647, 2648, 2649, 2656, 2658"
    },
    {
     "sku": "MT-SAL-005",
     "nombre": "Solera de aluminio 6061 1/4\" x 2\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 41.14,
+    "req": 81.09,
     "stock": 22,
     "pedido": 0,
-    "falta": 20,
-    "ots": "2647, 2648, 2649, 2653, 2656, 2658"
+    "falta": 60,
+    "ots": "2643, 2645, 2646, 2647, 2648, 2649, 2653, 2656, 2658"
+   },
+   {
+    "sku": "MT-SCU-006",
+    "nombre": "Solera de cobre C110 1/4\" x 1\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 37.58,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 38,
+    "ots": "2647, 2648, 2657, 2659, 2661"
    },
    {
     "sku": "MT-SCU-013",
     "nombre": "Solera de cobre C110 3/8\" x 4\"",
     "fam": "Solera de cobre",
     "un": "tramos",
-    "req": 13.61,
+    "req": 24.67,
     "stock": -0.61,
     "pedido": 0,
-    "falta": 15,
-    "ots": "2647, 2648"
-   },
-   {
-    "sku": "MT-SAL-011",
-    "nombre": "Solera de aluminio 6061 1/2\" x 3\"",
-    "fam": "Solera de aluminio",
-    "un": "tramos",
-    "req": 15.78,
-    "stock": 5,
-    "pedido": 0,
-    "falta": 11,
-    "ots": "2648"
+    "falta": 26,
+    "ots": "2645, 2647, 2648"
    },
    {
     "sku": "MT-SAL-012",
     "nombre": "Solera de aluminio 6061 1/2\" x 4\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 8.84,
+    "req": 20.61,
     "stock": -1.22,
     "pedido": 0,
-    "falta": 11,
-    "ots": "2643, 2648"
-   },
-   {
-    "sku": "MT-LCU-001",
-    "nombre": "Lámina de cobre C110 0.025\" (Cal. 22) 3' x 10'",
-    "fam": "Lámina de cobre",
-    "un": "hoja",
-    "req": 8.75,
-    "stock": 0,
-    "pedido": 0,
-    "falta": 9,
-    "ots": "2644, 2645, 2646, 2647, 2648, 2649"
-   },
-   {
-    "sku": "MT-SCU-016",
-    "nombre": "Solera de cobre C110 1/2\" x 6\"",
-    "fam": "Solera de cobre",
-    "un": "tramos",
-    "req": 7,
-    "stock": 0,
-    "pedido": 0,
-    "falta": 7,
-    "ots": "2648"
+    "falta": 22,
+    "ots": "2643, 2645, 2646, 2648"
    },
    {
     "sku": "MT-SAL-007",
     "nombre": "Solera de aluminio 6061 1/4\" x 4\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 2.39,
+    "req": 20.23,
     "stock": 0,
     "pedido": 0,
-    "falta": 3,
+    "falta": 21,
     "ots": "2643"
+   },
+   {
+    "sku": "MT-SAL-011",
+    "nombre": "Solera de aluminio 6061 1/2\" x 3\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 20.58,
+    "stock": 5,
+    "pedido": 0,
+    "falta": 16,
+    "ots": "2647, 2648"
+   },
+   {
+    "sku": "MT-SCU-016",
+    "nombre": "Solera de cobre C110 1/2\" x 6\"",
+    "fam": "Solera de cobre",
+    "un": "tramos",
+    "req": 11.38,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 12,
+    "ots": "2645, 2648"
+   },
+   {
+    "sku": "MT-LCU-001",
+    "nombre": "Lámina de cobre C110 0.025\" (Cal. 22) 3' x 10'",
+    "fam": "Lámina de cobre",
+    "un": "hoja",
+    "req": 8.83,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 9,
+    "ots": "2644, 2645, 2646, 2647, 2648, 2649"
+   },
+   {
+    "sku": "MT-SAL-013",
+    "nombre": "Solera de aluminio 6061 1/2\" x 6\"",
+    "fam": "Solera de aluminio",
+    "un": "tramos",
+    "req": 0.73,
+    "stock": 0,
+    "pedido": 0,
+    "falta": 1,
+    "ots": "2646"
    },
    {
     "sku": "MT-SCU-017",
@@ -815,33 +831,33 @@
     "nombre": "Solera de aluminio 6061 1/4\" x 1\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 85.14,
+    "req": 105.89,
     "stock": 198.32,
     "pedido": 0,
     "falta": 0,
-    "ots": "2648, 2649, 2652"
+    "ots": "2643, 2645, 2646, 2647, 2648, 2649, 2652"
    },
    {
     "sku": "MT-SAL-004",
     "nombre": "Solera de aluminio 6061 1/4\" x 1 1/2\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 38.47,
+    "req": 51.08,
     "stock": 90,
     "pedido": 0,
     "falta": 0,
-    "ots": "2648, 2649, 2654, 2655, 2660"
+    "ots": "2644, 2645, 2647, 2648, 2649, 2654, 2655, 2660"
    },
    {
     "sku": "MT-SAL-002",
     "nombre": "Solera de aluminio 6061 1/4\" x 3/4\"",
     "fam": "Solera de aluminio",
     "un": "tramos",
-    "req": 16.77,
+    "req": 19.87,
     "stock": 68.93,
     "pedido": 0,
     "falta": 0,
-    "ots": "2648, 2649"
+    "ots": "2645, 2646, 2648, 2649"
    },
    {
     "sku": "MT-SAL-006",
@@ -949,8 +965,8 @@
     },
     {
      "m": "2026-12",
-     "cu": 8032,
-     "al": 3267,
+     "cu": 2613,
+     "al": 1326,
      "otro": 0
     },
     {
