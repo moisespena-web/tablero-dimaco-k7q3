@@ -3,7 +3,7 @@
   "fuente": "KDM",
   "modo": "entregas",
   "cliente": "MAF",
-  "stamp": "2027-01-01T22:16:38-06:00",
+  "stamp": "2027-01-01T22:32:07-06:00",
   "hoy": "2027-01-01",
   "estaciones": [
    {
@@ -538,7 +538,7 @@
   "material": [
    {
     "sku": "MT-SCU-012",
-    "barras": 564,
+    "barras": 464,
     "un": "tramos"
    },
    {
@@ -630,8 +630,8 @@
     "un": "tramos",
     "req": 563.09,
     "stock": -0.76,
-    "pedido": 0,
-    "falta": 564,
+    "pedido": 100,
+    "falta": 464,
     "ots": "2640, 2641, 2648, 2649, 2650"
    },
    {
