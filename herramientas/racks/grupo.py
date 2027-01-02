@@ -47,3 +47,6 @@ runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alarma_
 
 # 15-dic-2026 (Moisés): paso 8 — hojas de proyecto compartidas con DIMACO en vivo (compartida.py)
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'compartida.py'))
+
+# 2-ene-2027 (Moisés): paso 9 — la TV lee KDM: textos Katana -> KDM y SO -> OT (kdm_textos.py)
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kdm_textos.py'))

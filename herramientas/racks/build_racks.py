@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Arma los datos del Tablero de TV RACKS (todo lo que NO es MAFESA) desde respuestas crudas de Katana.
+"""RETIRADO 2-ene-2027 (Moisés): la TV de Racks ya lee KDM con scripts/kdm-racks.mjs. NO correr: pisaría los datos de KDM. Queda como historia.
+Arma los datos del Tablero de TV RACKS (todo lo que NO es MAFESA) desde respuestas crudas de Katana.
 Uso: python3 build_racks.py --dir CARPETA_K --now 2026-10-06T17:40 --out racks/datos.json
 CARPETA_K trae: so_*.json (NOT_SHIPPED, PARTIALLY_DELIVERED), mo_*.json (NOT_STARTED, IN_PROGRESS,
 PARTIALLY_COMPLETED, BLOCKED), ops_*.json, ful_*.json, customers.json, var_*.json ({"data":[...]}).
