@@ -58,7 +58,8 @@ NAVY='1F3864'; thin=Side(style='thin',color='BFBFBF')
 try:
     im=Image(LOGO); r=im.height/im.width; im.width=130; im.height=int(130*r); ws.add_image(im,'A1')
 except Exception as e: print('logo',e)
-ws['C1']='MO en proceso · %s'%sys.argv[1]; ws['C1'].font=Font(bold=True,size=16,color=NAVY)
+import datetime as _dt
+ws['C1']='MO en proceso · Semana %02d · %s'%(_dt.datetime.strptime(sys.argv[1][:10],'%d/%m/%Y').isocalendar()[1],sys.argv[1]); ws['C1'].font=Font(bold=True,size=16,color=NAVY)
 ws['C2']='Cliente: MAFESA · Programa de entregas en orden de ataque (entregas L, Mi y V antes de 14:00)'; ws['C2'].font=Font(size=10,color='595959')
 mat=D.get('material') or []
 ws['C3']='MATERIAL PARA MOs ABIERTAS: '+('falta '+', '.join('%s %d barras'%(m['sku'],m['barras']) for m in mat)+(' · '+D.get('materialNota','') if D.get('materialNota') else '') if mat else 'Completo')   # cambio 3 (5-oct)

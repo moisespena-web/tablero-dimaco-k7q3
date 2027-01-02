@@ -17,7 +17,7 @@ PLANF=K+'plan/resumen.json'
 L=lambda fs:[x for f in fs for x in (lambda d:d['data'] if isinstance(d,dict) else d)(json.load(open(K+f)))]
 NOW=os.environ['KDM_NOW']; NOWD=dt.datetime.fromisoformat(NOW)
 MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
-FECHA=NOWD.strftime('%d/%m/%Y'); FECHAH=NOWD.strftime('%d/%m/%Y %H:%M')
+FECHA=NOWD.strftime('%d/%m/%Y'); FECHAH='Semana %02d · '%NOWD.isocalendar()[1]+NOWD.strftime('%d/%m/%Y %H:%M')   # NUMSEM01ENE
 OUT=sys.argv[1]
 TVFILE=sys.argv[2]; TVSTAMP=sys.argv[3]
 V={v['id']:v for v in L(['var.json'])}

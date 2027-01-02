@@ -2,6 +2,10 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* NUMSEM01ENE (Moisés, 1-ene-2027): número de semana ISO 8601 (lunes a domingo; la 01 es la del primer jueves del año), hora de México. Cambia solo. */
+function semNum(f){f=f||new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});var t=new Date(f+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+3-(t.getUTCDay()+6)%7);return 'Semana '+('0'+Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).slice(-2);}
+function semPinta(){var n=document.querySelectorAll('[data-sem]');for(var i=0;i<n.length;i++){var s=semNum();if(n[i].textContent!==s)n[i].textContent=s;}}
+document.addEventListener('DOMContentLoaded',semPinta);setInterval(semPinta,60000);</script>
 <title>Tablero de piso · MAFESA · DIMACO</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tablero TV">
@@ -882,7 +886,7 @@ function fitTitle(){var f=36;h1.style.fontSize=f+"px";
 if(window.ResizeObserver)new ResizeObserver(fitTitle).observe(h1.parentNode);
 fitTitle();
 function reloj(){var d=mx();$("clock").textContent=pad(d.h)+":"+pad(d.m);
-  $("cdate").textContent=d.d+" de "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][d.mes]+", "+d.a;}
+  $("cdate").textContent=semNum()+" · "+d.d+" de "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][d.mes]+", "+d.a;}
 reloj();setInterval(reloj,10000);
 /* Pausa (Moisés, 11-oct-2026): botón ⏸ para detener el cambio de página y ver un detalle; ◀ ▶ para moverse.
    Teclado: espacio = pausa, flechas = página. Se reanuda sola a los 5 min para que la TV de planta nunca quede detenida. */

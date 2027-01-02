@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* NUMSEM01ENE (Moisés, 1-ene-2027): número de semana ISO 8601 (lunes a domingo; la 01 es la del primer jueves del año), hora de México. Cambia solo. */
+function semNum(f){f=f||new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});var t=new Date(f+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+3-(t.getUTCDay()+6)%7);return 'Semana '+('0'+Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).slice(-2);}
+function semPinta(){var n=document.querySelectorAll('[data-sem]');for(var i=0;i<n.length;i++){var s=semNum();if(n[i].textContent!==s)n[i].textContent=s;}}
+document.addEventListener('DOMContentLoaded',semPinta);setInterval(semPinta,60000);</script>
 <title>Máquina · DIMACO</title>
 <meta name="theme-color" content="#0f1722">
 <style>
@@ -103,7 +107,7 @@ function ultAct(t){if(!t)return '<span style="color:#8FA3BA">Actualizando…</sp
  if(min<=10)return '<span style="color:#4FE0A6;font-weight:700">Actualizado '+hm+'</span>';
  return '<span style="color:'+(min>30?'#FF6369':'#FFC45C')+';font-weight:700">'+(min>30?'✖':'⚠')+' Actualizado '+hm+' · hace '+hace+'</span>';}
 var ULTT=0;
-function vTop(){return '<div class="top"><span class="lg0">'+(LOGO?'<img src="'+LOGO+'" alt="DIMACO">':'<span class="lt">DIMACO</span>')+'<span><b>'+E(D?D.nombre:'Máquina')+'</b>'+(OP?E(OP.n):'Estación por máquina')+'</span></span><span style="text-align:right">'+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'<br><small style="font-size:11px">'+ultAct(ULTT)+'</small></span></div>';}
+function vTop(){return '<div class="top"><span class="lg0">'+(LOGO?'<img src="'+LOGO+'" alt="DIMACO">':'<span class="lt">DIMACO</span>')+'<span><b>'+E(D?D.nombre:'Máquina')+'</b>'+(OP?E(OP.n):'Estación por máquina')+'</span></span><span style="text-align:right"><b data-sem>'+semNum()+'</b><br>'+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'<br><small style="font-size:11px">'+ultAct(ULTT)+'</small></span></div>';}
 /* META18DIC (Moisés): la meta sale de la MO en KDM (300 racks mientras no se aprueba el diseño); lo que pase de la meta se sube solo si el operador confirma y cuenta como ADELANTO */
 function vHd(){var a=D.asig;return '<div class="hd"><div class="o">'+(a.mo?'MO '+E(a.mo)+' <span class="kdm">KDM</span>':'OT '+E(a.ot))+'</div><div class="p">'+E(a.proy)+' · '+E(a.cli)+' · '+E(a.desc)+' · '+E(D.material)+(a.plan?'<br><b style="color:#fff">Meta: '+a.plan+' racks</b>'+(a.fuente==='KDM'?' <span style="color:#9fb0c6">(de KDM)</span>':''):'')+'</div></div>';}
 function exArr(arr,T){var r=[];cortes().forEach(function(c){var x=(arr[c.med]||0)*T,e=Math.max(0,x-Math.max(0,c.faltan));if(x&&e)r.push({c:c,n:e});});return r;}

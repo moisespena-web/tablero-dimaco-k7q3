@@ -10,6 +10,10 @@
 <meta name="theme-color" content="#f3f5f7">
 <link rel="apple-touch-icon" href="../app-rfq/icon.png">
 <link rel="icon" type="image/png" href="../app-rfq/icon.png">
+<script>/* NUMSEM01ENE (Moisés, 1-ene-2027): número de semana ISO 8601 (lunes a domingo; la 01 es la del primer jueves del año), hora de México. Cambia solo. */
+function semNum(f){f=f||new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});var t=new Date(f+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+3-(t.getUTCDay()+6)%7);return 'Semana '+('0'+Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).slice(-2);}
+function semPinta(){var n=document.querySelectorAll('[data-sem]');for(var i=0;i<n.length;i++){var s=semNum();if(n[i].textContent!==s)n[i].textContent=s;}}
+document.addEventListener('DOMContentLoaded',semPinta);setInterval(semPinta,60000);</script>
 <title>Flete DIMACO</title>
 <style>
 :root{--bg:#f3f5f7;--panel:#fff;--line:#d9e0e5;--tx:#15212a;--tx2:#52616a;--tx3:#80909a;--ac:#1f5fa8;--ac-s:#e3edf8;--ok:#1a7f37;--ok-s:#e3f4e8;--bad:#b42318;--bad-s:#fdecea;--warn:#9a6700;--warn-s:#fff4d6;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
@@ -198,7 +202,7 @@ function vHeader(){
   const b = YO ? (S.pant==='calc'
     ? '<button class="btn-h" data-a="ajustes">⚙︎<span>Tarifas</span></button>'
     : '<button class="btn-h" data-a="volver">✕<span>Cerrar</span></button>') : '';
-  return '<div class="hdr"><div class="logos"><img src="logo-dimaco.png" alt="DIMACO"><img src="logo-mg.png" alt="Marca Guanajuato"></div><div style="flex:1"><h1>Flete</h1><p>'+(YO?'Estación de '+esc(YO.n):'DIMACO METALMECANICA')+'</p></div>'+b+'</div>';
+  return '<div class="hdr"><div class="logos"><img src="logo-dimaco.png" alt="DIMACO"><img src="logo-mg.png" alt="Marca Guanajuato"></div><div style="flex:1"><h1>Flete</h1><p>'+(YO?'Estación de '+esc(YO.n):'DIMACO METALMECANICA')+' · <b data-sem style="white-space:nowrap">'+semNum()+'</b></p></div>'+b+'</div>';
 }
 function vPin(){
   return '<div class="card"><h2>Entra con tu PIN</h2><p class="note" style="margin:0 0 10px">El mismo de la Estación RFQ.</p>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')+

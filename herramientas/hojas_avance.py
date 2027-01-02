@@ -158,7 +158,7 @@ def hoja(app,est,proy,out,hoy,hora):
         t1='Hoja de avance · Estación '; partes=[(t1,INK)]+([('Taladro',colors.HexColor(CEST_P['Taladro'])),(' y ',INK),('TM-2P',colors.HexColor(CEST_P['TM-2P']))] if est=='Taladro y TM-2P' else [(est,colors.HexColor(CEST_P.get(est,'#1F2A37')))])
         xt=W/2-sum(c.stringWidth(p_,'Helvetica-Bold',17) for p_,_ in partes)/2; c.setFont('Helvetica-Bold',17)
         for p_,col_ in partes: c.setFillColor(col_); c.drawString(xt,y-8,p_); xt+=c.stringWidth(p_,'Helvetica-Bold',17)
-        c.setFont('Helvetica',9); c.setFillColor(MUT); c.drawCentredString(W/2,y-21,'%s · MOs de KDM al %s %s · hoja %d'%(proy,hoy,hora,pag[0]))
+        c.setFont('Helvetica',9); c.setFillColor(MUT); c.drawCentredString(W/2,y-21,'%s · %s · MOs de KDM al %s %s · hoja %d'%(proy,SEM,hoy,hora,pag[0]))
         c.setFillColor(INK); c.setFont('Helvetica',10)
         c.drawRightString(x0+TW,y-6,'Fecha: ____ / ____ / ______'); c.drawRightString(x0+TW,y-22,'Operador: ______________________')
         y-=44
@@ -293,6 +293,7 @@ def hoja(app,est,proy,out,hoy,hora):
     c.save(); return len(mos)
 if __name__=='__main__':
     now=dt.datetime.now(dt.timezone.utc)-dt.timedelta(hours=6); hoy='%d-%s'%(now.day,MES[now.month-1]); hora=now.strftime('%H:%M')
+    SEM='Semana %02d'%now.isocalendar()[1]   # NUMSEM01ENE
     os.makedirs(ARGS.out,exist_ok=True)
     for app,est,proy in EST:
         if proy=='RACKS' and not ARGS.racks: continue

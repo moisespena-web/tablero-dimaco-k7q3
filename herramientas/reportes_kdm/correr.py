@@ -29,6 +29,7 @@ def main():
     ap.add_argument('--foto'); ap.add_argument('--out', required=True); ap.add_argument('--now'); ap.add_argument('--guardar', action='store_true')
     a = ap.parse_args()
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(hours=6)
+    SEM = 'Semana %02d' % now.isocalendar()[1]   # NUMSEM01ENE (Moisés, 1-ene-2027): semana ISO en todos los reportes
     NOW, FS, FECHA = now.strftime('%Y-%m-%dT%H:%M'), now.strftime('%d-%m_%H-%M'), now.strftime('%d/%m/%Y %H:%M')
     out = os.path.abspath(a.out); os.makedirs(out, exist_ok=True)
     f = datos.foto(json.load(open(a.foto)) if a.foto else leer_kdm())
@@ -47,7 +48,7 @@ def main():
     tvf = K('out/tv_datos.json'); tv = json.load(open(tvf)); hechos = []
     if tv['rows']:
         n = 'MO en proceso Mafesa_%s' % FS
-        py('build_pdf_entregas.py', '--data', tvf, '--date', now.strftime('%d/%m/%Y'), '--time', 'Corte de KDM %s h' % now.strftime('%H:%M'), '--out', os.path.join(out, n + '.pdf'))
+        py('build_pdf_entregas.py', '--data', tvf, '--date', SEM + ' · ' + now.strftime('%d/%m/%Y'), '--time', 'Corte de KDM %s h' % now.strftime('%H:%M'), '--out', os.path.join(out, n + '.pdf'))
         py('build_xlsx_mo.py', FECHA, os.path.join(out, n + '.xlsx'), tvf, K('mos.json')); hechos += [n + '.pdf', n + '.xlsx']
         est = datos.estaciones(f, tv); json.dump(est, open(K('est.json'), 'w'), ensure_ascii=False)
         os.makedirs(K('hojas')); py(os.path.join(H, 'hojas_avance.py'), '--repo', REPO, '--out', K('hojas'), '--fs', FS, '--tv', tvf, '--kdm', K('est.json'), PYTHONPATH=AQUI)

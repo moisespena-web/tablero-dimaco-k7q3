@@ -10,6 +10,10 @@
 <meta name="theme-color" content="#f3f5f7">
 <link rel="apple-touch-icon" href="icon.png?v=2">
 <link rel="icon" type="image/png" href="icon.png?v=2">
+<script>/* NUMSEM01ENE (Moisés, 1-ene-2027): número de semana ISO 8601 (lunes a domingo; la 01 es la del primer jueves del año), hora de México. Cambia solo. */
+function semNum(f){f=f||new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});var t=new Date(f+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+3-(t.getUTCDay()+6)%7);return 'Semana '+('0'+Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).slice(-2);}
+function semPinta(){var n=document.querySelectorAll('[data-sem]');for(var i=0;i<n.length;i++){var s=semNum();if(n[i].textContent!==s)n[i].textContent=s;}}
+document.addEventListener('DOMContentLoaded',semPinta);setInterval(semPinta,60000);</script>
 <title>Caja chica</title>
 <style>
 :root{--bg:#f3f5f7;--panel:#fff;--line:#d9e0e5;--tx:#15212a;--tx2:#52616a;--tx3:#80909a;--ac:#1f5fa8;--ac-s:#e3edf8;--ok:#1a7f37;--ok-s:#e3f4e8;--bad:#b42318;--bad-s:#fdecea;--warn:#9a6700;--warn-s:#fff4d6;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
@@ -146,7 +150,7 @@ function refrescarSaldo(){
   if(j&&typeof j.saldo==='number'){D.base=j;if(j.limpiar&&D.limpio!==j.limpiar){var t=Date.parse(j.limpiar);D.movs=D.movs.filter(function(m){return m.ts>=t||enTablero(m);});D.limpio=j.limpiar;}save();render();}}).catch(function(){});}
 
 /* ----- vistas ----- */
-function vHeader(){return '<div class="hdr"><div class="logos"><img src="logo-dimaco.png" alt="DIMACO"><img src="logo-mg.png" alt="Marca Guanajuato Internacional"></div><div style="flex:1"><h1>Caja chica</h1><p>Estación de Paty · DIMACO METALMECANICA</p></div>'+((S.pant!=='inicio'||S.vista==='con')?'<button type="button" class="salir" data-a="salir" aria-label="Salir">✕<span>Salir</span></button>':'')+'</div>';}
+function vHeader(){return '<div class="hdr"><div class="logos"><img src="logo-dimaco.png" alt="DIMACO"><img src="logo-mg.png" alt="Marca Guanajuato Internacional"></div><div style="flex:1"><h1>Caja chica</h1><p>Estación de Paty · DIMACO METALMECANICA · <b data-sem style="white-space:nowrap">'+semNum()+'</b></p></div>'+((S.pant!=='inicio'||S.vista==='con')?'<button type="button" class="salir" data-a="salir" aria-label="Salir">✕<span>Salir</span></button>':'')+'</div>';}
 function vSaldo(){var s=saldo();
  var al=D.base&&D.base.al?new Date(D.base.al):null;
  var txt=al?'Saldo del tablero al '+al.getDate()+' '+MES[al.getMonth()]+' '+pad(al.getHours())+':'+pad(al.getMinutes())+', más lo que has capturado después.':'Aún no llega el saldo del tablero. Revisa tu conexión.';

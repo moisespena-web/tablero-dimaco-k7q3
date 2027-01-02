@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<script>/* NUMSEM01ENE (Moisés, 1-ene-2027): número de semana ISO 8601 (lunes a domingo; la 01 es la del primer jueves del año), hora de México. Cambia solo. */
+function semNum(f){f=f||new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});var t=new Date(f+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+3-(t.getUTCDay()+6)%7);return 'Semana '+('0'+Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).slice(-2);}
+function semPinta(){var n=document.querySelectorAll('[data-sem]');for(var i=0;i<n.length;i++){var s=semNum();if(n[i].textContent!==s)n[i].textContent=s;}}
+document.addEventListener('DOMContentLoaded',semPinta);setInterval(semPinta,60000);</script>
 <title>BOM · DIMACO</title>
 <style>
 :root{--bg:#0f1420;--c1:#1b2333;--c2:#232d42;--tx:#e8ecf3;--tx2:#9aa6bb;--am:#f5a623;--ok:#3ecf6e;--az:#5b8def;--mo:#a97bff}
@@ -228,7 +232,7 @@ function ultAct(t){if(!t)return '<span style="color:#8FA3BA">Actualizando…</sp
  return '<span style="color:'+(min>30?'#FF6369':'#FFC45C')+';font-weight:700">'+(min>30?'✖':'⚠')+' Actualizado '+hm+' · hace '+hace+'</span>';}
 function render(){
  var h='<div class="top"><div class="bk" onclick="regresar()">←</div><div><b>BOM · '+E(NOMEST[EST]||EST)+'</b><small>'+(ES?'MO '+E(P.mo)+' · Estructura VW38 lote '+LOTEVW:VW?'MO '+E(MOK||P.mo)+' · Base VW38 lote '+LOTEVW:'MO madre 2636 / 1 · D2UC')+' · '+(VW||ES?f(P.racks)+' racks':'<b>meta '+f(P.racks)+' racks</b> (MO '+f(RACKS_MO)+')')+'</small>'+(KDMSKU?'<small style="display:block;margin-top:2px;color:'+(KDM.ok?'#5CE0A8':'#f5b942')+'">'+(KDM.ok?'Items desde KDM · BOM rev '+KDM.rev:'Items de la lista local'+(KDM.err?' · '+E(KDM.err):''))+'</small>':'')+'</div>'+
-  '<div class="sync">'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span><br>':'')+ultAct(S.horaT)+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
+  '<div class="sync"><span data-sem style="font-weight:700;font-size:14px;white-space:nowrap">'+semNum()+'</span><br>'+(S.err?'<span style="color:#ff8a8a">'+E(S.err)+'</span><br>':'')+ultAct(S.horaT)+(PEND.length?'<br>'+PEND.length+' por enviar':'')+'</div></div>';
  h+='<div style="display:flex;gap:7px;margin:8px 0">'+[['2636LP','D2UC · low profile'],['2639LP','VW38 · base'+(ES?'':' lote '+LOTEVW)],['2639ES','VW38 · estructura'+(ES?' lote '+LOTEVW:'')]].map(function(o){var on=o[0]===PROY;return '<a href="?e='+EST+'&p='+o[0]+(o[0]===PROY&&(VW||ES)?'&l='+LOTEVW+(MOK?'&mo='+MOK:''):'')+(VER?'&ver=1':'')+'&v='+Date.now()+'" style="flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:bold;font-size:13px;text-decoration:none;'+(on?'background:#5b8def;color:#fff':'background:var(--c1);color:var(--tx2)')+'">'+o[1]+'</a>';}).join('')+'</div>';   // VW38LP10DIC
  if(VER)h+='<div class="prueba" style="background:#1f3550;color:#cfe3ff">SOLO VER · lo que corre ahora sale del piso; aquí no se mueve nada</div>';else if(!CONX||!CONX.codigo)h+='<div class="prueba">SIN CONECTAR · el tiempo y las piezas se guardan en este teléfono y se mandan cuando se conecte en su estación</div>';
  if(PRUEBA)h+='<div class="prueba">MODO PRUEBA · los conteos aún no son los reales</div>';

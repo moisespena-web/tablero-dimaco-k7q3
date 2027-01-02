@@ -15,6 +15,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icon.png?v=3">
 <link rel="icon" type="image/png" href="icon.png?v=3">
+<script>/* NUMSEM01ENE (Moisés, 1-ene-2027): número de semana ISO 8601 (lunes a domingo; la 01 es la del primer jueves del año), hora de México. Cambia solo. */
+function semNum(f){f=f||new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});var t=new Date(f+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+3-(t.getUTCDay()+6)%7);return 'Semana '+('0'+Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)).slice(-2);}
+function semPinta(){var n=document.querySelectorAll('[data-sem]');for(var i=0;i<n.length;i++){var s=semNum();if(n[i].textContent!==s)n[i].textContent=s;}}
+document.addEventListener('DOMContentLoaded',semPinta);setInterval(semPinta,60000);</script>
 <title>Estación RFQ · DIMACO</title>
 <script src="prov-rfc.js?v=1"></script>
 <style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -166,7 +170,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <div id="app">
   <div class="hdr">
     <div class="logos"><img alt="DIMACO" src="logo-dimaco.png"></div>
-    <div><h1>Estación RFQ</h1><p>Insumos y materiales · DIMACO</p><button type="button" id="ver" class="lk" style="padding:2px 0;font-size:11px" title="Toca para recargar la última versión"></button><div id="ultact" style="font-size:11px;font-weight:700;margin-top:2px"></div></div>
+    <div><h1>Estación RFQ</h1><p>Insumos y materiales · DIMACO · <b data-sem style="white-space:nowrap"></b></p><button type="button" id="ver" class="lk" style="padding:2px 0;font-size:11px" title="Toca para recargar la última versión"></button><div id="ultact" style="font-size:11px;font-weight:700;margin-top:2px"></div></div>
     <img class="mg" alt="Marca Guanajuato Internacional" src="logo-mg.png">
   </div>
   <div id="quien"></div>
