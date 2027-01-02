@@ -9,7 +9,8 @@
  *   - Entrega / Vencida ....................... mo.fecha_req (decisión de Moisés 20-dic); sin fecha_req → ot_programa como recalc() de KDM
  *   - Qty faltante (pz) ....................... kpiData(): por partida de OT abierta, cantidad − entregado (solo si > 0), filtrado a MAFESA
  *   - Necesidades de material ................. NEC19DIC (necLoad/necRows), filtro Cliente = MAF (el default de KDM)
- *   - Entregas por mes / semana ............... ot_entregas (remisiones/PL capturados en KDM) + entregas_hist (Bind, hasta 9-dic-2026)
+ *   - Producido por mes ....................... v_prod_mes (mes de fabricación) + entregas_hist (Bind, hasta 9-dic-2026)
+ *   - Entregas por semana ..................... ot_entregas (remisiones/PL capturados en KDM)
  *
  * Uso:
  *   CF_API_TOKEN=... [CF_ACCOUNT_ID=...] node scripts/kdm-tv.mjs            -> escribe kdm.json en la raíz del repo
@@ -118,16 +119,18 @@ async function main() {
     FROM ot_partidas op JOIN ot o ON o.id=op.ot_id JOIN po_cliente pc ON pc.id=o.po_id JOIN clientes c ON c.id=pc.cliente_id
     WHERE o.estado='abierta' AND c.abreviatura=${sq(CLIENTE)}) WHERE f>0`))[0] || { falta: 0 };
 
-  /* 5 · Entregas (ot_entregas) por mes y por día de esta semana y la pasada, separadas por material del BOM */
+  /* 5 · Producido por mes, y entregas (ot_entregas) por día de esta semana y la pasada, separadas por material del BOM */
   const ENT_SQL = (extra, grp) => `SELECT ${grp} k,${MAT("op.producto_id", "pr.bom_rev")} mat,SUM(e.cantidad) q
     FROM ot_entregas e JOIN ot_partidas op ON op.id=e.ot_partida_id JOIN productos pr ON pr.id=op.producto_id JOIN ot o ON o.id=op.ot_id
     JOIN po_cliente pc ON pc.id=o.po_id JOIN clientes c ON c.id=pc.cliente_id
     WHERE c.abreviatura=${sq(CLIENTE)} AND o.estado<>'cancelada' ${extra} GROUP BY k,mat ORDER BY k`;
   /* 20-dic-2026 (Moisés): 12 meses móviles + el mes actual (dic-25 a dic-26); cada mes nuevo se recorre.
-     Lo anterior a KDM sale de entregas_hist (piezas facturadas a MAFESA en Bind). Para no contar dos veces,
-     de KDM solo se toman las entregas posteriores a la fecha "hasta" del histórico de ese mes. */
+     Lo anterior a KDM sale de entregas_hist (piezas facturadas a MAFESA en Bind). v_prod_mes solo trae
+     piezas que no estaban facturadas al 9-dic-2026, así no se cuentan dos veces. */
   const ini12 = (() => { const d = new Date(Date.UTC(hoyD.getUTCFullYear(), hoyD.getUTCMonth() - 12, 1)); return isoD(d); })();
-  const EM = await q("entregas_mes", ENT_SQL(`AND e.fecha>=${sq(ini12)} AND e.fecha<=${sq(HOY)} AND e.fecha>COALESCE((SELECT h.hasta FROM entregas_hist h WHERE h.mes=substr(e.fecha,1,7) AND h.cliente=${sq(CLIENTE)}),'0000')`, "substr(e.fecha,1,7)"));
+  /* PRODMES02ENE (Moisés, 2-ene-2027): igual que la gráfica de KDM, el mes es el de FABRICACIÓN, no el de entrega.
+     v_prod_mes = última operación de cada MO + prod_base (lo hecho antes de las MO de KDM). Las semanas siguen siendo entregas. */
+  const EM = await q("producido_mes", `SELECT mes k,mat,q FROM v_prod_mes WHERE cliente=${sq(CLIENTE)} AND mes>=${sq(ini12.slice(0, 7))} AND mes<=${sq(HOY.slice(0, 7))}`);
   const EH = await q("entregas_hist", `SELECT mes,cu,al,otro FROM entregas_hist WHERE cliente=${sq(CLIENTE)} AND mes>=${sq(ini12.slice(0, 7))}`);
   const ED = await q("entregas_dia", ENT_SQL(`AND e.fecha>=${sq(isoD(LUN_P))} AND e.fecha<=${sq(isoD(DOM))}`, "e.fecha"));
 
@@ -203,7 +206,7 @@ async function main() {
   for (const h of EH) { const o = (MM[h.mes] = MM[h.mes] || { m: h.mes, cu: 0, al: 0, otro: 0 }); o.cu += +h.cu || 0; o.al += +h.al || 0; o.otro += +h.otro || 0; }
   const meses = [];
   { let [a, b] = ini12.slice(0, 7).split("-").map(Number);   // siempre los 13 meses, aunque alguno no tenga dato
-    for (;;) { const k = a + "-" + pad(b); meses.push(MM[k] || { m: k, cu: 0, al: 0, otro: 0, sd: true }); if (k >= mesAct) break; if (++b > 12) { b = 1; a++; } } }
+    for (;;) { const k = a + "-" + pad(b); meses.push(MM[k] || { m: k, cu: 0, al: 0, otro: 0, ...(k < mesAct ? { sd: true } : {}) }); if (k >= mesAct) break; if (++b > 12) { b = 1; a++; } } }
   const sem = (d1, d2) => { const o = { cu: 0, al: 0, otro: 0, rango: rango(d1, d2) }, A = isoD(d1), B = isoD(d2); for (const x of ED) if (x.k >= A && x.k <= B) o[x.mat] += +x.q || 0; return o; };
   const entregasMes = meses.length ? { mes: mesAct, meses, semanas: { actual: sem(LUN, DOM), pasada: sem(LUN_P, DOM_P) } } : null;
 
