@@ -5,6 +5,8 @@
 //   2) Si se cancela una remisión ya entregada, se resta.
 //   3) Si KDM ya trae entregas de ese día capturadas por otro lado, pregunta si son las mismas piezas.
 //   4) Lo entregado sale solo de KDM; la estación ya no lo suma otra vez. Las OT que ya están en KDM no salen repetidas.
+//   6) SINMO02ENE (Moisés, 1-ene-2027: "Sí, confirmando que están listos"): Bety puede remisionar racks sin MO terminada, hasta lo que
+//      falta por entregar de la OT, marcando que ya están terminados. Queda en el historial con su nombre.
 //   5) La copia de remisiones que muestra KDM (po_remisiones) se pone al día sola.
 // Baja el código que está corriendo, cambia SOLO lo de abajo y lo sube sin tocar conexiones ni secretos.
 // Uso: node scripts/entregas-racks.mjs [--local archivo.js] (con --local solo prueba, no sube).
@@ -130,9 +132,36 @@ async function emparejar(env) {
       else if (/ya est\xE1n entregadas/.test(e.message)) E.append(document.createElement('br'), B('KDM ya las tiene: no sumar', { mismas: true })); } };
     pp.querySelector('#ok').onclick = ev => mandar(ev, {});`],
 ];
+const MARCA2 = "SINMO02ENE";
+const CAMBIOS2 = [
+[R`    if (q > f.disponible && !(u.dueno && b.forzar)) throw new Error(${"`"}`, R`    const sinMo = q > f.disponible; // SINMO02ENE
+    if (sinMo) confirmo.push(f.sku || f.desc);
+    if (sinMo && !b.listos) throw new Error(${"`"}`],
+[R` pz fabricadas por entregar${"`"});`, R` pz con MO terminada en KDM. Marca la casilla si ya est\xE1n terminados${"`"});`],
+[R`  const partidas = [];
+  let so = null;`, R`  const partidas = [], confirmo = [];
+  let so = null;`],
+[R`(ocupado ? " \xB7 " + ocupado : ""), u)`, R`(ocupado ? " \xB7 " + ocupado : "") + (confirmo.length ? " \xB7 Confirm\xF3 que ya est\xE1n terminados (sin MO terminada en KDM): " + confirmo.join(", ") : ""), u)`],
+// página
+[R`function vistaPend() {`, R`const falta = f => Math.max(0, f.qty - f.entregado - f.apartado);
+function vistaPend() {`],
+[R`Solo se puede remisionar lo <b>fabricado</b> (MO cerrada o piezas terminadas) que no se ha entregado ni va ya en otra remisi\xF3n.`, R`Se remisiona lo que falta por entregar y no va ya en otra remisi\xF3n. Si KDM no trae la MO terminada, se confirma que los racks ya est\xE1n terminados.`],
+[R`disp = g.reduce((a, f) => a + f.disponible, 0);
+    h +=`, R`disp = g.reduce((a, f) => a + falta(f), 0);
+    h +=`],
+[R`<span class="pill">Nada listo</span>`, R`<span class="pill">Todo va en remisi\xF3n</span>`],
+[R`Salen las que KDM tiene fabricadas y pendientes de entregar.`, R`Salen las que tienen piezas por entregar en KDM.`],
+[R`disp: x.reduce((a, f) => a + f.disponible, 0), txt:`, R`disp: x.reduce((a, f) => a + f.disponible, 0), fal: x.reduce((a, f) => a + falta(f), 0), txt:`],
+[R`.filter(x => (x.disp > 0 || D.dueno) && (`, R`.filter(x => x.fal > 0 && (`],
+[R`'no hay piezas listas (solo Direcci\xF3n puede forzar)'`, R`\${mil(x.fal)} pz por entregar, sin MO terminada\``.replace(/^/, "\\`")],
+[R`\${f.disponible > 0 ? 'checked' : D.dueno ? '' : 'disabled'}`, R`\${f.disponible > 0 ? 'checked' : falta(f) > 0 ? '' : 'disabled'}`],
+[R`<td class="r">\${mil(f.disponible)}</td><td class="r"><input type="number" min="0" step="1" value="\${f.disponible}" style="width:76px"></td>`, R`<td class="r">\${mil(f.disponible)}<br><small class="note">faltan \${mil(falta(f))}</small></td><td class="r"><input type="number" min="0" max="\${falta(f)}" step="1" value="\${f.disponible || ''}" style="width:76px"></td>`],
+[R`\${D.dueno ? '<label class="sw"><input type="checkbox" id="forzar"> Permitir m\xE1s de lo que KDM marca como fabricado (solo Direcci\xF3n)</label>' : ''}`, R`\${g.some(f => falta(f) > f.disponible) ? '<label class="sw"><input type="checkbox" id="listos"> Confirmo que estos racks ya est\xE1n terminados, aunque KDM no traiga su MO terminada</label>' : ''}`],
+[R`forzar: !!ov.querySelector('#forzar')?.checked };`, R`listos: !!ov.querySelector('#listos')?.checked };`],
+];
 
 function parchar(c) {
-  for (const [de, a, mas] of CAMBIOS) {
+  for (const [de, a, mas] of [...(c.includes(MARCA) ? [] : CAMBIOS), ...(c.includes(MARCA2) ? [] : CAMBIOS2)]) {
     const n = c.split(de).length - 1;
     if (n !== 1) throw new Error(`se esperaba 1 vez y hay ${n}: ${de.slice(0, 90)}`);
     c = c.replace(de, () => (a === null ? de + mas : a));
@@ -160,7 +189,7 @@ async function bajar() {
   return { modulo: nombres[0], codigo: typeof f === "string" ? f : await f.text() };
 }
 const { modulo, codigo } = await bajar();
-if (codigo.includes(MARCA)) console.log("ya lo tiene");
+if (codigo.includes(MARCA) && codigo.includes(MARCA2)) console.log("ya lo tiene");
 else {
   const fd = new FormData();
   fd.append("metadata", new Blob([JSON.stringify({ main_module: modulo })], { type: "application/json" }));
@@ -168,8 +197,8 @@ else {
   const up = await fetch(base + "/content", { method: "PUT", headers: H, body: fd });
   const uj = await up.json().catch(() => ({}));
   if (!up.ok || !uj.success) throw new Error(`Cloudflare no aceptó: HTTP ${up.status} ${JSON.stringify(uj.errors || [])}`);
-  if (!(await bajar()).codigo.includes(MARCA)) throw new Error("después de subir no aparece el cambio");
+  if (!(await bajar()).codigo.includes(MARCA2)) throw new Error("después de subir no aparece el cambio");
 }
 const w = await fetch(`https://${NOMBRE}.moises-pena.workers.dev/`), t = await w.text();
-console.log("en vivo", w.status, t.includes("sumada en KDM") ? "con el cambio" : "todavía sin el cambio");
+console.log("en vivo", w.status, t.includes("sumada en KDM") && t.includes("por entregar, sin MO terminada") ? "con el cambio" : "todavía sin el cambio");
 if (!w.ok) process.exit(1);
