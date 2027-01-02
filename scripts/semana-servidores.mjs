@@ -16,6 +16,9 @@ const SERVIDORES = {
   "dimaco-permisos": ["<title>Permisos · __TITULO__</title>", "<title>Permisos · Dirección</title>", "<title>Estación Colaboradores · DIMACO</title>", "<title>Estación Control de Ausencia · DIMACO</title>"],
 };
 
+// Páginas que se revisan en vivo al final (Permisos no tiene nada en "/": ahí responde 404 y es normal).
+const PAGINAS = { "dimaco-permisos": ["/lupita", "/supervisor", "/control-ausencia", "/direccion"] };
+
 function parchar(codigo, anclas) {
   for (const ancla of [anclas].flat()) {
     const n = codigo.split(ancla).length - 1;
@@ -67,5 +70,13 @@ for (const [nombre, ancla] of Object.entries(SERVIDORES)) {
     console.log(nombre, "listo · responde", web.status);
     if (web.status >= 500) throw new Error("la página responde " + web.status);
   } catch (e) { mal++; console.error(nombre, "ERROR:", e.message); }
+}
+for (const nombre of Object.keys(SERVIDORES)) {
+  for (const ruta of PAGINAS[nombre] || ["/"]) {
+    const w = await fetch(`https://${nombre}.moises-pena.workers.dev${ruta}`);
+    const n = (await w.text()).split(MARCA).length - 1;
+    console.log("en vivo", nombre + ruta, w.status, n === 1 ? "con semana" : `marcas: ${n}`);
+    if (!w.ok || n !== 1) mal++;
+  }
 }
 process.exit(mal ? 1 : 0);
