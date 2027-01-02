@@ -3,7 +3,7 @@ import re,json,sys
 # La plantilla es la última versión de esa TV (commit 342919b~1), congelada aquí en herramientas/racks/.
 import os
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'plantilla_tv_mafesa.html')).read()
-D=json.load(open('/home/claude/racks/datos.json'))['datos']
+D=json.load(open('racks/datos.json'))['datos']   # 2-ene-2027: lo escribe scripts/kdm-racks.mjs desde KDM (antes Katana); correr desde la raíz del repo
 def rep(old,new,count=1):
     global src
     n=src.count(old)

@@ -563,7 +563,7 @@ padding:20px 34px;box-shadow:0 0 70px rgba(229,72,77,.95);animation:alimpP 1s st
   <div class="msg"></div>
   <span class="pctl"><button id="btnPrev" title="Página anterior">◀</button><button id="btnPausa" title="Pausar">⏸</button><button id="btnNext" title="Página siguiente">▶</button></span>
   <span id="sndIco">🔇</span>
-  <div id="stamp"></div><span class="build">r2026-12-23</span><div class="bar"><i id="pb"></i></div>
+  <div id="stamp"></div><span class="build">r2027-01-02</span><div class="bar"><i id="pb"></i></div>
  </footer>
  <div id="alimp" hidden></div>
  <div id="toasts"></div>
@@ -585,7 +585,7 @@ padding:20px 34px;box-shadow:0 0 70px rgba(229,72,77,.95);animation:alimpP 1s st
   <div class="ptest-t">Probar sonidos (se oyen en este aparato):</div>
   <div class="ptest"><button type="button" data-s="aviso">Aviso</button><button type="button" data-s="alerta">Alerta</button>
    <button type="button" data-s="terminada">Orden terminada</button><button type="button" data-s="vencida">Orden vencida</button>
-   <button type="button" data-s="campana">Campana 17:50</button><button type="button" data-s="katana">Capturar en Katana</button><button type="button" data-s="apurale">Faltan 10 min</button></div>
+   <button type="button" data-s="campana">Campana 17:50</button><button type="button" data-s="katana">Capturar en KDM</button><button type="button" data-s="apurale">Faltan 10 min</button></div>
   <div id="pmsg"></div>
  </div>
 </div>
@@ -1034,9 +1034,9 @@ function rkFila(r){
   var md=rkMadre(r),hj=!md&&rkHija(r);
   return '<div class="rkr'+(v?' v':'')+(r.prio?' pr':'')+(md?' md':'')+(hj?' hj':'')+'"><i class="rks" style="background:'+(md?'#E0A33A':col)+'"></i>'+
    '<span class="rkm'+(String(r.mo).length>8?' lg':'')+'">'+(md?'<b class="rkmd">★</b>':hj?'<b class="rkhj">↳</b>':'')+esc(String(r.mo).replace(/ \/ /g,'/'))+'</span>'+
-   '<span class="rkn">'+esc(r.nombre)+(r.sku&&r.sku!==r.nombre?'<small>'+esc(r.sku)+'</small>':'')+(so?'<small>SO '+esc(so)+'</small>':'')+b+'</span>'+
+   '<span class="rkn">'+esc(r.nombre)+(r.sku&&r.sku!==r.nombre?'<small>'+esc(r.sku)+'</small>':'')+(so?'<small>OT '+esc(so)+'</small>':'')+b+'</span>'+
    '<span class="rkrt">'+ch+'</span>'+
-   '<span class="rke'+(v?' v':'')+'">'+(v?'VENCIDA ':'')+fmtF(r.entrega||r.deadline)+'</span>'+
+   '<span class="rke'+(v?' v':'')+'">'+(v?'VENCIDA ':'')+(fmtF(r.entrega||r.deadline)||'Sin fecha')+'</span>'+
    '<span class="rkf">FALTAN '+nf(p.pend)+' '+uomR(r)+'<small>de '+nf(p.plan)+(p.entr?' · '+nf(p.entr)+' entr.':'')+'</small></span></div>';
 }
 function rkLado(D){
@@ -1054,14 +1054,14 @@ function rkLado(D){
       return '<div class="rkap"><span style="color:'+c+'">'+esc((nm.charAt(0)+nm.slice(1).toLowerCase()).replace(/R&r/g,'R&R'))+'</span><span class="rkbar">'+(x.pct?'<i style="width:'+Math.max(2,x.pct)+'%;background:'+c+'"></i>':'')+'</span><span class="rknu">'+nf(x.h)+'/'+nf(x.t)+'</span></div>';}).join("")+'</div>';}
   var SS=D.soSinMO||[];
   if(SS.length){var g={},ord=[];SS.forEach(function(x){var a=String(x).split(" · "),c=a[1]||"";if(!g[c]){g[c]=[];ord.push(c);}g[c].push(a[0]);});
-    h+='<div class="rkcard" style="flex:1;min-height:0;overflow:hidden"><div class="rkct">'+SS.length+' SO SIN MO</div><div class="rkso">'+
+    h+='<div class="rkcard" style="flex:1;min-height:0;overflow:hidden"><div class="rkct">'+SS.length+' OT SIN MO</div><div class="rkso">'+
       ord.map(function(c){return '<b>'+esc(c)+':</b> '+g[c].map(esc).join(" · ");}).join("<br>")+'</div></div>';}
   return h;
 }
 function rkPagina(b,D){
   var rows=D.rows||[],pz=0,ve=0;rows.forEach(function(r){pz+=pzMO(r).pend;if(vencida(r))ve++;});
   var t='<div class="rkt"><b>'+esc(b[0])+'</b><span>'+rows.length+' MOs · '+nf(pz)+' pz por terminar'+(ve?' · <em>'+ve+' vencida'+(ve>1?'s':'')+'</em>':'')+'</span></div>';
-  var ch='<div class="rkch"><span></span><span>MO</span><span>RACK · SKU · SO</span><span>RUTA · LLENA = DONDE ESTÁ AHORA</span><span class="r">ENTREGA</span><span class="r">PIEZAS</span></div>';
+  var ch='<div class="rkch"><span></span><span>MO</span><span>RACK · SKU · OT</span><span>RUTA · LLENA = DONDE ESTÁ AHORA</span><span class="r">ENTREGA</span><span class="r">PIEZAS</span></div>';
   var body=b[1].map(function(x){return x.rkh!=null?'<div class="rkh" style="background:'+(x.color||"#3A4552")+'">'+esc(x.rkh)+' <span>'+x.n+' MO'+(x.n>1?'s':'')+' · '+nf(x.pz)+' pz'+(x.todas?' · todas vencidas':'')+(x.cont?' · (continúa)':'')+'</span></div>':rkFila(x);}).join("");
   return '<div class="rkw"><section class="rkl">'+t+ch+body+'</section><aside class="rka">'+rkLado(D)+'</aside></div>';
 }
@@ -1138,7 +1138,7 @@ function render0(D){
     if(b[2]==="mes"){var hm="";try{hm=renderMes(D.entregasMes);}catch(e){}return '<div class="page pmes'+(i===pagina?" on":"")+'">'+hm+'</div>';}
     return '<div class="page'+(i===pagina?" on":"")+'"><div class="ptitle'+(b[3]?' '+b[3]:'')+'">'+b[0]+(datos&&datos.modo==="entregas"&&!b[3]?LEYT:"")+'</div>'+(datos&&datos.modo==="entregas"?HEADF().replace("LÍMITE","ENTREGA"):HEADF())+b[1].map(function(x){return x.sep?'<div class="sep cli'+(x.limp?' limp':'')+'"'+(x.color?' style="border-left-color:'+x.color+'"':'')+'>'+esc(x.sep)+'</div>':fila(x);}).join("")+'</div>';}).join("");
   var sp=$("stamp");sp.setAttribute("data-ts",D.stamp||"");
-  sp.setAttribute("data-base","Datos de Katana: "+String(D.stamp||"").slice(11,16));
+  sp.setAttribute("data-base","Datos de KDM: "+String(D.stamp||"").slice(11,16));
   edad();
 }
 function edad(){
@@ -1160,7 +1160,7 @@ function edad(){
   if(w<1||w>5||hnow>=FIN||hnow<INI){
     sp.className="fuera";sp.textContent="Fuera de turno · últimos datos "+cuando(DS);
   }else if(min<=MAXMIN){
-    sp.className="ok";sp.textContent="En vivo · Katana "+hm(DS)+" ✓";
+    sp.className="ok";sp.textContent="En vivo · KDM "+hm(DS)+" ✓";
   }else{
     sp.className="viejo";sp.textContent="⚠ SIN ACTUALIZAR desde "+cuando(DS)+" ("+(min<120?min+" min":Math.round(min/60)+" h")+") · avisar a Moisés";
   }
@@ -1266,9 +1266,9 @@ function checarReloj(){
   if(hm===CAMPANA&&LS.get("ev-campana")!==k){LS.set("ev-campana",k);
     evento("campana","17:50 — Prepara el reporte de avance de las 18:00",60);}
   if(APURA_HORAS.indexOf(hm)>=0&&LS.get("ev-apura")!==k){LS.set("ev-apura",k);
-    evento("apurale","¡Apúrale! Faltan "+APURA_MIN+" minutos para capturar el avance en Katana",90);}
+    evento("apurale","¡Apúrale! Faltan "+APURA_MIN+" minutos para capturar el avance en KDM",90);}
   if(KATANA_HORAS.indexOf(hm)>=0&&LS.get("ev-katana")!==k){LS.set("ev-katana",k);
-    evento("katana","Hora de capturar el avance en Katana",120);}
+    evento("katana","Hora de capturar el avance en KDM",120);}
 }
 function checarVencidas(){
   /* VENCIDAS19OCT (Moisés, 19-oct-2026): no revisar vencidas con los datos viejos que trae la página al abrir;

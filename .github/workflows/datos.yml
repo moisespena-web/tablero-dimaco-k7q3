@@ -40,6 +40,7 @@ jobs:
           # una corrida nueva, cancela a la anterior (concurrency), así nunca hay dos.
           FIN=$(( $(date +%s) + 345 * 60 ))
           ULT_KDM=0
+          ULT_RACKS=0
 
           while [ "$(date +%s)" -lt "$FIN" ]; do
             CAMBIO=0
@@ -75,6 +76,27 @@ jobs:
               fi
             fi
 
+            # --- racks/datos.json (TV Racks) cada 5 min desde KDM (2-ene-2027, antes Katana) ---
+            if [ $(( $(date +%s) - ULT_RACKS )) -ge 300 ]; then
+              ULT_RACKS=$(date +%s)
+              if node scripts/kdm-racks.mjs >/tmp/racks.log 2>&1; then
+                PUBR=$(node -e '
+                  const fs=require("fs"),{execSync}=require("child_process");
+                  const nuevo=JSON.parse(fs.readFileSync("racks/datos.json","utf8"));
+                  let viejo=null;try{viejo=JSON.parse(execSync("git show HEAD:racks/datos.json",{stdio:["ignore","pipe","ignore"]}).toString());}catch(e){}
+                  if(!viejo){console.log("si");process.exit(0);}
+                  const sin=j=>{const d={...(j.datos||{})};delete d.stamp;return JSON.stringify(d);};
+                  if(sin(nuevo)!==sin(viejo)){console.log("si");process.exit(0);}
+                  const edad=(Date.parse(nuevo.datos.stamp)-Date.parse(viejo.datos.stamp))/60000;
+                  console.log(!(edad<25)?"si":"no");
+                ' 2>/dev/null || echo no)
+                if [ "$PUBR" = "si" ]; then git add racks/datos.json; CAMBIO=1; else git checkout -- racks/datos.json 2>/dev/null || true; fi
+              else
+                echo "kdm-racks falló:"; tail -3 /tmp/racks.log
+                git checkout -- racks/datos.json 2>/dev/null || true
+              fi
+            fi
+
             # --- calidad.json (8-nov-2026): copia de la Estación de Calidad, la única fuente.
             # Solo se publica si cambiaron las incidencias (el stamp solo no cuenta).
             if curl -sS --max-time 20 "https://dimaco-calidad.moises-pena.workers.dev/api/tv" -o cal.new 2>/dev/null \
@@ -85,7 +107,7 @@ jobs:
             rm -f cal.new
 
             if [ "$CAMBIO" = "1" ]; then
-              git add calidad.json aviso.json racks/aviso.json app-*/aviso.json kdm.json 2>/dev/null || true
+              git add calidad.json aviso.json racks/aviso.json racks/datos.json app-*/aviso.json kdm.json 2>/dev/null || true
               if ! git diff --cached --quiet; then
                 git commit -q -m "Tablero $(date -u '+%Y-%m-%d %H:%M') UTC"
                 # Si el rebase choca, se tira la vuelta: en la siguiente se vuelve a generar todo sobre lo nuevo.
