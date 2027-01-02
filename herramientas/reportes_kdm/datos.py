@@ -79,13 +79,14 @@ def foto(d):
             sin = m['q'] - min(m['q'], c['h'] / c['ppz'] if c else 0)
             morr.append(dict(manufacturing_order_id=m['id'], variant_id=A + b['a'], total_remaining_quantity=b['q'] * sin, por_pieza=b['q']))
     # ---- inventario ----
+    hechas = collections.Counter({h['op']: h['q'] for h in d.get('hechas', [])})   # ya fabricadas, falta entregarlas (2-ene-2027)
     com = collections.Counter()
     for r in morr: com[r['variant_id']] += r['total_remaining_quantity']
     enmo = collections.Counter()
     for m in vivas: enmo[m['op']] += m['q']
     for x in d['op']:
         if ot[x['ot']]['estado'] != 'abierta': continue
-        n = max(0, max(0, x['q'] - ent[x['id']]) - enmo[x['id']])
+        n = max(0, max(0, x['q'] - ent[x['id']]) - enmo[x['id']] - hechas[x['id']])
         for b in bom[(x['pid'], prod[x['pid']]['rev'])]: com[A + b['a']] += n * b['q']
     cam = collections.Counter()
     for q in d['req']:

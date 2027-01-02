@@ -245,7 +245,7 @@ const fmt = (n) => { n = +n || 0; return Number.isInteger(n) ? String(n) : Strin
 /* ---------- Necesidades de material (KDM NEC19DIC) ---------- */
 async function necesidades() {
   // P: partidas de OT abiertas con pendiente (KDM salta las que no tienen pendiente: if(!(p.pend>0))continue)
-  const P = await q("nec_partidas", `SELECT * FROM (SELECT op.id opid,o.numero ot,op.producto_id pid,op.cantidad-COALESCE((SELECT SUM(e.cantidad) FROM ot_entregas e WHERE e.ot_partida_id=op.id),0) pend
+  const P = await q("nec_partidas", `SELECT * FROM (SELECT op.id opid,o.numero ot,op.producto_id pid,op.cantidad-COALESCE((SELECT SUM(e.cantidad) FROM ot_entregas e WHERE e.ot_partida_id=op.id),0)-COALESCE((SELECT h.q FROM v_ot_hechas h WHERE h.ot_partida_id=op.id),0) pend
     FROM ot o JOIN po_cliente pc ON pc.id=o.po_id JOIN clientes c ON c.id=pc.cliente_id JOIN ot_partidas op ON op.ot_id=o.id
     WHERE o.estado='abierta' AND c.abreviatura=${sq(CLIENTE)}) WHERE pend>0`);
   const MQ = await q("nec_mq", `SELECT ot_partida_id opid,producto_id pid,SUM(cantidad) q FROM mo WHERE estado IN ('abierta','liberada') GROUP BY ot_partida_id,producto_id`);
